@@ -336,6 +336,13 @@
     } else if (hat === 'worker') {
       ctx.beginPath(); ctx.ellipse(0, -70, 80, 36, 0, Math.PI, 0); ctx.closePath(); fs(ctx, '#6b5a45', INK, 5);
       ell(ctx, 18, -64, 76, 12); fs(ctx, '#5a4a38', INK, 4);
+    } else if (hat === 'bobby') { // Victorian police custodian helmet (tall dome, badge, rim)
+      ctx.beginPath(); ctx.moveTo(-74, -60); ctx.quadraticCurveTo(-80, -150, -30, -186); ctx.quadraticCurveTo(0, -200, 30, -186); ctx.quadraticCurveTo(80, -150, 74, -60); ctx.closePath(); fs(ctx, '#1c2234', INK, 5);
+      ell(ctx, 0, -60, 92, 15); fs(ctx, '#141a28', INK, 5); ell(ctx, 0, -196, 10, 9); fs(ctx, '#c9a54a', INK, 3);
+      ctx.beginPath(); ctx.moveTo(0, -132); for (let k = 1; k <= 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? 9 : 20; ctx.lineTo(Math.cos(a) * rr, -112 + Math.sin(a) * rr); } ctx.closePath(); fs(ctx, '#d8dce4', INK, 3);
+    } else if (hat === 'helm') { // motorbike helmet (ojol green), visor up
+      ctx.beginPath(); ctx.arc(0, -20, 100, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); fs(ctx, '#2fa84a', INK, 5);
+      ctx.beginPath(); ctx.moveTo(-70, -92); ctx.quadraticCurveTo(0, -118, 70, -92); ctx.lineTo(74, -70); ctx.quadraticCurveTo(0, -94, -74, -70); ctx.closePath(); fs(ctx, '#1a1a20', INK, 4);
     } else if (hat === 'rider') {
       ctx.beginPath(); ctx.moveTo(-125, -48); ctx.lineTo(0, -138); ctx.lineTo(125, -48); ctx.quadraticCurveTo(0, -30, -125, -48); fs(ctx, '#c9a15b', INK, 5);
     }

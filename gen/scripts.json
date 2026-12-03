@@ -523,5 +523,60 @@
     "Jadi kalau nemu kertas coret-coretan di tong sampah, jangan buru-buru diangkut. Siapa tau isinya... *negara*."
    ]
   ]
+ },
+ "lampu-id": {
+  "title": "Lampu Merah",
+  "set": "simpang",
+  "music": "curious",
+  "scenes": [
+   [
+    "hook",
+    "Lampu merah yang tiap pagi bikin kamu telat… versi pertamanya *meledak*. Di depan gedung *parlemen*."
+   ],
+   [
+    "kuda",
+    "Ini kuda. Ada hubungannya. Sumpah. London, delapan belas enam puluh delapan. Jalanan isinya kereta kuda, ngebut, nggak ada *aturan*."
+   ],
+   [
+    "korban",
+    "Tiap minggu, tiga sampai empat orang *mati* di jalan. Lampu? Nggak ada. Rambu? Nggak ada. Zebra cross? Belum *lahir*."
+   ],
+   [
+    "knight",
+    "Terus muncul John Peake Knight. Kerjaannya? Ngurusin sinyal kereta *api*. Idenya: sinyal kereta… pindahin ke jalan *raya*."
+   ],
+   [
+    "tiang",
+    "Tiangnya enam meter. Siang pake lengan kayu, naik, turun. Malem pake lampu gas. Merah. *Hijau*."
+   ],
+   [
+    "polisi",
+    "Yang nyetir? Polisi. Manual. Kayak pak ogah, tapi digaji *negara*."
+   ],
+   [
+    "tamat",
+    "Kusir pada nurut. Sukses besar. Tamat. …Eh. *Belum*."
+   ],
+   [
+    "duar",
+    "Januari delapan belas enam puluh sembilan. Pipa gas di bawah jalan bocor. Gasnya ngumpul di dalem tiang. Terus… *DUAR*."
+   ],
+   [
+    "copot",
+    "Polisi yang jaga, mukanya kebakar *parah*. Lampunya dicopot. Dan London nyerah… lebih dari empat puluh *tahun*."
+   ],
+   [
+    "hijau",
+    "Terus, kenapa hijau? Di rel kereta dulu, tanda aman itu warnanya *putih*. Masalahnya, putih gampang ketuker sama lampu rumah. Masinis bingung. Jadi diganti *hijau*."
+   ],
+   [
+    "cleveland",
+    "Sembilan belas empat belas, di Cleveland, Amerika, lampu lalu lintas listrik pertama nyala. Tanpa gas. Tanpa *ledakan*. Kuningnya? Nyusul enam tahun kemudian."
+   ],
+   [
+    "akhir",
+    "Jadi besok, pas kamu nunggu lampu merah sambil ngedumel… inget. Kamu masih untung. Lampu merah yang pertama… nggak nyuruh kamu berhenti. Dia *meledak*."
+   ]
+  ]
  }
 }
