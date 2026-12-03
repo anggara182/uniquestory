@@ -125,15 +125,15 @@
       for (let i = 0; i < 3; i++) W.actor('tb' + i, i === 1 ? { ...TIMB, robe: '#e8762a' } : TIMB, SX + (i - 1) * 0.8, SZ + 0.5 - Math.abs(i - 1) * 0.25, { expr: lt > sc.wt('buang') ? (i === 1 ? 'cry' : 'worried') : 'calm', sweat: lt > sc.wt('buang') ? 0.8 : 0, hold: 'sign', signText: 'TIM B', armR: 0.62, armL: 0.62, signUp: 0 }, { y: SY + 0.02, dir: [0, 1], res: 512 });
       W.cam(cam, [k(0, [SX, SY + 1.0, SZ + 6.2], [SX, SY + 0.95, SZ], 54), k(sc.dur, [SX, SY + 1.0, SZ + 5.8], [SX, SY + 0.95, SZ], 53)], lt); },
     ov(ctx, lt, p, sc) { tag(ctx, 540, 300, 'Tim B: 29%', 'gold', ease(lt / 0.25)); const a = fade(lt, sc.wt('tunggu')); if (a <= 0) return;
-      ctx.save(); ctx.translate(0, (1 - a) * 20); panel(ctx, a, 90, 360, 900, 320); ctx.globalAlpha = a; root.C3D.kicker(ctx, 130, 410, 'HARI DEMAM', 'gold');
+      ctx.save(); ctx.translate(0, (1 - a) * 20); panel(ctx, a, 90, 360, 900, 350); ctx.globalAlpha = a; root.C3D.kicker(ctx, 130, 410, 'HARI DEMAM', 'gold');
       const gold = fade(lt, sc.wt('jitu')), wait = fade(lt, sc.wt('tunggu'));
       for (let i = 0; i < 7; i++) { const x = 130 + i * 118, y = 450, w = 100, h = 110; const inWin = i < 5;
         ctx.globalAlpha = a; ctx.fillStyle = inWin && gold > 0 ? `rgba(255,210,63,${0.25 + 0.65 * gold})` : 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 16); ctx.fill();
         if (inWin && gold > 0) { ctx.lineWidth = 5; ctx.strokeStyle = '#ffd23f'; ctx.stroke(); }
         ctx.font = '900 44px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = inWin && gold > 0.5 ? '#16161c' : '#fff'; ctx.fillText('H' + (i + 1), x + w / 2, y + h / 2 + 2);
-        if (i < 3 && wait > 0) { ctx.globalAlpha = a * wait; ctx.font = '900 34px "DejaVu Sans", sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('⏳', x + w / 2, y - 22); } }
-      ctx.globalAlpha = a * gold; ctx.font = '800 36px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23f'; ctx.fillText('Tes paling jitu: awal demam', 540, 625); ctx.restore();
-      stampT(ctx, 540, 820, 'WAKTU EMAS', ease((lt - sc.wt('emas') + 0.05) / 0.25) * (1 - ease((lt - sc.wt('jitu') + 0.1) / 0.2)), 0.6, '#ffd23f'); } });
+        if (i < 3 && wait > 0) { ctx.globalAlpha = a * wait; ctx.font = '900 34px "DejaVu Sans", sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('⏳', x + w / 2, y + h + 30); } }
+      ctx.globalAlpha = a * gold; ctx.font = '800 36px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd23f'; ctx.fillText('Tes paling jitu: awal demam', 540, 668); ctx.restore();
+      stampT(ctx, 540, 1270, 'WAKTU EMAS', ease((lt - sc.wt('emas') + 0.05) / 0.25) * (1 - ease((lt - sc.wt('jitu') + 0.1) / 0.2)), 0.6, '#ffd23f'); } });
 
   // 4 · at the Puskesmas: blood drawn again, but this one gives a receipt
   sc3({ id: 'puskes', text: 'Di Puskesmas, darah kamu diambil lagi. Bedanya sama nyamuk: yang ini ngasih *struk*.',
