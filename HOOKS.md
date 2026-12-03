@@ -20,3 +20,4 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | 2026-12-02 | tenggelam-id (v2, absurd) | personified paradox | Masjid ini nggak pernah pindah. Tapi sekarang alamatnya: tengah laut. |
 | 2026-12-02 | nyamuk-id (v3, brainrot + rame) | absurd delivery + running gag (kambing) | Di Jogja, ada kurir yang nganterin paket ke rumah warga. Isinya? Telur nyamuk. |
 | 2026-12-02 | telolet-id (brainrot + rame) | absurd claim + object reveal ("senjatanya? kertas") | Anak-anak di pinggir jalan ini pernah bikin DJ paling terkenal sedunia bingung. Senjatanya? Selembar kertas. |
+| 2026-12-03 | dbd1-id (seri Kamu Yang Milih, Ep1) | 'you were chosen' accusation | Satu rumah ada lima orang. Yang digigit nyamuk? Kamu. Terus. Itu bukan sial. Kamu dipilih. |
