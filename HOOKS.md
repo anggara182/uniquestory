@@ -22,3 +22,4 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | 2026-12-02 | telolet-id (brainrot + rame) | absurd claim + object reveal ("senjatanya? kertas") | Anak-anak di pinggir jalan ini pernah bikin DJ paling terkenal sedunia bingung. Senjatanya? Selembar kertas. |
 | 2026-12-03 | odol-id (brainrot + rame) | the viewer's own daily word exposed ("selamat, kamu baru aja…") | Tiap pagi kamu teriak, "odol abis!" Selamat. Kamu baru aja nyebut merek obat kumur dari Jerman. |
 | 2026-12-03 | keriput-id (brainrot + rame) | myth-bust + absurd personification ("otak pasang ban") | Jari kamu keriput abis kelamaan nyuci? Itu bukan air yang nyerep. Itu otak kamu… lagi pasang ban. |
+| 2026-12-03 | naskah-id (brainrot + rame) | absurd location reveal (sacred object in the trash) | Kertas paling penting di negara kamu… pernah dibuang ke tempat sampah. |
