@@ -22,3 +22,4 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | 2026-12-02 | telolet-id (brainrot + rame) | absurd claim + object reveal ("senjatanya? kertas") | Anak-anak di pinggir jalan ini pernah bikin DJ paling terkenal sedunia bingung. Senjatanya? Selembar kertas. |
 | 2026-12-03 | dbd1-id (seri Kamu Yang Milih, Ep1) | 'you were chosen' accusation | Satu rumah ada lima orang. Yang digigit nyamuk? Kamu. Terus. Itu bukan sial. Kamu dipilih. |
 | 2026-12-03 | dbd2-id (seri Kamu Yang Milih, Ep2) | quick-count reveal (election genre switch) | Hasil hitung cepat episode kemarin. A: 54 persen. B: 46. Tipis banget. Dan pemenangnya… salah. |
+| dbd3-id | "Hasil hitung cepat… Dan kali ini… kalian bener." (vote reveal, the twist is they were RIGHT) |
