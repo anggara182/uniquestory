@@ -22,7 +22,7 @@ export async function init(S) {
   const set = mod.build(scene, { W, H, ...(cfg.opts || {}) });
   const post = makePost(renderer, scene, cam, W, H, { ao: 0, bloom: cfg.bloom ?? 0.32 });
   // ---- story-side extras available in every set: W.prop() (spawn any prop by key), W.motes() (dust in front of the
-  // camera), W.grade() (override the set's colour grade). Props not requested in a frame are hidden.
+  // camera; disabled unless S.world3d.motes === true), W.grade() (override the set's colour grade). Props not requested in a frame are hidden.
   const hashN = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   const lib = { THREE, KIT, P, Q, H: HD, L5, R, GAG, T }, props = new Map(), touched = new Set(), fx2 = KIT.particles(scene, 2000);
   let motesReq = null, gradeReq = null, lightReq = null, fxReq = []; const sunL = scene.children.find((o) => o.isDirectionalLight), hemiL = scene.children.find((o) => o.isHemisphereLight), base = {};
@@ -31,7 +31,9 @@ export async function init(S) {
     let o = props.get(key); if (!o) { o = make(lib); scene.add(o); props.set(key, o); }
     touched.add(key); o.visible = visible; o.position.set(...pos); o.rotation.set(...rot); typeof scale === 'number' ? o.scale.setScalar(scale) : o.scale.set(...scale); return o;
   };
-  api.motes = (n = 220, o = {}) => { motesReq = { n, ...o }; };
+  // Floating dust motes are OFF by default (user rule 2026-12-03: they distract). W.motes() is a no-op unless the story
+  // explicitly opts back in with S.world3d.motes = true.
+  api.motes = (n = 220, o = {}) => { if (cfg.motes === true) motesReq = { n, ...o }; };
   api.grade = (g) => { gradeReq = g; };
   api.light = (o) => { lightReq = o; };   // { sun: k, sunCol, hemi: k } — warm, high-contrast key for the 'rame' look
   api.fx = (cb) => { fxReq.push(cb); };   // cb(fx, tg): custom particles (fire, confetti, steam) from a story

@@ -241,7 +241,6 @@ Target look = the user's reference short (doctor/chicken/beri-beri): busy, warm,
 - **Information lives in the world**: signs, boards, chalkboards, labels on props (`R.papan`, `L5.board`) — Glass cards
   only for numbers/diagrams.
 - **Light & air**: warm low sun with contrast (`W.light({ sun: 4.6, sunCol: '#ffcf8a', hemi: 0.45 })`), vivid grade
-  (`W.grade({ sat: 1.3, warm: 0.14, vig: 0.32, lift: 0 })`), dust motes in front of the camera in every shot
-  (`W.motes(300)`), bloom ≈ 0.45, steam/smoke near stoves and lamps, hanging lamps glowing in interiors.
+  (`W.grade({ sat: 1.3, warm: 0.14, vig: 0.32, lift: 0 })`), NO floating dust motes (removed 2026-12-03, they distract; `W.motes()` is a no-op), bloom ≈ 0.45, steam/smoke near stoves and lamps, hanging lamps glowing in interiors.
 - **Interiors** count: labs, kitchens, wards, offices — ceiling beams, shelves of jars (`R.rakBotol`), arched windows.
 - Calibration scene: `stories/zzlook-id.js` (render a still next to the reference before a new set goes into production).
