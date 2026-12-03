@@ -65,6 +65,11 @@
       else W.actor('fam' + i, FAM[i > 2 ? i - 1 : i], -0.2 + dx, 0.75 - Math.abs(dx) * 0.12, { expr: ['laugh', 'smile', 'talk', 'calm'][i % 4], talk: i === 1, hold: i === 3 ? 'hp' : undefined, armR: i === 3 ? 1.3 : 0.3 }, { y: 0.02, dir: [0.1 * (dx > 0 ? -1 : 1), 1], res: 512 }); }); };
   const boards = (W) => { W.prop('obA', (L) => L.R.papan('A · IBUPROFEN', { w: 1.2, h: 0.42, bg: '#2a7ad8', fg: '#fff', font: 'bold 64px Arial' }), { pos: [-1.75, 0.02, 1.2], rot: [0, 0.3, 0] });
     W.prop('obB', (L) => L.R.papan('B · PARASETAMOL', { w: 1.2, h: 0.42, bg: '#f28a2a', fg: '#fff', font: 'bold 56px Arial' }), { pos: [1.35, 0.02, 1.2], rot: [0, -0.3, 0] }); };
+  // gang walkers (set 'gang' preset 'warga': wk0..wk9 on fixed lanes x = ±0.55) must never walk through the hero or
+  // between the camera and the hero: hide the ones inside the shot's z band, keep the rest of the crowd moving
+  const crowd = (W, lt, tg, o = {}, z0 = -4.5, z1 = 10) => { const skip = [...(o.skip || [])];
+    for (let k = 0; k < 10; k++) { const w = (tg * 0.018 + k * 0.1) % 1, dz = k % 2 ? 1 : -1, z = 8 - (dz < 0 ? w : 1 - w) * 64; if (z > z0 && z < z1) skip.push('wk' + k); }
+    W.preset('warga', lt, tg, { ...o, skip }); };
   const giant = (W, id, o, pos, rot, s) => W.prop(id, (L) => L.GAG.nyamuk(o), { pos, rot, scale: s });
 
   // clean studio (user note: explain the mosquito on a plain background): a closed pastel room far from the gang,
@@ -92,7 +97,7 @@
 
   // 2 · series card + NYAWA bar is born
   sc3({ id: 'seri', hudA: (lt, sc) => ease((lt - sc.wt('Nyawa') + 0.1) / 0.3), pulse: (lt, sc) => (lt > sc.wt('berkurang') - 0.1 ? 1 : 0), text: 'Selamat datang di seri: Kamu Yang Milih. Tiap akhir episode, kamu yang nentuin nasib kamu sendiri. Salah pilih? *Nyawa* kamu berkurang.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, 0.2, 1.6, 1, { meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); W.actor('kamu', KAMU, -0.2, 0.9, { expr: lt > sc.wt('Salah') ? 'worried' : 'smug', armR: 0.5, armL: 0.4 }, { y: 0.02, dir: [0.05, 1], res: 640 });
+    world(W, lt, tg, sc, cam) { crowd(W, lt, tg); rame(W, 0.2, 1.6, 1, { meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); W.actor('kamu', KAMU, -0.2, 0.9, { expr: lt > sc.wt('Salah') ? 'worried' : 'smug', armR: 0.5, armL: 0.4 }, { y: 0.02, dir: [0.05, 1], res: 640 });
       W.prop('papA', (L) => L.R.papan('A', { w: 0.7, h: 0.7, bg: '#2a7ad8', fg: '#fff', font: 'bold 300px Arial' }), { pos: [-1.6, 0.02, 0.3], rot: [0, 0.25, 0] }); W.prop('papB', (L) => L.R.papan('B', { w: 0.7, h: 0.7, bg: '#f28a2a', fg: '#fff', font: 'bold 300px Arial' }), { pos: [1.2, 0.02, 0.3], rot: [0, -0.25, 0] });
       W.focus(0, 0, 12); W.cam(cam, [k(0, [-0.2, 1.4, 4.6], [-0.2, 1.4, 0.6], 54), k(sc.dur, [-0.25, 1.4, 3.8], [-0.2, 1.45, 0.6], 50)], lt); },
     ov(ctx, lt, p, sc) { title(ctx, ease(lt / 0.3) * (1 - ease((lt - sc.wt('Tiap') + 0.2) / 0.3)), 'SERI BARU', 'KAMU YANG MILIH', 560);
@@ -123,7 +128,7 @@
 
   // 6 · works the day shift; you are scrolling on the lincak
   sc3({ id: 'siang', text: 'Dan dia kerjanya siang, bukan malam. Jam sibuknya pagi abis matahari terbit, sama sore menjelang maghrib. Pas kamu lagi rebahan, scroll *HP*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, -2.0, 1.4, 7, { meja: [-0.6, 0.02, 2.4], krj: [-1.0, 0.02, -0.6] }); const reb = lt > sc.wt('rebahan') - 0.3;
+    world(W, lt, tg, sc, cam) { crowd(W, lt, tg); rame(W, -2.0, 1.4, 7, { meja: [-0.6, 0.02, 2.4], krj: [-1.0, 0.02, -0.6] }); const reb = lt > sc.wt('rebahan') - 0.3;
       W.actor('kamu', KAMU, -2.9, 0.9, { expr: reb ? 'laugh' : 'smile', hold: 'hp', armR: 1.3, lookY: -0.1 }, { y: 0.25, dir: [1, 0.2], res: 640 });
       giant(W, 'fem', { veil: true, evil: true }, [-2.3 + clamp((lt - sc.wt('rebahan')) / 1.6) * 0.3, 2.25 + Math.sin(tg * 2.4) * 0.06, 0.2], [0, -Math.PI / 2 + 0.9, 0.2], 0.7);
       W.focus(-2, 1, 12); W.cam(cam, [k(0, [-0.6, 1.35, 3.4], [-2.7, 1.45, 0.7], 54), k(sc.dur, [-0.8, 1.35, 3.0], [-2.7, 1.5, 0.7], 50)], lt); },
@@ -133,7 +138,7 @@
 
   // 7 · why you: rule of three (CO2, sweat, dark tee)
   sc3({ id: 'kenapa', text: 'Terus, kenapa milih kamu? Satu: napas kamu. Karbon dioksida yang kamu buang, kecium dari jauh. Dua: keringat sama bau badan. Tiga: baju kamu *gelap*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, 0.2, 1.6, 8, { meja: [-2.0, 0.02, 2.2], krj: [2.0, 0.02, 1.6] }); const sw = lt > sc.wt('keringat') - 0.1;
+    world(W, lt, tg, sc, cam) { crowd(W, lt, tg); rame(W, 0.2, 1.6, 8, { meja: [-2.0, 0.02, 2.2], krj: [2.0, 0.02, 1.6] }); const sw = lt > sc.wt('keringat') - 0.1;
       W.actor('kamu', KAMU, -0.2, 0.9, { expr: lt > sc.wt('gelap') ? 'shock' : sw ? 'worried' : 'calm', sweat: sw ? 1 : 0, flush: sw ? 0.3 : 0, armR: 0.3 }, { y: 0.02, dir: [0.05, 1], res: 640 });
       W.swarm(-0.2, 1.6, 0.9, 0.5 + clamp((lt - sc.wt('Satu')) / 6) * 0.3, 20 + Math.floor(clamp((lt - sc.wt('Satu')) / 6) * 60));
       W.fx((fx, t, hh) => { if (lt < sc.wt('napas') - 0.1 || lt > sc.wt('Dua')) return; for (let i = 0; i < 90; i++) { const q = (t * 0.5 + hh(i * 1.7)) % 1; fx.put(-0.2 + q * 1.6 + (hh(i * 2.3) - 0.5) * q * 0.8, 1.62 + (hh(i * 3.1) - 0.5) * q * 0.6, 1.1 + q * 0.6, 0.05 + q * 0.12, (1 - q) * 0.6, '#cfe8ff'); } });
@@ -143,7 +148,7 @@
 
   // 8 · a food-app review: you, five stars
   sc3({ id: 'menu', text: 'Buat nyamuk, kamu itu menu. Bintang *lima*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, 0.2, 1.6, 8, { meja: [-2.0, 0.02, 2.2], krj: [2.0, 0.02, 1.6] }); W.actor('kamu', KAMU, -0.2, 0.9, { expr: 'dizzy', sweat: 1 }, { y: 0.02, dir: [0.05, 1], res: 640 }); W.swarm(-0.2, 1.6, 0.9, 0.8, 80);
+    world(W, lt, tg, sc, cam) { crowd(W, lt, tg); rame(W, 0.2, 1.6, 8, { meja: [-2.0, 0.02, 2.2], krj: [2.0, 0.02, 1.6] }); W.actor('kamu', KAMU, -0.2, 0.9, { expr: 'dizzy', sweat: 1 }, { y: 0.02, dir: [0.05, 1], res: 640 }); W.swarm(-0.2, 1.6, 0.9, 0.8, 80);
       giant(W, 'critic', { shades: true, veil: true }, [0.75, 1.9 + Math.sin(tg * 2) * 0.05, 1.3], [0, -Math.PI / 2 - 0.4, 0.15], 1.1); W.focus(0, 0, 12); W.cam(cam, [k(0, [0.2, 1.55, 3.3], [0.1, 1.65, 0.9], 50), k(sc.dur, [0.15, 1.55, 3.0], [0.1, 1.7, 0.9], 47)], lt); },
     ov(ctx, lt, p, sc) { const a = ease((lt - sc.wt('menu') + 0.1) / 0.3); if (a <= 0) return; ctx.save(); ctx.translate(0, (1 - a) * 24); ctx.globalAlpha = a; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(170, 240, 740, 300, 30); ctx.fill(); ctx.fillStyle = '#e8453a'; ctx.beginPath(); ctx.roundRect(170, 240, 740, 80, [30, 30, 0, 0]); ctx.fill();
       ctx.font = '900 40px Inter, sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('NYAMUK FOOD · Menu Hari Ini', 540, 282); ctx.fillStyle = '#16161c'; ctx.font = '900 64px Inter, sans-serif'; ctx.fillText('🍽  KAMU', 540, 378);
@@ -151,7 +156,7 @@
 
   // 9 · the multiple-host twist: a buffet at a wedding
   sc3({ id: 'prasmanan', text: 'Tapi tunggu. Ini gilanya. Aedes itu nggak puas sama satu orang. Sekali makan, dia bisa nyicip darah beberapa orang. Kayak prasmanan *kondangan*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg, { expr: 'laugh' }); rame(W, 0.2, -18.2, 9, { meja: [1.6, 0.02, -17.6] }); W.prop('pel', (L) => L.GAG.pelaminan(), { pos: [0, 0.02, -23.5] });
+    world(W, lt, tg, sc, cam) { crowd(W, lt, tg, { expr: 'laugh' }, -22, -12); rame(W, 0.2, -18.2, 9, { meja: [1.6, 0.02, -17.6] }); W.prop('pel', (L) => L.GAG.pelaminan(), { pos: [0, 0.02, -23.5] });
       const xs = [-1.6, -0.55, 0.55, 1.6], s0 = sc.wt('Sekali'), hop = lt < s0 ? 0 : Math.min(3, Math.floor((lt - s0) / 0.9)), fr = lt < s0 ? 0 : clamp(((lt - s0) % 0.9) / 0.35);
       xs.forEach((x, i) => W.actor('tm' + i, i === 1 ? KAMU : FAM[i % 4], x, -19.6, { expr: i <= hop && lt > s0 ? 'shock' : 'smile', hold: i === 2 ? 'paper' : undefined, armR: i === 2 ? 1.1 : 0.3 }, { y: 0.02, dir: [0, 1], res: 512 }));
       const mx = hop < 3 ? xs[hop] + (xs[hop + 1] - xs[hop]) * (lt > s0 ? fr : 0) * 0 + (fr > 0.99 ? 0 : 0) : xs[3], hx = lt < s0 ? xs[0] : xs[hop] * (1 - (hop < 3 ? 0 : 0)), bob = Math.abs(Math.sin(fr * Math.PI)) * 0.35;
@@ -161,14 +166,14 @@
 
   // 10 · fake ending
   sc3({ id: 'tamat', text: 'Oke. Digigit doang. Gatel. Tamat. Eh, *belum*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, 0.2, 1.6, 10, { meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); W.actor('kamu', KAMU, -0.2, 0.9, { expr: lt > sc.wt('Eh') ? 'shock' : 'smug', armR: lt < sc.wt('Gatel') ? 0.3 : 2.6, armL: 0.3 }, { y: 0.02, dir: [0.05, 1], res: 640 });
+    world(W, lt, tg, sc, cam) { crowd(W, lt, tg); rame(W, 0.2, 1.6, 10, { meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); W.actor('kamu', KAMU, -0.2, 0.9, { expr: lt > sc.wt('Eh') ? 'shock' : 'smug', armR: lt < sc.wt('Gatel') ? 0.3 : 2.6, armL: 0.3 }, { y: 0.02, dir: [0.05, 1], res: 640 });
       W.focus(0, 0, 12); W.cam(cam, [k(0, [-0.2, 1.45, 3.4], [-0.2, 1.5, 0.9], 50), k(sc.dur, [-0.2, 1.45, 2.6], [-0.2, 1.55, 0.9], 44)], lt); },
     ov(ctx, lt, p, sc) { tag(ctx, 540, 330, 'Cuma gatel?', 'gold', ease((lt - sc.wt('Gatel') + 0.1) / 0.3)); const t0 = sc.wt('Tamat'), e = sc.wt('Eh'); const a = lt < t0 - 0.05 ? 0 : lt < e - 0.05 ? 1 : 1 - ease((lt - e + 0.05) / 0.15);
       if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#060608'; ctx.fillRect(0, 0, 1080, 1920); ctx.font = '400 120px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#f4efe2'; ctx.fillText('Tamat.', 540, 960); ctx.restore(); } speed(ctx, ease((lt - e) / 0.15) * (1 - ease((lt - e - 0.9) / 0.3)), lt); } });
 
   // 11 · five days later: dengue fever (night, on the lincak)
   sc3({ id: 'demam', text: 'Lima hari kemudian, badan kamu panas. Tiga puluh sembilan derajat. Kepala muter, mata pegel, tulang kayak abis dipake *kuli*.',
-    world(W, lt, tg, sc, cam) { W.time('night'); W.preset('warga', lt, tg, { skip: ['tr0', 'an0', 'an1', 'an2', 'an3'] }); W.light && 0;
+    world(W, lt, tg, sc, cam) { W.time('night'); crowd(W, lt, tg, { skip: ['tr0', 'an0', 'an1', 'an2', 'an3'] }); W.light && 0;
       W.actor('kamu', KAMU, -3.3, 7.6, { noLegs: true, expr: lt > sc.wt('Kepala') ? 'dizzy' : 'sleepy', sweat: 1, flush: 0.8, armR: 2.5, armL: 2.4, lookY: -0.2 }, { y: 0.62, dir: [1, 0], res: 640 });
       W.focus(-3, 7, 14); W.cam(cam, [k(0, [-0.6, 1.65, 9.6], [-3.3, 1.25, 7.6], 48), k(sc.dur, [-1.2, 1.55, 8.9], [-3.3, 1.3, 7.6], 40)], lt); },
     ov(ctx, lt, p, sc) { { const a = ease(lt / 0.25) * (1 - ease((lt - sc.wt('badan') + 0.1) / 0.25)); if (a > 0) { ctx.save(); ctx.translate(0, (1 - a) * 20); panel(ctx, a, 250, 1150, 580, 120); ctx.globalAlpha = a; ctx.font = '900 58px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('5 hari kemudian', 540, 1212); ctx.restore(); } }
@@ -177,14 +182,14 @@
 
   // 12 · the medicine drawer
   sc3({ id: 'laci', text: 'Kamu buka laci obat. Ada dua *pilihan*.',
-    world(W, lt, tg, sc, cam) { W.time('night'); W.preset('warga', lt, tg); rame(W, 0.2, 1.6, 12, { night: true, meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); boards(W);
+    world(W, lt, tg, sc, cam) { W.time('night'); crowd(W, lt, tg); rame(W, 0.2, 1.6, 12, { night: true, meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); boards(W);
       W.actor('kamu', KAMU, -0.2, 0.9, { expr: 'dizzy', sweat: 1, flush: 0.8, armR: 1.4 }, { y: 0.02, dir: [0.05, 1], res: 640 });
       W.focus(0, 0, 12); W.cam(cam, [k(0, [-0.2, 1.4, 4.4], [-0.2, 1.4, 0.8], 54), k(sc.dur, [-0.2, 1.4, 3.8], [-0.2, 1.45, 0.8], 50)], lt); },
     ov(ctx, lt, p, sc) { stampT(ctx, 540, 420, '2 PILIHAN', ease((lt - sc.wt('pilihan') + 0.05) / 0.25), 0.7, '#ffd23f'); } });
 
   // 13 · CTA: A / B (no hint of the answer: both cards neutral blue/orange)
   sc3({ id: 'pilih', pulse: (lt, sc) => (lt > sc.wt('berkurang') - 0.1 ? 1 : 0), text: 'A: ibuprofen. B: parasetamol, plus minum air yang banyak. Kamu pilih yang mana? Tulis A atau B di komen. Kalau salah, nyawa kamu *berkurang*.',
-    world(W, lt, tg, sc, cam) { W.time('night'); W.preset('warga', lt, tg); rame(W, 0.2, 1.6, 12, { night: true, meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); boards(W);
+    world(W, lt, tg, sc, cam) { W.time('night'); crowd(W, lt, tg); rame(W, 0.2, 1.6, 12, { night: true, meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); boards(W);
       W.actor('kamu', KAMU, -0.2, 0.9, { expr: lt > sc.wt('pilih') ? 'worried' : 'dizzy', sweat: 1, flush: 0.8, armR: 1.4 }, { y: 0.02, dir: [0.05, 1], res: 640 });
       W.focus(0, 0, 12); W.cam(cam, [k(0, [-0.2, 1.1, 4.6], [-0.2, 1.3, 0.8], 56), k(sc.dur, [-0.2, 1.1, 4.3], [-0.2, 1.3, 0.8], 54)], lt); },
     ov(ctx, lt, p, sc) { const card = (x, letter, l1, l2, col, a, hot) => { if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, 470 + (1 - a) * 40); const s = 1 + hot * 0.05 * Math.max(0, Math.sin(lt * 7)); ctx.scale(s, s); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-220, -190, 440, 380, 36); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#fff'; ctx.stroke();

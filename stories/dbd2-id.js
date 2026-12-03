@@ -24,7 +24,7 @@
     post: { tags: ['#dbd', '#nyamuk', '#kamuyangmilih', '#edukasi', '#kesehatan'],
       caption: 'KAMU YANG MILIH · Kamu vs Nyamuk, Episode 2 🦟\n\nHasil voting Ep1: A 54% · B 46%. Dan mayoritas… salah 😬 Ibuprofen & aspirin nggak dianjurkan kalau curiga DBD.\n\nSekarang hari kedua, masih demam. Kamu pilih:\nA: langsung ke Puskesmas, cek darah\nB: tunggu 3 hari, paling masuk angin\n\nTulis A atau B di komen 👇\n\n(Edukasi, bukan pengganti dokter. Demam tinggi? Periksa ke faskes.)\n\n#dbd #demamberdarah #nyamuk #kamuyangmilih #edukasi #kesehatan #animasi #faktaunik #reels' },
   };
-  S.hype = { ...root.STYLE.hype, tempo: 1.0 }; S.voice = { ...S.voice, speed: 1.1 }; S.music = { ...S.music, ...root.STYLE.music.curious }; S.mix = { ...S.mix, compress: true, threshold: 0.2, ratio: 3 };
+  S.hype = { ...root.STYLE.hype, tempo: 1.0 }; S.voice = { ...S.voice, speed: 1.2 }; S.music = { ...S.music, ...root.STYLE.music.curious }; S.mix = { ...S.mix, compress: true, threshold: 0.2, ratio: 3 };
   const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
 
   // ---- HUD: the NYAWA (life) bar of the series, top-left, from the moment it is introduced ----
@@ -64,6 +64,11 @@
       else W.actor('fam' + i, FAM[i > 2 ? i - 1 : i], -0.2 + dx, 0.75 - Math.abs(dx) * 0.12, { expr: ['laugh', 'smile', 'talk', 'calm'][i % 4], talk: i === 1, hold: i === 3 ? 'hp' : undefined, armR: i === 3 ? 1.3 : 0.3 }, { y: 0.02, dir: [0.1 * (dx > 0 ? -1 : 1), 1], res: 512 }); }); };
   const boards = (W) => { W.prop('obA', (L) => L.R.papan('A · IBUPROFEN', { w: 1.2, h: 0.42, bg: '#2a7ad8', fg: '#fff', font: 'bold 64px Arial' }), { pos: [-1.75, 0.02, 1.2], rot: [0, 0.3, 0] });
     W.prop('obB', (L) => L.R.papan('B · PARASETAMOL', { w: 1.2, h: 0.42, bg: '#f28a2a', fg: '#fff', font: 'bold 56px Arial' }), { pos: [1.35, 0.02, 1.2], rot: [0, -0.3, 0] }); };
+  // gang walkers (set 'gang' preset 'warga': wk0..wk9 on fixed lanes x = ±0.55) must never walk through the hero or
+  // between the camera and the hero: hide the ones inside the shot's z band, keep the rest of the crowd moving
+  const crowd = (W, lt, tg, o = {}, z0 = -4.5, z1 = 10) => { const skip = [...(o.skip || [])];
+    for (let k = 0; k < 10; k++) { const w = (tg * 0.018 + k * 0.1) % 1, dz = k % 2 ? 1 : -1, z = 8 - (dz < 0 ? w : 1 - w) * 64; if (z > z0 && z < z1) skip.push('wk' + k); }
+    W.preset('warga', lt, tg, { ...o, skip }); };
   const giant = (W, id, o, pos, rot, s) => W.prop(id, (L) => L.GAG.nyamuk(o), { pos, rot, scale: s });
 
   // clean studio (user note: explain the mosquito on a plain background): a closed pastel room far from the gang,
@@ -173,7 +178,7 @@
 
   // 9 · symptoms (night, feverish at the doorway like Ep1)
   sc3({ id: 'gejala', text: 'Gejalanya: panas tinggi mendadak. Kepala kayak dipukul palu. Mata sakit dari belakang, apalagi pas dilirikin. Otot sama sendi ngilu *semua*.',
-    world(W, lt, tg, sc, cam) { W.time('night'); W.preset('warga', lt, tg, { skip: ['tr0', 'an0', 'an1', 'an2', 'an3'] });
+    world(W, lt, tg, sc, cam) { W.time('night'); crowd(W, lt, tg, { skip: ['tr0', 'an0', 'an1', 'an2', 'an3'] });
       W.actor('kamu', KAMU, -3.3, 7.6, { noLegs: true, expr: lt > sc.wt('Kepala') ? 'dizzy' : 'sleepy', sweat: 1, flush: 0.8, armR: 2.5, armL: 2.4, lookY: -0.2 }, { y: 0.62, dir: [1, 0], res: 640 });
       W.focus(-3, 7, 14); W.cam(cam, [k(0, [-0.6, 1.65, 9.6], [-3.3, 1.25, 7.6], 48), k(sc.dur, [-1.2, 1.55, 8.9], [-3.3, 1.3, 7.6], 40)], lt); },
     ov(ctx, lt, p, sc) { const a = ease((lt - sc.wt('panas') + 0.15) / 0.3); if (a <= 0) return; ctx.save(); ctx.translate(0, (1 - a) * 20); panel(ctx, a, 120, 960, 840, 400); ctx.globalAlpha = a; root.C3D.kicker(ctx, 160, 1020, 'GEJALA DBD', 'red');
@@ -189,7 +194,7 @@
 
   // 11 · day two: still feverish, mum's look
   sc3({ id: 'hari2', text: 'Hari kedua. Panasnya masih nempel. Kamu masih rebahan. Ibu kamu mulai ngeliatin, pake tatapan *itu*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, -2.0, 1.4, 7, { meja: [-0.6, 0.02, 2.4], krj: [-1.0, 0.02, -0.6] }); const look = lt > sc.wt('tatapan') - 0.2;
+    world(W, lt, tg, sc, cam) { crowd(W, lt, tg); rame(W, -2.0, 1.4, 7, { meja: [-0.6, 0.02, 2.4], krj: [-1.0, 0.02, -0.6] }); const look = lt > sc.wt('tatapan') - 0.2;
       W.actor('kamu', KAMU, -2.9, 0.9, { expr: 'sleepy', sweat: 1, flush: 0.7, armR: 0.3 }, { y: 0.25, dir: [1, 0.2], res: 640 });
       W.actor('ibu', FAM[0], -1.6, 1.6, { expr: look ? 'frown' : 'worried', armR: look ? 1.6 : 0.3, armL: look ? 1.5 : 0.3 }, { y: 0.02, dir: look ? [0, 1] : [-1, -0.3], res: 640 });
       W.focus(-2, 1, 12); W.cam(cam, look ? [k(0, [-1.6, 1.5, 3.9], [-1.6, 1.5, 1.6], 40), k(sc.dur, [-1.6, 1.5, 3.7], [-1.6, 1.5, 1.6], 36)] : [k(0, [-0.6, 1.35, 3.6], [-2.4, 1.3, 1.0], 54), k(sc.dur, [-0.8, 1.35, 3.2], [-2.4, 1.35, 1.0], 50)], lt); },
@@ -198,7 +203,7 @@
 
   // 12 · CTA: A Puskesmas / B wait
   sc3({ id: 'pilih', pulse: (lt, sc) => (lt > sc.wt('Nyawa') - 0.1 ? 1 : 0), text: 'Pilihan kamu: A, langsung ke Puskesmas, cek darah. B, tunggu tiga hari dulu. Paling masuk angin. Tulis A atau B di komen. Nyawa kamu tinggal tujuh puluh lima *persen*.',
-    world(W, lt, tg, sc, cam) { W.time('night'); W.preset('warga', lt, tg); rame(W, 0.2, 1.6, 12, { night: true, meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] });
+    world(W, lt, tg, sc, cam) { W.time('night'); crowd(W, lt, tg); rame(W, 0.2, 1.6, 12, { night: true, meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] });
       W.actor('kamu', KAMU, -0.2, 0.9, { expr: lt > sc.wt('Tulis') ? 'worried' : 'dizzy', sweat: 1, flush: 0.8, armR: 1.4 }, { y: 0.02, dir: [0.05, 1], res: 640 });
       W.focus(0, 0, 12); W.cam(cam, [k(0, [-0.2, 1.1, 4.6], [-0.2, 1.3, 0.8], 56), k(sc.dur, [-0.2, 1.1, 4.3], [-0.2, 1.3, 0.8], 54)], lt); },
     ov(ctx, lt, p, sc) { const card = (x, letter, l1, l2, col, a, hot) => { if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, 470 + (1 - a) * 40); const s = 1 + hot * 0.05 * Math.max(0, Math.sin(lt * 7)); ctx.scale(s, s); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-220, -190, 440, 380, 36); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#fff'; ctx.stroke();
