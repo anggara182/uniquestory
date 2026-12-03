@@ -47,6 +47,8 @@ function cage(w = 0.6, h = 0.6, d = 0.6) { // mosquito cage: white mesh box on a
   return g;
 }
 
+const KIT_idSeed = (id) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973; return h; }; // distinct seed per actor id (per-character takes/idle)
+
 export function build(scene, opts = {}) {
   const KALI = opts.kali ? { x: -70, z: -20 } : null;   // opts.kali: keep a clearing in the west town for a river strip (keriput-id)
   const r = rng(23);
@@ -228,7 +230,7 @@ export function build(scene, opts = {}) {
         if (!a.res && Math.hypot(a.x - cam.position.x, a.z - cam.position.z) < 2.2 && Math.abs((a.y ?? 0) - cam.position.y) < 2.5) continue;
         const bb = getActor(a.id, a.h, a.res || 288, a.step ?? 12); used.add(a.id);
         let fo = {}; if (a.dir) { const dl = Math.hypot(a.dir[0], a.dir[1]) || 1, dx = a.dir[0] / dl, dz = a.dir[1] / dl, cx = cam.position.x - a.x, cz = cam.position.z - a.z, cl = Math.hypot(cx, cz) || 1, toward = (dx * cx + dz * cz) / cl; camRight.set(1, 0, 0).applyQuaternion(cam.quaternion); const side = dx * camRight.x + dz * camRight.z; fo = toward < -0.25 ? { back: true, flip: side < 0, look: 0 } : { look: Math.max(-1, Math.min(1, side * 1.4)) }; }
-        bb.mesh.castShadow = true; bb.place(a.x, a.y ?? 0.02, a.z); bb.show(true); bb.face(cam); bb.update(tg, { ...a.look, ...a.o, ...fo, seed: a.id.length * 7 + a.id.charCodeAt(0) });
+        bb.mesh.castShadow = true; bb.place(a.x, a.y ?? 0.02, a.z); bb.show(true); bb.face(cam); bb.update(tg, { ...a.look, ...a.o, ...fo, seed: KIT_idSeed(a.id) });
       }
       for (const [id, bb] of actors) if (!used.has(id)) bb.show(false);
     },

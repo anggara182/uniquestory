@@ -42,6 +42,8 @@ export const KIDS = [
 ];
 export const NENEK = { robe: '#6a4a7a', outfit: 'dress', hat: 'kerudung', hatColor: '#f4f2ec', glasses: true };
 
+const KIT_idSeed = (id) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973; return h; }; // distinct seed per actor id (per-character takes/idle)
+
 export function build(scene, { W, H, marege = false, penyu = false }) {
   const r = rng(21);
   const daySky = sky(scene, { top: '#4f9be0', mid: '#9fd0f0', bot: '#f6e4c4', seed: 4 }), nightSky = skyNight();
@@ -309,7 +311,7 @@ export function build(scene, { W, H, marege = false, penyu = false }) {
           const toward = (dx * cx + dz * cz) / cl; camRight.set(1, 0, 0).applyQuaternion(cam.quaternion); const side = dx * camRight.x + dz * camRight.z;
           fo = toward < -0.25 ? { back: true, flip: side < 0, look: 0 } : { look: Math.max(-1, Math.min(1, side * 1.2)), flip: false };
         }
-        bb.place(a.x, y, a.z); bb.show(true); bb.face(cam); bb.update(tg, { ...a.look, ...a.o, ...fo, seed: a.id.length * 7 + a.id.charCodeAt(0) });
+        bb.place(a.x, y, a.z); bb.show(true); bb.face(cam); bb.update(tg, { ...a.look, ...a.o, ...fo, seed: KIT_idSeed(a.id) });
       }
       for (const [id, bb] of actors) if (!used.has(id)) bb.show(false);
       kite.visible = kite.userData.line.visible = st.kite;

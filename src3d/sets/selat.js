@@ -30,6 +30,8 @@ export const looks = {
   KID: { robe: '#3a8ae8', outfit: 'tee', hair: 'tuft', bottom: '#2f2f38' },
 };
 
+const KIT_idSeed = (id) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973; return h; }; // distinct seed per actor id (per-character takes/idle)
+
 export function build(scene, { krakatau = false } = {}) {
   const r = rng(77);
   const daySky = sky(scene, { top: '#4f9be0', mid: '#a6d4f2', bot: '#f4e6cc', seed: 9 });
@@ -320,7 +322,7 @@ export function build(scene, { krakatau = false } = {}) {
         const y = a.y ?? (onApron ? 1.45 : Math.max(1.3, groundY(a.x, a.z)));
         let fo = {};
         if (a.dir) { const dl = Math.hypot(a.dir[0], a.dir[1]) || 1, dx = a.dir[0] / dl, dz = a.dir[1] / dl, cx = cam.position.x - a.x, cz = cam.position.z - a.z, cl = Math.hypot(cx, cz) || 1, toward = (dx * cx + dz * cz) / cl; camRight.set(1, 0, 0).applyQuaternion(cam.quaternion); const side = dx * camRight.x + dz * camRight.z; fo = toward < -0.25 ? { back: true, flip: side < 0, look: 0 } : { look: Math.max(-1, Math.min(1, side * 1.2)) }; }
-        bb.place(a.x, y, a.z); bb.show(true); bb.face(cam); bb.update(tg, { ...a.look, ...a.o, ...fo, seed: a.id.length * 7 + a.id.charCodeAt(0) });
+        bb.place(a.x, y, a.z); bb.show(true); bb.face(cam); bb.update(tg, { ...a.look, ...a.o, ...fo, seed: KIT_idSeed(a.id) });
       }
       for (const [id, bb] of actors) if (!used.has(id)) bb.show(false);
     },

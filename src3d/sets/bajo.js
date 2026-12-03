@@ -21,6 +21,8 @@ export const looks = {
   PENELITI: { robe: '#f4f2ec', outfit: 'shirt', hair: 'bun', hairColor: '#8a5a34', glasses: true, bottom: '#3a4a6a' },
 };
 
+const KIT_idSeed = (id) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973; return h; }; // distinct seed per actor id (per-character takes/idle)
+
 export function build(scene) {
   const r = rng(55);
   const daySky = sky(scene, { top: '#3f94e8', mid: '#9fd6f4', bot: '#f2ecd6', seed: 21 });
@@ -144,7 +146,7 @@ export function build(scene) {
         let fo = {}; if (a.dir) { const dl = Math.hypot(a.dir[0], a.dir[1]) || 1, dx = a.dir[0] / dl, dz = a.dir[1] / dl, cx = cam.position.x - a.x, cz = cam.position.z - a.z, cl = Math.hypot(cx, cz) || 1, toward = (dx * cx + dz * cz) / cl; camRight.set(1, 0, 0).applyQuaternion(cam.quaternion); const side = dx * camRight.x + dz * camRight.z; fo = toward < -0.25 ? { back: true, flip: side < 0, look: 0 } : { look: Math.max(-1, Math.min(1, side * 1.2)) }; }
         const { splashK, bubbles, roll, ...oo } = a.o || {};
         bb.mesh.castShadow = !far; if (far && bb._lod === lodT && bb._shown) { bb.place(a.x, a.y ?? (typeof actorsGroundY !== 'undefined' ? actorsGroundY(a.x, a.z) : deckY), a.z); bb.show(true); bb.face(cam); continue; } bb._lod = lodT; bb._shown = true;
-        bb.place(a.x, a.y ?? deckY, a.z); bb.show(true); bb.face(cam); if (roll) { bb.mesh.rotateZ(roll); bb.mesh.translateY(-0.8); } /* swimmers: lay the card down in 3D (rotating inside the 2D canvas would clip) */ bb.update(tg, { ...a.look, ...oo, ...fo, seed: a.id.length * 7 + a.id.charCodeAt(0) });
+        bb.place(a.x, a.y ?? deckY, a.z); bb.show(true); bb.face(cam); if (roll) { bb.mesh.rotateZ(roll); bb.mesh.translateY(-0.8); } /* swimmers: lay the card down in 3D (rotating inside the 2D canvas would clip) */ bb.update(tg, { ...a.look, ...oo, ...fo, seed: KIT_idSeed(a.id) });
       }
       for (const [id, bb] of actors) if (!used.has(id)) { bb.show(false); bb._shown = false; }
     },

@@ -251,7 +251,8 @@
     if (!b) return { p: 0, g: 0, side: 1, emph: false, i: -1, since: 9 };
     const x = lt + 0.02 - b.t, p = x < 0.04 ? x / 0.04 : Math.exp(-(x - 0.04) / 0.13);
     const g = x < 0.07 ? x / 0.07 : Math.exp(-(x - 0.07) / 0.34); // gesture envelope (arms, look)
-    return { p, g, side: b.i % 2 ? 1 : -1, emph: b.emph, i: b.i, since: x };
+    let e = null; for (const y of B) { if (y.t > lt + 0.02) break; if (y.emph) e = y; }   // last *emphasised* word (per-character takes)
+    return { p, g, side: b.i % 2 ? 1 : -1, emph: b.emph, i: b.i, since: x, ei: e ? e.i : -1, esince: e ? lt + 0.02 - e.t : 9 };
   }
   // jump-cut framings, cycled on every caption chunk: [zoom multiplier, x offset px]
   const CUTS = [[1, 0], [1.16, -34], [1.06, 30], [1.24, 18], [1.1, -22]];
@@ -342,7 +343,7 @@
 
   function drawSceneOnce(ctx, story, sc, lt, scale, cam, camT) {
     if (root.D) root.D.light = sc.light === undefined ? story.light || null : sc.light; // per-scene key light for characters
-    if (root.D) { root.D.beat = story.hype && story.hype.chars !== false ? { ...beatAt(sc, lt), amt: story.hype.chars ?? 1, lt } : null; if (story.hype) hypeWrapPacks(root.D); }
+    if (root.D) { root.D.beat = story.hype && story.hype.chars !== false ? { ...beatAt(sc, lt), amt: story.hype.chars ?? 1, lt, takes: story.hype.takes } : null; if (story.hype) hypeWrapPacks(root.D); }
     ctx.save();
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     if (cam) { ctx.save(); camera(ctx, story, cam, camT); sc.draw(ctx, lt, clamp(lt / sc.dur), sc, cam); ctx.restore(); }
@@ -383,11 +384,19 @@
     // no talking gestures (user, 19 Nov): arms / wings keep the scene's own pose
     void gest;
     // "take" only on *emphasised* words, eased in/out (user, 19 Nov: per-word pops read as twitching)
-    if (B.emph) {
-      const x = B.since, e = x < 0.12 ? ease.inOut(x / 0.12) : Math.exp(-(x - 0.12) / 0.45);
-      extra.eyeScale = (o.eyeScale || 1) * (1 + 0.38 * e * k1);
-      extra.headScale = (o.headScale || 1) * (1 + 0.1 * e * k1);
-      extra.jaw = (o.jaw || 1) * (1 + 0.45 * e * k1);
+    // Per character (user, 3 Dec: "popping head jangan dibarengin semua karakter"): each character reacts to an emphasised
+    // word on its own — about half of them skip a given word, the rest start 0–0.4 s late with their own strength.
+    // Deterministic from o.seed + the word index. S.hype.takes === false turns the take off entirely.
+    if (B.ei >= 0 && B.takes !== false) {
+      let id = o.seed; if (id == null) { id = 7; for (const ch of String(o.robe) + o.hair + o.outfit + o.hat + o.hatColor + o.skin + o.bottom) id = (id * 31 + ch.charCodeAt(0)) % 9973; } // no seed → identity from the look
+      const sd = id * 0.37, wi = B.ei, react = o.take === true || (o.take !== false && rnd(sd * 13.1 + wi * 7.7 + 3) < 0.5);
+      const x = B.esince - rnd(sd * 5.3 + wi * 3.1 + 1) * 0.4, kk = k1 * (0.6 + 0.7 * rnd(sd * 2.9 + wi * 1.9 + 5));
+      if (react && x > 0 && x < 2.5) {
+        const e = x < 0.16 ? ease.inOut(x / 0.16) : Math.exp(-(x - 0.16) / 0.45);
+        extra.eyeScale = (o.eyeScale || 1) * (1 + 0.38 * e * kk);
+        extra.headScale = (o.headScale || 1) * (1 + 0.1 * e * kk);
+        extra.jaw = (o.jaw || 1) * (1 + 0.45 * e * kk);
+      }
     }
     // no body bounce / squash / sway (user, 19 Nov: "yang pantulan" off) — pose stays where the scene puts it
     return { ...o, ...extra };

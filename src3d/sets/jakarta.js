@@ -35,6 +35,8 @@ export const looks = {
   GUARD50: { robe: '#7a7a5a', outfit: 'uniform', hat: 'police', bottom: '#5a5a42' },
 };
 
+const KIT_idSeed = (id) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9973; return h; }; // distinct seed per actor id (per-character takes/idle)
+
 export function build(scene) {
   const r = rng(77);
   const daySky = sky(scene, { top: '#5a9ee0', mid: '#b4d8ee', bot: '#f2e2c4', seed: 31 });
@@ -336,7 +338,7 @@ export function build(scene) {
         const bb = getActor(a.id, a.h, a.res || 288, a.step ?? 12); used.add(a.id);
         let fo = {}; if (a.dir) { const dl = Math.hypot(a.dir[0], a.dir[1]) || 1, dx = a.dir[0] / dl, dz = a.dir[1] / dl, cx = cam.position.x - a.x, cz = cam.position.z - a.z, cl = Math.hypot(cx, cz) || 1, toward = (dx * cx + dz * cz) / cl; camRight.set(1, 0, 0).applyQuaternion(cam.quaternion); const side = dx * camRight.x + dz * camRight.z; fo = toward < -0.25 ? { back: true, flip: side < 0, look: 0 } : { look: Math.max(-1, Math.min(1, side * 1.4)) }; }
         bb.mesh.castShadow = !far; if (far && bb._lod === lodT && bb._shown) { bb.place(a.x, a.y ?? 0.18, a.z); bb.show(true); bb.face(cam); continue; } bb._lod = lodT; bb._shown = true;
-        bb.place(a.x, a.y ?? 0.18, a.z); bb.show(true); bb.face(cam); bb.update(tg, { ...a.look, ...a.o, ...fo, seed: a.id.length * 7 + a.id.charCodeAt(0) });
+        bb.place(a.x, a.y ?? 0.18, a.z); bb.show(true); bb.face(cam); bb.update(tg, { ...a.look, ...a.o, ...fo, seed: KIT_idSeed(a.id) });
       }
       for (const [id, bb] of actors) if (!used.has(id)) { bb.show(false); bb._shown = false; }
     },
