@@ -201,6 +201,12 @@
     { scene: 'menu', word: 'Bintang', type: 'pops', gain: 0.6 }, { scene: 'prasmanan', at: 0.05, type: 'scratch', gain: 0.6 }, { scene: 'prasmanan', word: 'kondangan', type: 'chime', gain: 0.5 },
     { scene: 'tamat', word: 'Eh', type: 'scratch', gain: 0.7 }, { scene: 'demam', at: 0.1, type: 'hum', dur: 4, gain: 0.3 }, { scene: 'demam', word: 'kuli', type: 'thump', gain: 0.7 },
     { scene: 'laci', word: 'pilihan', type: 'gong', gain: 0.4 }, { scene: 'pilih', word: 'ibuprofen', type: 'pop', gain: 0.6 }, { scene: 'pilih', word: 'parasetamol', type: 'pop', gain: 0.6 }, { scene: 'pilih', word: 'berkurang', type: 'slideDown', gain: 0.6 }];
+
+  // every infographic that pops up gets a sound (user note): tags = pop, panels/cards = slideUp
+  const INFO = [['hook', 'lima', 'pop'], ['hook', 'Kamu', 'pop'], ['seri', 'Tiap', 'pop'], ['seri', 'Salah', 'pop'], ['aedes', 'belang', 'pop'], ['aedes', 'zebra', 'pop'],
+    ['betina', 'jantan', 'pop'], ['katering', 'protein', 'pop'], ['katering', 'korban', 'pop'], ['siang', 'Jam', 'slideUp'], ['siang', 'pagi', 'pop'], ['siang', 'sore', 'pop'],
+    ['menu', 'menu', 'slideUp'], ['prasmanan', 'Sekali', 'pop'], ['tamat', 'Gatel', 'pop'], ['demam', 'Tiga', 'slideUp'], ['demam', 'Kepala', 'pop'], ['demam', 'mata', 'pop'], ['demam', 'tulang', 'pop'], ['pilih', 'Tulis', 'slideUp']];
+  S.sfx.push(...INFO.map(([scene, word, type]) => ({ scene, word, type, gain: type === 'pop' ? 0.45 : 0.4 })), { scene: 'demam', at: 0.05, type: 'slideUp', gain: 0.4 }, { scene: 'aedes', at: 0.05, type: 'slideUp', gain: 0.35 });
   S.music.mood = { hook: 'light', seri: 'light', aedes: 'tense', betina: 'light', katering: 'light', siang: 'light', kenapa: 'light', menu: 'light', prasmanan: 'light', tamat: 'silent', demam: 'tense', laci: 'tense', pilih: 'tense' };
   root.ENG.buildTimeline(S); root.STORY = S;
 })(typeof window !== 'undefined' ? window : globalThis);
