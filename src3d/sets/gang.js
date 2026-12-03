@@ -47,7 +47,8 @@ function cage(w = 0.6, h = 0.6, d = 0.6) { // mosquito cage: white mesh box on a
   return g;
 }
 
-export function build(scene) {
+export function build(scene, opts = {}) {
+  const KALI = opts.kali ? { x: -70, z: -20 } : null;   // opts.kali: keep a clearing in the west town for a river strip (keriput-id)
   const r = rng(23);
   const daySky = sky(scene, { top: '#4f9be0', mid: '#a6d4f2', bot: '#f4e6cc', seed: 17 }), nightSky = skyNight(9);
   scene.fog = new THREE.Fog('#e6dcc8', 50, 260);
@@ -98,7 +99,7 @@ export function build(scene) {
   for (let k = 0; k < 6; k++) { const kl = P.kelapa(7 + h1(k) * 2.5, k + 1, (h1(k * 2) - 0.5) * 1.4); kl.position.set((k % 2 ? 1 : -1) * (13 + h1(k * 7) * 4), 0, -6 - k * 9); scene.add(kl); }
   H.ground(scene, { x0: -14, x1: 14, z0: -60, z1: 10, groundY: G0, ok: (x, z) => Math.abs(x) > 2.1 && !(Math.abs(x) < 9.6 && houses.some((h) => Math.abs(h.z - z) < 3.4)), n: 1800, seed: 5 });
   // background town (Jogja rooftops) + Merapi
-  for (const [x0, x1, z0, z1, sd] of [[-120, -14, -140, 10, 61], [14, 120, -140, 10, 63], [-120, 120, -220, -62, 65], [-120, 120, 22.5, 160, 67]]) { const t = KOTA.layout({ x0, x1, z0, z1, groundY: G0, ok: (x, z) => !(z > 21 && z < 34 && Math.abs(x) < 18) && !(x > 55 && x < 85 && z > -12 && z < 12), seed: sd, block: 20, density: 0.85 }); KOTA.houses(scene, t.houses); KOTA.trees(scene, t.trees); KOTA.palms(scene, t.palms); }
+  for (const [x0, x1, z0, z1, sd] of [[-120, -14, -140, 10, 61], [14, 120, -140, 10, 63], [-120, 120, -220, -62, 65], [-120, 120, 22.5, 160, 67]]) { const t = KOTA.layout({ x0, x1, z0, z1, groundY: G0, ok: (x, z) => !(z > 21 && z < 34 && Math.abs(x) < 18) && !(x > 55 && x < 85 && z > -12 && z < 12) && !(KALI && Math.abs(x - KALI.x) < 10 && Math.abs(z - KALI.z) < 17), seed: sd, block: 20, density: 0.85 }); KOTA.houses(scene, t.houses); KOTA.trees(scene, t.trees); KOTA.palms(scene, t.palms); }
   { const m = Q.gunung(170, 120, '#6a7f5a', 3); m.position.set(-60, -2, -520); scene.add(m); }
   // ---- Puskesmas across the main road, facing the gang mouth (−z)
   const PK = { x: 0, z: 27 };
@@ -191,7 +192,7 @@ export function build(scene) {
     cam(cam, keys, lt) { camPath(cam, keys, lt); if (cam.position.y < 0.3) cam.position.y = 0.3; },
     preset(name, lt, tg, o) { st.acts.push(...presets[name](lt, tg, o)); },
     actor(id, look, x, z, o = {}, { h = 1.6, y = 0.02, res = 640, step = 0, dir = null } = {}) { st.acts.push({ id, look, x, z, y, o, h, res, step, dir }); },
-    H0, PK, LAB, terasPts,
+    H0, PK, LAB, terasPts, KALI,
   };
   const camRight = new THREE.Vector3(), camFr = new THREE.Frustum(), frM = new THREE.Matrix4(), frP = new THREE.Vector3(), frS = new THREE.Sphere(), dM = new THREE.Object3D();
   return {
