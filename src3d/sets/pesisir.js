@@ -5,7 +5,7 @@
 // World (metres): gang along z. Hill rises from z ≈ 13 (to +z). Houses z ≈ 10 … −12. Warung z ≈ −15.
 // Beach from z = −18 (sand slopes down), waterline z ≈ −38 at rest. Camera side x ≈ 0.
 import * as THREE from 'three';
-import { rng, MAT, TEX, texSet, tint, box, sky, skyNight, daylight, charBillboard, camPath, particles } from '../kit.js';
+import { rng, MAT, TEX, texSet, tint, box, sky, skyNight, daylight, charBillboard, camPath, lensBlock, particles } from '../kit.js';
 import * as P from '../props.js';
 import * as HD from '../hidup.js';
 import * as KOTA from '../kota.js';
@@ -301,7 +301,7 @@ export function build(scene, { W, H, marege = false, penyu = false }) {
       // actors: show the ones used this frame, hide the rest
       const used = new Set();
       for (const a of st.acts) {
-        if (!a.res && Math.hypot(a.x - cam.position.x, a.z - cam.position.z) < 2.2) continue; // extras never block the lens
+        if (!a.res && lensBlock(cam, a.x, a.y ?? 0, a.z)) continue; // extras never block the lens
         const bb = getActor(a.id, a.h, a.res || 320, a.step ?? 12); used.add(a.id);
         const onPorch = Math.abs(a.x) > 2.15 && Math.abs(a.x) < 4.3 && a.z < 12 && a.z > -11.5;
         const y = a.y ?? (onPorch ? 0.25 : groundY(a.x, a.z) + (a.z < BEACH0 ? 0.02 : 0));

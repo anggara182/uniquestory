@@ -5,7 +5,7 @@
 //            descending from the hill road (west), river + forbidden forest (east), rice terraces, fish ponds; night =
 //            oil lamps only, while the town on the ridge glows with electric light.
 import * as THREE from 'three';
-import { rng, MAT, TEX, texSet, tint, box, cyl, mbox, sky, skyNight, daylight, charBillboard, camPath, particles, bake } from '../kit.js';
+import { rng, MAT, TEX, texSet, tint, box, cyl, mbox, sky, skyNight, daylight, charBillboard, camPath, lensBlock, particles, bake } from '../kit.js';
 import * as P from '../props.js';
 import * as Q from '../props2.js';
 import * as KOTA from '../kota.js';
@@ -353,7 +353,7 @@ export function build(scene, { style = 'bugis', kebun = false, pinang = false, k
       for (const a of st.acts) {
         frP.set(a.x, (a.y ?? 0) + 0.9, a.z); if (!camFr.intersectsSphere(frS.set(frP, 1.6))) continue;          // off-screen extras: skip entirely
         const far = !a.res && cam.position.distanceTo(frP) > 32;
-        if (!a.res && Math.hypot(a.x - cam.position.x, a.z - cam.position.z) < 2.2) continue;
+        if (!a.res && lensBlock(cam, a.x, a.y ?? 0, a.z)) continue;
         const bb = getActor(a.id, a.h, a.res || 288, a.step ?? 12); used.add(a.id);
         const y = a.y ?? actorsGroundY(a.x, a.z);
         let fo = {}; if (a.dir) { const dl = Math.hypot(a.dir[0], a.dir[1]) || 1, dx = a.dir[0] / dl, dz = a.dir[1] / dl, cx = cam.position.x - a.x, cz = cam.position.z - a.z, cl = Math.hypot(cx, cz) || 1, toward = (dx * cx + dz * cz) / cl; camRight.set(1, 0, 0).applyQuaternion(cam.quaternion); const side = dx * camRight.x + dz * camRight.z; fo = toward < -0.25 ? { back: true, flip: side < 0, look: 0 } : { look: Math.max(-1, Math.min(1, side * 1.2)) }; }

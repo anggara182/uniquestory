@@ -248,6 +248,7 @@ export function daylight(scene, { dir = [-8, 14, 6], color = '#ffe6bf', k = 2.8,
  * A bean character (Canvas2D rig) on a camera-facing plane. Height in metres (default 1.7 = full figure).
  * char.update(t, opts) redraws it; char.face(cam) turns it toward the camera (y-axis only).
  */
+const _fw = new THREE.Vector3();
 export function charBillboard(scene, { height = 1.7, res = 640, pos = [0, 0, 0], light = 0.72, step = 0 } = {}) {
   const asp = 0.8, ch = res, cw = Math.round(res * asp);               // canvas: figure ≈ 630 units tall + margins
   const c = canvas(cw, ch), g = c.getContext('2d');
@@ -288,18 +289,67 @@ export function charBillboard(scene, { height = 1.7, res = 640, pos = [0, 0, 0],
     },
     place(x, y, z) { mesh.position.set(x, y, z); blob.position.set(x, y + 0.012, z); },
     show(v) { mesh.visible = v; blob.visible = v; },
-    face(cam) { mesh.rotation.set(0, Math.atan2(cam.position.x - mesh.position.x, cam.position.z - mesh.position.z), 0); },
+    // Parallel to the image plane (camera yaw), not toward the camera point: neighbouring cards never swing into each
+    // other or into a table beside them, and a card at the frame edge is not foreshortened.
+    face(cam) { cam.getWorldDirection(_fw); mesh.rotation.set(0, Math.atan2(-_fw.x, -_fw.z), 0); },
   };
 }
 
-/** smooth camera path helper: keys = [{t, pos:[x,y,z], look:[x,y,z], fov}] → sets cam at time t (smoothstep between keys) */
+/**
+ * Smooth camera path: keys = [{t, pos:[x,y,z], look:[x,y,z], fov}] → sets cam at time t.
+ * Monotone cubic (Fritsch–Carlson) through all keys, per component: the camera eases out of the first key and into the
+ * last, but glides THROUGH the middle keys instead of braking to zero at each one (the old per-segment smoothstep made
+ * multi-key paths stutter). Monotone = no overshoot, so a key where a coordinate turns around still stops cleanly.
+ * The look target is kept on cam.userData.look for the lens-occlusion pass and QA.
+ */
 export function camPath(cam, keys, t) {
-  let i = 0; while (i < keys.length - 2 && t > keys[i + 1].t) i++;
-  const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)], span = Math.max(1e-6, b.t - a.t);
-  let k = Math.min(1, Math.max(0, (t - a.t) / span)); k = k * k * (3 - 2 * k);
-  const L = (p, q) => p.map((v, j) => v + (q[j] - v) * k);
-  cam.position.set(...L(a.pos, b.pos)); cam.lookAt(...L(a.look, b.look));
-  const f = (a.fov || 38) + ((b.fov || 38) - (a.fov || 38)) * k; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); }
+  const n = keys.length, f = (k) => k.fov || 38;
+  if (n === 1 || t <= keys[0].t) return camSet(cam, keys[0].pos, keys[0].look, f(keys[0]));
+  if (t >= keys[n - 1].t) return camSet(cam, keys[n - 1].pos, keys[n - 1].look, f(keys[n - 1]));
+  let i = 0; while (i < n - 2 && t > keys[i + 1].t) i++;
+  const ts = keys.map((k) => k.t), h = Math.max(1e-6, ts[i + 1] - ts[i]), u = (t - ts[i]) / h;
+  const h00 = 2 * u ** 3 - 3 * u * u + 1, h10 = u ** 3 - 2 * u * u + u, h01 = -2 * u ** 3 + 3 * u * u, h11 = u ** 3 - u * u;
+  const comp = (vals) => {                       // vals[j] = this component at key j
+    const d = (j) => (vals[j + 1] - vals[j]) / Math.max(1e-6, ts[j + 1] - ts[j]);
+    const tan = (j) => { if (j === 0 || j === n - 1) return 0; const a = d(j - 1), b = d(j); if (a * b <= 0) return 0;
+      const w1 = 2 * (ts[j + 1] - ts[j]) + (ts[j] - ts[j - 1]), w2 = (ts[j + 1] - ts[j]) + 2 * (ts[j] - ts[j - 1]); return (w1 + w2) / (w1 / a + w2 / b); };
+    return h00 * vals[i] + h10 * h * tan(i) + h01 * vals[i + 1] + h11 * h * tan(i + 1);
+  };
+  const v3 = (sel) => [0, 1, 2].map((c) => comp(keys.map((k) => sel(k)[c])));
+  camSet(cam, v3((k) => k.pos), v3((k) => k.look), comp(keys.map(f)));
+}
+function camSet(cam, pos, look, fov) {
+  cam.position.set(...pos); cam.lookAt(...look); (cam.userData.look ||= new THREE.Vector3()).set(...look);
+  if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+}
+
+/**
+ * Subject-based shot key (house rule from the reference study, 2026-12-03): say WHAT to frame and engine finds WHERE
+ * the camera goes. s: { t, x, z, y = 0 (feet), h = 1.6 (subject height), size: 'ws'|'fs'|'ms'|'mcu'|'cu' | frame height
+ * in metres, az = 0 (deg, 0 = camera on +z looking −z, 90 = camera on +x), el = 8 (deg, + = above looking down),
+ * mm = 50 (lens, long side of a 36 mm frame; 50 mm ≈ 40° vertical FOV), third = 0 (−1 / +1 puts the subject on the
+ * left / right third), head = 0.24 (head top this far below the frame top), lift = 0 (raise the frame centre, m) }
+ */
+const SHOT = { ws: 3.2, fs: 1.7, ms: 1.15, mcu: 0.7, cu: 0.42 };
+export function shot(s) {
+  const { t = 0, x = 0, z = 0, y = 0, h = 1.6, size = 'fs', az = 0, el = 8, mm = 50, third = 0, head = 0.24, lift = 0 } = s;
+  const fov = 2 * Math.atan(18 / mm) * 180 / Math.PI, fH = typeof size === 'number' ? size : SHOT[size] * h;
+  const dist = fH / 2 / Math.tan(fov * Math.PI / 360);
+  const cy = Math.max(y + fH * 0.5 - 0.15, y + h * 1.04 - fH * (0.5 - head)) + lift;   // head near the upper third, feet in frame for ws/fs
+  const a = az * Math.PI / 180, e = el * Math.PI / 180, dx = Math.sin(a), dz = Math.cos(a);
+  const side = third * fH * (9 / 16) / 3;                                                 // shift the look so the subject sits on a third
+  const look = [x - dz * side, cy, z + dx * side];
+  return { t, fov, pos: [look[0] + dx * dist * Math.cos(e), cy + dist * Math.sin(e), look[2] + dz * dist * Math.cos(e)], look };
+}
+
+/** true when an extra at (x, y, z) would block the lens: very close to the camera, or between camera and subject (anywhere in frame) */
+const _lb = new THREE.Vector3();
+export function lensBlock(cam, x, y, z) {
+  const dxz = Math.hypot(x - cam.position.x, z - cam.position.z);
+  if (dxz < 3.0 && Math.abs(y - cam.position.y) < 2.5) return true;
+  const lk = cam.userData.look; if (!lk) return false;
+  const subj = Math.hypot(lk.x - cam.position.x, lk.z - cam.position.z); if (dxz > subj - 0.8) return false;
+  _lb.set(x, y + 0.9, z).project(cam); return Math.abs(_lb.x) < 0.95 && _lb.z < 1;   // nobody crosses between the lens and the subject plane anywhere in frame
 }
 
 // ------------------------------------------------------------------ post-processing
@@ -311,14 +361,15 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 /** warm grade + vignette + subtle grain (runs after tone mapping, in display space) */
 const GradeShader = {
-  uniforms: { off: { value: 0 }, tDiffuse: { value: null }, warm: { value: 0.05 }, sat: { value: 1.12 }, vig: { value: 0.32 }, lift: { value: 0.02 }, grain: { value: 0.025 }, seed: { value: 0 } },
+  uniforms: { off: { value: 0 }, tDiffuse: { value: null }, warm: { value: 0.05 }, sat: { value: 1.3 }, con: { value: 0.14 }, vig: { value: 0.28 }, lift: { value: 0.0 }, grain: { value: 0.025 }, seed: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float warm, sat, vig, lift, grain, seed; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float warm, sat, con, vig, lift, grain, seed; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + seed) * 43758.5453); }
     void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 col = c.rgb;
       float l = dot(col, vec3(0.299,0.587,0.114)); col = mix(vec3(l), col, sat);
       col += vec3(warm, warm*0.35, -warm*0.6) * (1.0 - l);          // warm the shadows/mids
-      col = col * (1.0 - lift) + lift * vec3(0.10,0.07,0.12);        // lifted, slightly plum blacks
+      col = col * (1.0 - lift) + lift * vec3(0.10,0.07,0.12);        // lifted, slightly plum blacks (default 0: real blacks)
+      col = clamp(col, 0.0, 1.0); col = mix(col, col * col * (3.0 - 2.0 * col), con);   // S-curve contrast (reference look: deep inks, punchy mids)
       vec2 d = vUv - 0.5; col *= 1.0 - vig * smoothstep(0.25, 0.85, length(d * vec2(1.0, 0.75)) * 1.25);
       col += (h(vUv * 1000.0) - 0.5) * grain;
       gl_FragColor = vec4(col, c.a); }`,

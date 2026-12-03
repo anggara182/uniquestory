@@ -9,7 +9,7 @@
 // Presets: bocah (kids on a shoulder with paper signs; o.hype = jumping + screaming), warga (roadside life), penonton
 // (festival crowd), tol (kids running toward the toll gate), petugas (inspectors). st.time 'day' | 'night'.
 import * as THREE from 'three';
-import { rng, MAT, box, cyl, mbox, sky, skyNight, daylight, charBillboard, camPath, particles, bake } from '../kit.js';
+import { rng, MAT, box, cyl, mbox, sky, skyNight, daylight, charBillboard, camPath, lensBlock, particles, bake } from '../kit.js';
 import * as P from '../props.js';
 import * as Q from '../props2.js';
 import * as KOTA from '../kota.js';
@@ -174,7 +174,7 @@ export function build(scene) {
       const used = new Set(); cam.updateMatrixWorld(); camFr.setFromProjectionMatrix(frM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       for (const a of st.acts) {
         frP.set(a.x, (a.y ?? 0) + 0.9, a.z); if (!camFr.intersectsSphere(frS.set(frP, 1.6))) continue;
-        if (!a.res && Math.hypot(a.x - cam.position.x, a.z - cam.position.z) < 2.2 && Math.abs((a.y ?? 0) - cam.position.y) < 2.5) continue;
+        if (!a.res && lensBlock(cam, a.x, a.y ?? 0, a.z)) continue;
         const bb = getActor(a.id, a.h, a.res || 288, a.step ?? 12); used.add(a.id);
         let fo = {}; if (a.dir) { const dl = Math.hypot(a.dir[0], a.dir[1]) || 1, dx = a.dir[0] / dl, dz = a.dir[1] / dl, cx = cam.position.x - a.x, cz = cam.position.z - a.z, cl = Math.hypot(cx, cz) || 1, toward = (dx * cx + dz * cz) / cl; camRight.set(1, 0, 0).applyQuaternion(cam.quaternion); const side = dx * camRight.x + dz * camRight.z; fo = toward < -0.25 ? { back: true, flip: side < 0, look: 0 } : { look: Math.max(-1, Math.min(1, side * 1.4)) }; }
         bb.mesh.castShadow = true; bb.place(a.x, a.y ?? 0.02, a.z); bb.show(true); bb.face(cam); bb.update(tg, { ...a.look, ...a.o, ...fo, t: tg, seed: KIT_idSeed(a.id) });

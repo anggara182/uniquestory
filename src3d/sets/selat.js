@@ -3,7 +3,7 @@
 // sides. Story controls: time (day / sore / sepia), a "ghost" bridge that can be built and dissolved, the
 // legendary land bridge (isthmus) that cracks and sinks, sun focus, and crowds of extras via presets.
 import * as THREE from 'three';
-import { rng, MAT, TEX, texSet, tint, box, sky, daylight, charBillboard, camPath, mbox, particles, bake } from '../kit.js';
+import { rng, MAT, TEX, texSet, tint, box, sky, daylight, charBillboard, camPath, lensBlock, mbox, particles, bake } from '../kit.js';
 import * as HD from '../hidup.js';
 import * as P from '../props.js';
 import * as Q from '../props2.js';
@@ -316,7 +316,7 @@ export function build(scene, { krakatau = false } = {}) {
       // actors
       const used = new Set();
       for (const a of st.acts) {
-        if (!a.res && Math.hypot(a.x - cam.position.x, a.z - cam.position.z) < 2.2) continue; // extras never block the lens
+        if (!a.res && lensBlock(cam, a.x, a.y ?? 0, a.z)) continue; // extras never block the lens
         const bb = getActor(a.id, a.h, a.res || 320, a.step ?? 12); used.add(a.id);
         const onApron = (Math.abs(a.x - (a.x < 0 ? -84 : 84)) < 21 && Math.abs(a.z - (a.x < 0 ? K.z : Gm.z)) < 22);
         const y = a.y ?? (onApron ? 1.45 : Math.max(1.3, groundY(a.x, a.z)));
