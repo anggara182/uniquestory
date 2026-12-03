@@ -256,7 +256,8 @@ export const kecil = {
 /** room shell with window holes: w (x), d (z), h; windows: [{wall:'back'|'left'|'right', x, y, w, h}], doors same with y=0 */
 export function ruang(o = {}) {
   const w = o.w || 6, d = o.d || 5, h = o.h || 3, g = G(), t = 0.15;
-  const floor = mbox(w, 0.1, d + 6, MAT.teraso(o.floor || '#cfc6b4', 1, 1), 0.6); floor.position.set(0, -0.05, 3); g.add(floor); // runs past the open side so the camera never sees the yard
+  const floorM = MAT.teraso(o.floor || '#cfc6b4', 1, 1).clone(); Object.assign(floorM, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); // top face sits on the set's ground (y = 0): offset it toward the camera so it never z-fights
+  const floor = mbox(w, 0.1, d + 6, floorM, 0.6); floor.position.set(0, -0.05, 3); g.add(floor); // runs past the open side so the camera never sees the yard
   const wallMat = MAT.plaster(o.wall || '#dfe8d8', 1, 1), lowMat = MAT.plaster(o.low || tint(o.wall || '#dfe8d8', -0.25), 1, 1);
   const holes = o.holes || [];
   const mkWall = (len, name) => {

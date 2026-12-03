@@ -23,6 +23,11 @@ export async function init(S) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.25, 400); // near ≥ 0.25 keeps depth precision (no z-fighting on ground layers)
   const mod = await import(`./sets/${cfg.set}.js`);
   const set = mod.build(scene, { W, H, ...(cfg.opts || {}) });
+  // Anti z-fighting (user rule 2026-12-03, "lantai ngeglitch"): every big flat ground plane of the set is pushed back in
+  // depth (polygonOffset +) so floors, roads, mats and room slabs laid on or at the same height as the ground always win.
+  scene.traverse((m) => { const gp = m.isMesh && m.geometry && m.geometry.type === 'PlaneGeometry' && m.geometry.parameters;
+    if (gp && gp.width * gp.height >= 10000 && Math.abs(m.rotation.x + Math.PI / 2) < 1e-3 && !Array.isArray(m.material)) {
+      m.material = m.material.clone(); Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 }); } });
   const post = makePost(renderer, scene, cam, W, H, { ao: 0, bloom: cfg.bloom ?? 0.32 });
   // ---- story-side extras available in every set: W.prop() (spawn any prop by key), W.motes() (dust in front of the
   // camera; disabled unless S.world3d.motes === true), W.grade() (override the set's colour grade). Props not requested in a frame are hidden.
