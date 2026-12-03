@@ -285,7 +285,7 @@ export function build(scene) {
     },
   };
   const api = {
-    era(e) { st.era = e; }, rob(y) { st.rob = y; }, past(v) { st.past = v; }, focus(x, z, s = 45) { st.focus = [x, z, s]; }, sleepy(v) { st.sleepy = v; },
+    era(e) { st.era = e; }, clearEast() { st.eastClear = true; }, rob(y) { st.rob = y; }, past(v) { st.past = v; }, focus(x, z, s = 45) { st.focus = [x, z, s]; }, sleepy(v) { st.sleepy = v; },
     cam(cam, keys, lt) { camPath(cam, keys, lt); if (cam.position.z < COAST) { const by = seabed(cam.position.x, cam.position.z) + 0.8; if (cam.position.y < by) cam.position.y = by; } else if (cam.position.y < 0.5) cam.position.y = 0.5; },
     preset(name, lt, tg, o) { st.acts.push(...presets[name](lt, tg, o)); },
     actor(id, look, x, z, o = {}, { h = 1.6, y, res = 640, step = 0, dir = null } = {}) { st.acts.push({ id, look, x, z, y, o, h, res, step, dir }); },

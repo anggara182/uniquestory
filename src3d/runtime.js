@@ -13,6 +13,7 @@ import * as L5 from './lima.js';
 import * as R from './rame.js';
 import * as GAG from './gags.js';
 import * as T from './telolet.js';
+import * as N from './naskah.js';
 
 export async function init(S) {
   const cfg = S.world3d, res = cfg.res || 0.667, W = Math.round(S.width * res), H = Math.round(S.height * res);
@@ -24,7 +25,7 @@ export async function init(S) {
   // ---- story-side extras available in every set: W.prop() (spawn any prop by key), W.motes() (dust in front of the
   // camera), W.grade() (override the set's colour grade). Props not requested in a frame are hidden.
   const hashN = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-  const lib = { THREE, KIT, P, Q, H: HD, L5, R, GAG, T }, props = new Map(), touched = new Set(), fx2 = KIT.particles(scene, 2000);
+  const lib = { THREE, KIT, P, Q, H: HD, L5, R, GAG, T, N }, props = new Map(), touched = new Set(), fx2 = KIT.particles(scene, 2000);
   let motesReq = null, gradeReq = null, lightReq = null, fxReq = []; const sunL = scene.children.find((o) => o.isDirectionalLight), hemiL = scene.children.find((o) => o.isHemisphereLight), base = {};
   const api = Object.create(set.api);
   api.prop = (key, make, { pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, visible = true } = {}) => {
