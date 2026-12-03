@@ -40,4 +40,4 @@ js=f"""/* ======================================================================
   root.ENG.buildTimeline(S); root.STORY = S;
 }})(typeof window !== 'undefined' ? window : globalThis);
 """
-open(f'/home/user/jar-story/stories/{sid}.js','w').write(js); print('wrote',sid)
+open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','stories',f'{sid}.js'),'w').write(js); print('wrote',sid)
