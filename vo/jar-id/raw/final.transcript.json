@@ -1,0 +1,227 @@
+[
+  {
+    "language_code": "ind",
+    "language_probability": 0.5722967386245728,
+    "text": "Tujuh belas abad sebelum seismograf modern, sebuah guci perunggu sudah bisa mendengar bisikan bumi.",
+    "words": [
+      {
+        "text": "Tujuh",
+        "start": 0.2,
+        "end": 0.46,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0053340264596045016
+      },
+      {
+        "text": " ",
+        "start": 0.46,
+        "end": 0.48,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00009285972191719338
+      },
+      {
+        "text": "belas",
+        "start": 0.48,
+        "end": 0.72,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00005576351686329417
+      },
+      {
+        "text": " ",
+        "start": 0.72,
+        "end": 0.82,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00002372236667724792
+      },
+      {
+        "text": "abad",
+        "start": 0.84,
+        "end": 1.14,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00002372236667724792
+      },
+      {
+        "text": " ",
+        "start": 1.14,
+        "end": 1.18,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000046491513785440475
+      },
+      {
+        "text": "sebelum",
+        "start": 1.18,
+        "end": 1.54,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000046491513785440475
+      },
+      {
+        "text": " ",
+        "start": 1.54,
+        "end": 1.62,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0008225633064284921
+      },
+      {
+        "text": "seismograf",
+        "start": 1.62,
+        "end": 2.26,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0011610820656642318
+      },
+      {
+        "text": " ",
+        "start": 2.26,
+        "end": 2.32,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00007843663479434326
+      },
+      {
+        "text": "modern,",
+        "start": 2.32,
+        "end": 2.76,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00011374950866281454
+      },
+      {
+        "text": " ",
+        "start": 2.76,
+        "end": 2.76,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000014424220353248529
+      },
+      {
+        "text": "sebuah",
+        "start": 3.28,
+        "end": 3.56,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000014424220353248529
+      },
+      {
+        "text": " ",
+        "start": 3.56,
+        "end": 3.6,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00030119650182314217
+      },
+      {
+        "text": "guci",
+        "start": 3.6,
+        "end": 3.84,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00015798917229403742
+      },
+      {
+        "text": " ",
+        "start": 3.84,
+        "end": 3.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0002330270071979612
+      },
+      {
+        "text": "perunggu",
+        "start": 3.92,
+        "end": 4.3,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00319310464328737
+      },
+      {
+        "text": " ",
+        "start": 4.3,
+        "end": 4.38,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -4.768370445162873e-7
+      },
+      {
+        "text": "sudah",
+        "start": 4.38,
+        "end": 4.6,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -4.768370445162873e-7
+      },
+      {
+        "text": " ",
+        "start": 4.6,
+        "end": 4.64,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": 0
+      },
+      {
+        "text": "bisa",
+        "start": 4.64,
+        "end": 4.88,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 4.88,
+        "end": 4.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00036221143091097474
+      },
+      {
+        "text": "mendengar",
+        "start": 4.92,
+        "end": 5.3,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00036221143091097474
+      },
+      {
+        "text": " ",
+        "start": 5.3,
+        "end": 5.36,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000014543427823809907
+      },
+      {
+        "text": "bisikan",
+        "start": 5.36,
+        "end": 5.78,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00004076848823128135
+      },
+      {
+        "text": " ",
+        "start": 5.78,
+        "end": 5.82,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.033727262169122696
+      },
+      {
+        "text": "bumi.",
+        "start": 5.82,
+        "end": 6.12,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0672668159008026
+      }
+    ],
+    "transcription_id": "nqjZLpFCB7oWe5CUWJ1t",
+    "audio_duration_secs": 6.4
+  }
+]

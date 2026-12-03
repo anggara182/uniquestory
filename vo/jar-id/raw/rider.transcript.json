@@ -1,0 +1,163 @@
+[
+  {
+    "language_code": "ind",
+    "language_probability": 0.4087408185005188,
+    "text": "Beberapa hari kemudian, seorang penunggang kuda menerobos gerbang berselimut debu.",
+    "words": [
+      {
+        "text": "Beberapa",
+        "start": 0.22,
+        "end": 0.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00018877312595577678
+      },
+      {
+        "text": " ",
+        "start": 0.62,
+        "end": 0.64,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -1.1920928244535389e-7
+      },
+      {
+        "text": "hari",
+        "start": 0.64,
+        "end": 0.8,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -1.1920928244535389e-7
+      },
+      {
+        "text": " ",
+        "start": 0.8,
+        "end": 0.82,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -7.152555099310121e-7
+      },
+      {
+        "text": "kemudian,",
+        "start": 0.82,
+        "end": 1.36,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000432515514856075
+      },
+      {
+        "text": " ",
+        "start": 1.36,
+        "end": 1.74,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000034570634852570947
+      },
+      {
+        "text": "seorang",
+        "start": 1.74,
+        "end": 2.1,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000034570634852570947
+      },
+      {
+        "text": " ",
+        "start": 2.1,
+        "end": 2.12,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0056475368328392506
+      },
+      {
+        "text": "penunggang",
+        "start": 2.12,
+        "end": 2.52,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0019026831490918995
+      },
+      {
+        "text": " ",
+        "start": 2.52,
+        "end": 2.6,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000015497195136049413
+      },
+      {
+        "text": "kuda",
+        "start": 2.6,
+        "end": 2.88,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000015497195136049413
+      },
+      {
+        "text": " ",
+        "start": 2.88,
+        "end": 2.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00003862306402879767
+      },
+      {
+        "text": "menerobos",
+        "start": 2.92,
+        "end": 3.42,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00003947074057780103
+      },
+      {
+        "text": " ",
+        "start": 3.42,
+        "end": 3.44,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000010728830375228426
+      },
+      {
+        "text": "gerbang",
+        "start": 3.44,
+        "end": 3.82,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000578136280669891
+      },
+      {
+        "text": " ",
+        "start": 3.82,
+        "end": 4.1,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.014243368059396744
+      },
+      {
+        "text": "berselimut",
+        "start": 4.1,
+        "end": 4.66,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0073407335070442056
+      },
+      {
+        "text": " ",
+        "start": 4.66,
+        "end": 4.7,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000012040065485052764
+      },
+      {
+        "text": "debu.",
+        "start": 4.7,
+        "end": 4.98,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.020048674897401496
+      }
+    ],
+    "transcription_id": "Hr4dXspExu1VcnzuW4kF",
+    "audio_duration_secs": 5.22449
+  }
+]

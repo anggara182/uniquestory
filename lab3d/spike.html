@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<script src="../src/engine.js"></script><script src="../src/draw.js"></script><script src="../src/style.js"></script><script src="../src/packs/bean.js"></script>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const q = new URLSearchParams(location.search), W = +(q.get('w')||720), H = +(q.get('h')||1280), SH = q.get('shadow') !== '0';
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = SH; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#9fd3f2'); scene.fog = new THREE.Fog('#f2d9b0', 18, 60);
+const cam = new THREE.PerspectiveCamera(38, W / H, 0.1, 200);
+scene.add(new THREE.HemisphereLight('#cfe8ff', '#8a5a3a', 0.9));
+const sun = new THREE.DirectionalLight('#ffe2b0', 2.6); sun.position.set(-8, 14, 6); sun.castShadow = SH;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); scene.add(sun);
+// ground with leaf-litter canvas texture
+const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const leafTex = tex(512, 512, (g, w, h) => { g.fillStyle = '#b8642e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { const x = (i * 97.3) % w, y = (i * 53.7 * 1.3) % h; g.fillStyle = ['#d27a3a', '#9c4e22', '#e39a4f', '#7d3d1a'][i % 4]; g.beginPath(); g.ellipse(x, y, 10 + i % 7, 5 + i % 4, i, 0, 6.3); g.fill(); } });
+leafTex.wrapS = leafTex.wrapT = THREE.RepeatWrapping; leafTex.repeat.set(10, 10);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: leafTex, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+// houses
+const wallM = new THREE.MeshStandardMaterial({ color: '#efe6d2', roughness: .9 }), roofM = new THREE.MeshStandardMaterial({ color: '#b5583a', roughness: .8 });
+const house = (x, z, r = 0) => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(5, 2.6, 4), wallM); b.position.y = 1.3; const roof = new THREE.Mesh(new THREE.ConeGeometry(4.2, 2, 4), roofM); roof.position.y = 3.6; roof.rotation.y = Math.PI / 4; roof.scale.set(1.2, 1, 1); [b, roof].forEach((m) => { m.castShadow = m.receiveShadow = true; g.add(m); }); g.position.set(x, 0, z); g.rotation.y = r; scene.add(g); };
+house(-6, -10, .2); house(5, -14, -.3); house(-14, -18, .5); house(12, -8, -.6);
+// trees
+const trunkM = new THREE.MeshStandardMaterial({ color: '#5a3d28' }), leafM = new THREE.MeshStandardMaterial({ color: '#6f8f4a', roughness: .9 });
+const tree = (x, z, s = 1) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(.18 * s, .28 * s, 4 * s), trunkM); t.position.set(x, 2 * s, z); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.8 * s, 1), leafM); c.position.set(x, 4.6 * s, z); [t, c].forEach((m) => { m.castShadow = m.receiveShadow = true; scene.add(m); }); };
+[[-3, -4, 1.1], [7, -3, 1], [-10, -6, 1.3], [2, -20, 1.4], [14, -18, 1.2]].forEach((a) => tree(...a));
+// 2D character from the existing Canvas2D rig, on a plane that faces the camera, lit + casting an alpha shadow
+const cc = document.createElement('canvas'); cc.width = 512; cc.height = 768; const cctx = cc.getContext('2d');
+const charTex = new THREE.CanvasTexture(cc); charTex.colorSpace = THREE.SRGBColorSpace;
+const charMat = new THREE.MeshStandardMaterial({ map: charTex, emissiveMap: charTex, emissive: new THREE.Color(1, 1, 1), emissiveIntensity: .72, alphaTest: .5, side: THREE.DoubleSide, roughness: 1 }); // toon chars stay bright, scene light only tints them
+const charMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.25), charMat); charMesh.position.set(0, 1.05, 0); charMesh.castShadow = SH;
+charMesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: charTex, alphaTest: .5 }); scene.add(charMesh);
+const drawChar = (t) => { cctx.clearRect(0, 0, 512, 768); cctx.save(); cctx.translate(256, 740); cctx.scale(1.15, 1.15); window.D.light = null;
+  window.D.char(cctx, { x: 0, y: 0, s: 0.95, t, robe: '#f4f2ec', outfit: 'shirt', hair: 'slick', bottom: '#4a5a6a', expr: Math.floor(t) % 2 ? 'smile' : 'smug', armR: 0.6 + Math.sin(t * 3) * .3, shadow: false }); cctx.restore(); charTex.needsUpdate = true; };
+// falling leaves (instanced)
+const N = 260, leafGeo = new THREE.PlaneGeometry(.18, .12), lm = new THREE.MeshStandardMaterial({ color: '#d98a3d', side: THREE.DoubleSide });
+const leaves = new THREE.InstancedMesh(leafGeo, lm, N); scene.add(leaves); const dummy = new THREE.Object3D();
+const r = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+window.renderAt = (t) => {
+  drawChar(t);
+  for (let i = 0; i < N; i++) { const y = 7 - ((t * (0.5 + r(i)) + r(i + 9) * 7) % 7); dummy.position.set((r(i) - .5) * 24 + Math.sin(t + i) * .4, y, -r(i + 3) * 22 + 4); dummy.rotation.set(t * 2 + i, t + i, i); dummy.updateMatrix(); leaves.setMatrixAt(i, dummy.matrix); }
+  leaves.instanceMatrix.needsUpdate = true;
+  // camera travels: crane down + push toward the character
+  const k = Math.min(1, t / 4), e = k * k * (3 - 2 * k);
+  cam.position.set(Math.sin(t * .3) * 3, 5 - e * 3.6, 12 - e * 7.5); cam.lookAt(0, 1.3 - e * .2, 0);
+  charMesh.lookAt(cam.position.x, charMesh.position.y, cam.position.z);
+  renderer.render(scene, cam);
+};
+window.READY3D = true;
+</script></body></html>

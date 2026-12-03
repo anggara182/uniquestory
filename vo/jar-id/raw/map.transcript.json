@@ -1,0 +1,307 @@
+[
+  {
+    "language_code": "ind",
+    "language_probability": 0.7266716957092285,
+    "text": "Gempa dahsyat baru saja mengguncang Longxi sekitar tujuh ratus kilometer ke barat, tepat ke arah yang ditunjuk Sang Naga.",
+    "words": [
+      {
+        "text": "Gempa",
+        "start": 0.26,
+        "end": 0.52,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0005254357232843176
+      },
+      {
+        "text": " ",
+        "start": 0.52,
+        "end": 0.58,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.016397366300225258
+      },
+      {
+        "text": "dahsyat",
+        "start": 0.58,
+        "end": 1.04,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.007047911904269962
+      },
+      {
+        "text": " ",
+        "start": 1.04,
+        "end": 1.1,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00002407998726994265
+      },
+      {
+        "text": "baru",
+        "start": 1.1,
+        "end": 1.3,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00002407998726994265
+      },
+      {
+        "text": " ",
+        "start": 1.3,
+        "end": 1.36,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -7.152555099310121e-7
+      },
+      {
+        "text": "saja",
+        "start": 1.36,
+        "end": 1.66,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -7.152555099310121e-7
+      },
+      {
+        "text": " ",
+        "start": 1.66,
+        "end": 1.74,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0020149897318333387
+      },
+      {
+        "text": "mengguncang",
+        "start": 1.74,
+        "end": 2.32,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0009188954846980447
+      },
+      {
+        "text": " ",
+        "start": 2.32,
+        "end": 2.38,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00022659118985757232
+      },
+      {
+        "text": "Longxi",
+        "start": 2.38,
+        "end": 2.9,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.11082298832479864
+      },
+      {
+        "text": " ",
+        "start": 2.9,
+        "end": 3.22,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.07895033806562424
+      },
+      {
+        "text": "sekitar",
+        "start": 3.22,
+        "end": 3.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.07895033806562424
+      },
+      {
+        "text": " ",
+        "start": 3.62,
+        "end": 3.7,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.08980865031480789
+      },
+      {
+        "text": "tujuh",
+        "start": 3.7,
+        "end": 3.94,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.08980865031480789
+      },
+      {
+        "text": " ",
+        "start": 3.94,
+        "end": 3.98,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000990496133454144
+      },
+      {
+        "text": "ratus",
+        "start": 3.98,
+        "end": 4.3,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000990496133454144
+      },
+      {
+        "text": " ",
+        "start": 4.3,
+        "end": 4.32,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0003469580551609397
+      },
+      {
+        "text": "kilometer",
+        "start": 4.32,
+        "end": 4.8,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0003469580551609397
+      },
+      {
+        "text": " ",
+        "start": 4.8,
+        "end": 4.86,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000023841830625315197
+      },
+      {
+        "text": "ke",
+        "start": 4.86,
+        "end": 4.96,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000023841830625315197
+      },
+      {
+        "text": " ",
+        "start": 4.96,
+        "end": 5,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0008048156159929931
+      },
+      {
+        "text": "barat,",
+        "start": 5,
+        "end": 5.42,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0009635380023003867
+      },
+      {
+        "text": " ",
+        "start": 5.42,
+        "end": 5.42,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -2.3841855067985307e-7
+      },
+      {
+        "text": "tepat",
+        "start": 5.78,
+        "end": 6.1,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -2.3841855067985307e-7
+      },
+      {
+        "text": " ",
+        "start": 6.1,
+        "end": 6.18,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": 0
+      },
+      {
+        "text": "ke",
+        "start": 6.18,
+        "end": 6.26,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 6.26,
+        "end": 6.34,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -4.768370445162873e-7
+      },
+      {
+        "text": "arah",
+        "start": 6.34,
+        "end": 6.54,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -4.768370445162873e-7
+      },
+      {
+        "text": " ",
+        "start": 6.54,
+        "end": 6.58,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": 0
+      },
+      {
+        "text": "yang",
+        "start": 6.58,
+        "end": 6.7,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 6.7,
+        "end": 6.72,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0001726001501083374
+      },
+      {
+        "text": "ditunjuk",
+        "start": 6.72,
+        "end": 7.12,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.003726665338035673
+      },
+      {
+        "text": " ",
+        "start": 7.12,
+        "end": 7.18,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.3868994414806366
+      },
+      {
+        "text": "Sang",
+        "start": 7.18,
+        "end": 7.32,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.3868994414806366
+      },
+      {
+        "text": " ",
+        "start": 7.32,
+        "end": 7.36,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0004855407460127026
+      },
+      {
+        "text": "Naga.",
+        "start": 7.36,
+        "end": 7.7,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.03243365988600999
+      }
+    ],
+    "transcription_id": "25T4EAk6h5EZHP7yfDfT",
+    "audio_duration_secs": 8.071837
+  }
+]

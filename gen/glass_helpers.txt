@@ -1,0 +1,7 @@
+  // ---- house overlay style: Glass (src/packs/c3d.js) ----
+  const KEEP = ['DBD', 'IKN', 'TIME100', 'UGM', 'ORI', 'NICA', 'RRI', 'CM', 'mm', 'Rp', 'Wolbachia'];
+  const sentence = (t) => (t === t.toUpperCase() && /[A-Z]{3}/.test(t)) ? t.toLowerCase().replace(/^\S/, (m) => m.toUpperCase()).split(' ').map((w) => { const k = KEEP.find((q) => q.toLowerCase() === w.replace(/[^a-z0-9]/gi, '').toLowerCase()); return k ? w.replace(new RegExp(k, 'i'), k) : w; }).join(' ') : t;
+  const ACC = (c) => ({ '#ffd23f': 'gold', '#ff6a6a': 'red', '#ff6b6b': 'red', '#ff3a4a': 'red', '#ff4a4a': 'red', '#6ab8f2': 'blue', '#4ab8f2': 'blue', '#7ad87a': 'green', '#ff9a5a': 'gold', '#e83a8a': 'pink' }[c] || c || 'gold');
+  const tag = (ctx, x, y, t, c = '#ffd23f', a = 1) => root.C3D.tag(ctx, x, y, sentence(t), ACC(c), a);
+  const panel = (ctx, a, x, y, w, h) => root.C3D.panel(ctx, x, y, w, h, { a });
+  const label = (ctx, lt, t1, t2, k) => root.C3D.label(ctx, lt, t1, t2, { kicker: k });

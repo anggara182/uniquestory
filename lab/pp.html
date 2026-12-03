@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#222}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script src="../src/engine.js"></script><script src="../src/draw.js"></script><script src="../src/style.js"></script><script src="../src/packs/bean.js"></script>
+<script>
+// Profile picture designs for Animation Explained (bean rig). ?v=1..4
+const v = +(new URLSearchParams(location.search).get('v') || 1);
+const c = document.getElementById('c'), ctx = c.getContext('2d'), D = window.D; D.light = null;
+const V = {
+  1: { bg: ['#ffd36a', '#f28a2e', '#c4501c'], ch: { hair: 'mop', robe: '#f4f2ec', outfit: 'tee', expr: 'shock', eyeScale: 1.25, jaw: 1.3, armL: 2.5, armR: 2.5 }, mark: '?!' },
+  2: { bg: ['#7fd0ff', '#2f7fd8', '#183f8a'], ch: { hair: 'slick', robe: '#f4f2ec', outfit: 'shirt', expr: 'smug', glasses: true, armR: 2.05, point: 1, look: 0.4 }, mark: '' },
+  3: { bg: ['#9ef0d6', '#2fb39a', '#14605a'], ch: { hair: 'tuft', hairColor: '#6b4226', robe: '#e8823a', outfit: 'jumpsuit', expr: 'laugh', jaw: 1.1, lookY: -0.8 }, bulb: true },
+  4: { bg: ['#ffe9a8', '#f2c14e', '#d0782a'], ch: { hair: 'mop', hairColor: '#3a2a22', robe: '#2f6db5', outfit: 'tee', expr: 'smirk', armL: 2.6, look: 0.3 }, mark: '!' },
+}[v];
+// background: radial glow + soft sunburst
+const g = ctx.createRadialGradient(540, 470, 40, 540, 540, 780); g.addColorStop(0, V.bg[0]); g.addColorStop(0.5, V.bg[1]); g.addColorStop(1, V.bg[2]);
+ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1080);
+ctx.save(); ctx.translate(540, 470); ctx.globalAlpha = 0.12; ctx.fillStyle = '#fff';
+for (let k = 0; k < 18; k++) { const a = k * Math.PI * 2 / 18; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1000, a, a + Math.PI / 18); ctx.closePath(); ctx.fill(); }
+ctx.restore();
+// floating sparkles
+const spark = (x, y, r) => { ctx.save(); ctx.translate(x, y); ctx.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * 0.28 : r, a = k * Math.PI / 4; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); ctx.restore(); };
+spark(250, 250, 26); spark(840, 330, 18); spark(205, 560, 14);
+// character: bust shot, head centred in the circle crop
+const s = 2.25, hy = 500;
+D.char(ctx, { x: 540, y: hy + 515 * s, s, t: 0.5, seed: 0, shadow: false, ...V.ch });
+if (V.bulb) { // glowing idea bulb above the head
+  const bx = 800, by = 190; const gl = ctx.createRadialGradient(bx, by, 10, bx, by, 170); gl.addColorStop(0, 'rgba(255,250,200,.9)'); gl.addColorStop(1, 'rgba(255,250,200,0)'); ctx.fillStyle = gl; ctx.fillRect(bx - 170, by - 170, 340, 340);
+  ctx.lineJoin = 'round'; ctx.beginPath(); ctx.arc(bx, by, 62, Math.PI * 0.78, Math.PI * 2.22); ctx.lineTo(bx + 26, by + 88); ctx.lineTo(bx - 26, by + 88); ctx.closePath();
+  const bg = ctx.createRadialGradient(bx - 18, by - 22, 6, bx, by, 80); bg.addColorStop(0, '#fffde8'); bg.addColorStop(1, '#ffd84a'); ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = '#2b2233'; ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(bx - 30, by + 88, 60, 34, 8); ctx.fillStyle = '#9aa0ae'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - 14, by + 88); ctx.lineTo(bx - 14, by + 30); ctx.arc(bx, by + 30, 14, Math.PI, 0); ctx.lineTo(bx + 14, by + 88); ctx.lineWidth = 5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx - 22, by - 20, 26, Math.PI * 1.05, Math.PI * 1.45); ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+  for (let k = 0; k < 7; k++) { const a = -Math.PI * 0.95 + k * Math.PI * 0.32 / 1; const r0 = 92, r1 = 124; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * r0, by + Math.sin(a) * r0); ctx.lineTo(bx + Math.cos(a) * r1, by + Math.sin(a) * r1); ctx.lineWidth = 9; ctx.strokeStyle = '#2b2233'; ctx.lineCap = 'round'; ctx.stroke(); }
+}
+if (V.mark) { // bold comic mark beside the head
+  ctx.save(); ctx.translate(830, 250); ctx.rotate(0.18); ctx.font = '900 190px Inter, "Arial Black", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 26; ctx.strokeStyle = '#2b2233'; ctx.strokeText(V.mark, 0, 0); ctx.fillStyle = '#fff'; ctx.fillText(V.mark, 0, 0); ctx.restore();
+}
+window.PP_READY = true;
+</script></body></html>

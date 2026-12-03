@@ -1,0 +1,46 @@
+/* =========================================================================
+ * stories/moken-id.js — "Anak-Anak yang Bisa Lihat Jernih di Bawah Air" (3D, ~90 s)
+ * Facts: Moken sea nomads (Andaman Sea, Thailand/Myanmar). Gislén et al., Current Biology 2003: Moken children's
+ * underwater acuity ≈ 6.06 cycles/degree vs 2.95 for European children (more than double), via pupil constriction
+ * (1.96 mm vs 2.50 mm) plus strong accommodation. European children trained for a few months reached the same level
+ * (Gislén thesis; Vision Research 2006) — learning, not genes. 2004 tsunami: many Moken read the receding sea and fled.
+ * Sources: Lund University publications, Science News, Current Biology 2003.
+ * ========================================================================= */
+(function (root) {
+  'use strict';
+  const { clamp, seg, ease, act } = root.ENG;
+  const M = () => root.W3D.mod, k = (t, p, l, f) => root.C3D.k(t, p, l, f);
+  const S = {
+    ...root.STYLE.base(), id: 'moken-id', lang: 'id', title: 'Anak-Anak yang Bisa Lihat Jernih di Bawah Air',
+    packs: ['bean', 'c3d'], voMode: 'continuous', vo: root.VO && root.VO['moken-id'],
+    world3d: { set: 'bajo', res: 0.667, bloom: 0.3 },
+    caption: { mode: 'swap', size: 78, y: 0.77, lead: 0.13, chunk: 2, chunkChars: 14, stroke: 0.11, weight: 800 },
+    transition: { type: 'cut' }, autoWhoosh: false, fadeIn: 0.15, fadeOut: 0.7, vignette: 0.12, pacing: { voOffset: 0.15, cutLead: 0.08, endTail: 1.0 }, light: null,
+    post: { tags: ["#moken", "#pengembaralaut", "#sains", "#faktaunik", "#thailand"], caption: "Buka mata di dalam laut pasti burem kan? Anak-anak suku Moken bisa lihat JERNIH, dua kali lebih tajam \ud83d\ude33\ud83c\udf0a\n\nDan rahasianya ternyata bisa dilatih.\n\nFollow untuk kisah unik lainnya \ud83d\udc40\n\n#moken #pengembaralaut #sains #faktaunik #kisahnyata #animasi #edukasi #reels" },
+  };
+  S.hype = { ...root.STYLE.hype, tempo: 1.0 }; S.voice = { ...S.voice, speed: 1.15 }; S.music = { ...S.music, ...root.STYLE.music.curious }; S.mix = { ...S.mix, compress: true, threshold: 0.2, ratio: 3 };
+  const sc3 = (o) => S.scenes.push({ ...o, draw(ctx, lt, p, sc) { root.W3D.draw(ctx, sc, lt); } });
+  sc3({ id: 'hook', text: "Coba kamu buka mata di dalam laut. *Burem*. Perih. Nggak keliatan apa-apa, kan?", world(W, lt, tg, sc, cam) { W.preset('laut', lt, tg); W.focus(0, -30, 30); W.cam(cam, [k(0, [1, -6.0, -19], [0, -7.4, -30], 50), k(sc.dur, [0.5, -6.4, -21.5], [0, -7.6, -30], 50)], lt); } });
+  sc3({ id: 'jernih', text: "Nah, ada bocah yang nyelam, matanya melek, tanpa kacamata… dan bisa lihat *jernih*. Kayak di darat.", world(W, lt, tg, sc, cam) { W.preset('laut', lt, tg); W.focus(0, -30, 30); W.cam(cam, [k(0, [-3, -6.4, -21], [-4, -7.2, -29], 46), k(sc.dur, [1, -6.6, -22], [-2, -7.4, -29], 46)], lt); } });
+  sc3({ id: 'moken', text: "Bukan Aquaman. Ini anak *suku Moken*, orang laut dari Thailand sama Myanmar.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.focus(0, -20, 60); W.cam(cam, [k(0, [60, 34, 70], [0, 0, -20], 46), k(sc.dur, [48, 26, 58], [0, 0, -20], 46)], lt); } });
+  sc3({ id: 'hidup', text: "Kamu ke pantai setahun sekali aja udah heboh. Mereka? *Hidup* di laut. Tiap hari.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.focus(0, 10, 30); W.cam(cam, [k(0, [10, 1.2, 30], [2, 2.5, 14], 46), k(sc.dur, [7, 1.0, 28], [2, 2.8, 14], 46)], lt); } });
+  sc3({ id: 'kerang', text: "Umur tujuh tahun udah nyelam nyari *kerang* buat makan. Kamu umur segitu? Main HP.", world(W, lt, tg, sc, cam) { W.preset('laut', lt, tg); W.focus(-4, -28, 30); W.cam(cam, [k(0, [-6, -6.2, -22], [0, -7.6, -31], 48), k(sc.dur, [-4, -6.4, -23.5], [0, -7.8, -31], 48)], lt); } });
+  sc3({ id: 'peneliti', text: "Ilmuwan sampai penasaran. Tahun 2003, *Anna Gislén* dari Swedia datang buat ngetes.", say: "Ilmuwan sampai penasaran. Tahun dua ribu tiga, Anna Gislen dari Swedia datang buat ngetes.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.preset('riset', lt, tg); W.focus(4, 16, 25); W.cam(cam, [k(0, [9, 3.6, 24], [5, 2.8, 16.5], 44), k(sc.dur, [8, 3.4, 22.5], [5, 2.8, 16.5], 42)], lt); } });
+  sc3({ id: 'tes', text: "Anak-anak disuruh nyelam, terus baca *kartu bergaris* di bawah air. Kayak tes mata, tapi di laut.", world(W, lt, tg, sc, cam) { W.preset('laut', lt, tg); W.focus(0, -30, 25); W.cam(cam, [k(0, [3, -7.5, -24], [0, -8.5, -30], 44), k(sc.dur, [2, -8, -26], [0, -8.8, -30], 42)], lt); },
+    overlay(ctx, lt) { const a = ease.outBack(seg(lt, 0.1, 0.5)); if (a <= 0) return; ctx.save(); ctx.translate(540, 640); ctx.scale(a, a); ctx.fillStyle = '#f4f2ec'; ctx.beginPath(); ctx.roundRect(-170, -170, 340, 340, 24); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#2b2233'; ctx.stroke(); ctx.fillStyle = '#2b2233'; for (let i = 0; i < 9; i++) ctx.fillRect(-150 + i * 34, -150, 17, 300); ctx.restore(); } });
+  sc3({ id: 'hasil', text: "Hasilnya? Mata mereka *dua kali* lebih tajam dari bocah Eropa. Dua. Kali.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.focus(0, -10, 50); W.cam(cam, [k(0, [30, 14, 40], [0, 2, 0], 46), k(sc.dur, [24, 11, 34], [0, 2, 0], 46)], lt); },
+    overlay(ctx, lt) { root.C3D.card(ctx, lt, [['Anak Eropa', '2,95', 0.48, '#9fb0c0'], ['Anak Moken', '6,06 (2x lipat)', 0.98, '#ffd23f']], { title: 'KETAJAMAN DI BAWAH AIR', y0: 330 }); } });
+  sc3({ id: 'pupil', text: "Kok bisa? Pas nyelam, pupil mereka *mengecil*. Kayak kamu nyipitin mata biar jelas.", world(W, lt, tg, sc, cam) { W.preset('laut', lt, tg); W.focus(0, -30, 30); W.cam(cam, [k(0, [-6, -6.2, -22], [0, -7.6, -31], 48), k(sc.dur, [-4, -6.4, -23.5], [0, -7.8, -31], 48)], lt); },
+    overlay(ctx, lt) { root.C3D.card(ctx, lt, [['Pupil anak Eropa', '2,50 mm', 0.85, '#9fb0c0'], ['Pupil anak Moken', '1,96 mm', 0.66, '#ffd23f']], { title: 'UKURAN PUPIL DI AIR', y0: 330 }); } });
+  sc3({ id: 'kamera', text: "Persis kamera: lubang lensanya dikecilin, fotonya makin *tajam*.", world(W, lt, tg, sc, cam) { W.preset('laut', lt, tg); W.focus(0, -30, 30); W.cam(cam, [k(0, [2, -5.5, -18], [0, -8, -32], 52), k(sc.dur, [0, -6, -20], [0, -8, -32], 52)], lt); } });
+  sc3({ id: 'kebalik', text: "Mata kamu? Kebalik. Di laut, pupil kamu malah *melebar*. Makanya burem.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.focus(-5, 16, 25); W.cam(cam, [k(0, [-5, 3.6, 27], [-4.5, 1.6, 16.5], 50), k(sc.dur, [-5.5, 3.3, 25.5], [-4.5, 1.6, 16.5], 50)], lt); } });
+  sc3({ id: 'seru', text: "Tapi tunggu. Ini yang paling *seru*.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.focus(0, 16, 20); W.cam(cam, [k(0, [-2, 3, 24], [0, 2.6, 16.5], 44), k(sc.dur, [-1, 2.8, 23], [0, 2.6, 16.5], 42)], lt); } });
+  sc3({ id: 'latih', text: "Gislén ngelatih bocah Eropa nyelam tiap hari. Cuma *beberapa bulan*… mereka bisa juga.", world(W, lt, tg, sc, cam) { W.preset('laut', lt, tg); W.focus(0, -30, 30); W.cam(cam, [k(0, [-10, -5.5, -20], [0, -8, -32], 48), k(sc.dur, [-7, -6, -22], [0, -8, -32], 48)], lt); } });
+  sc3({ id: 'bukansihir', text: "Jadi ini bukan sakti. Bukan keturunan. Cuma *latihan*.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.focus(0, 0, 40); W.cam(cam, [k(0, [-14, 3.2, 26], [0, 2.6, 10], 46), k(sc.dur, [-12, 3, 23], [0, 2.6, 10], 46)], lt); } });
+  sc3({ id: 'tsunami', text: "Dan ini gilanya. Tsunami 2004. Laut tiba-tiba surut. Banyak orang malah mendekat. Orang Moken? Langsung lari ke bukit, karena bisa *membaca* laut.", say: "Dan ini gilanya. Tsunami dua ribu empat. Laut tiba-tiba surut. Banyak orang malah mendekat. Orang Moken? Langsung lari ke bukit, karena bisa membaca laut.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.focus(0, -20, 60); W.cam(cam, [k(0, [-50, 40, 60], [10, 0, -40], 46), k(sc.dur, [-40, 34, 52], [10, 0, -40], 46)], lt); } });
+  sc3({ id: 'tubuh', text: "Badan kamu itu jadi apa yang kamu lakuin *tiap hari*.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.preset('laut', lt, tg); W.focus(0, -20, 50); W.cam(cam, [k(0, [0, 6, 40], [0, 1, 0], 46), k(sc.dur, [0, -1.5, 24], [0, -8, -20], 52)], lt); } });
+  sc3({ id: 'punch', text: "Jadi kalau mata kamu burem di laut… bukan matanya yang salah. Kamu aja yang *jarang nyelam*. Kapan terakhir kamu ke laut? Tulis di komen.", world(W, lt, tg, sc, cam) { W.preset('desa', lt, tg); W.focus(0, -20, 60); W.cam(cam, [k(0, [16, 6, 40], [0, 2, 0], 46), k(sc.dur, [50, 34, 90], [0, 0, -20], 46)], lt); } });
+  S.sfx = [{ scene: 'hook', at: 0, type: 'swell', dur: 3, gain: 0.5 }, { scene: 'moken', at: 0, type: 'waves', dur: 8, gain: 0.6 }, { scene: 'tes', at: 0.1, type: 'pop' }, { scene: 'hasil', word: 'dua', type: 'chime', gain: 0.5 }, { scene: 'seru', word: 'seru', type: 'boing', gain: 0.4 }, { scene: 'bukansihir', word: 'latihan', type: 'chime', gain: 0.6 }, { scene: 'tsunami', word: 'membaca', type: 'rumble', dur: 2, gain: 0.5 }, { scene: 'punch', at: 0, type: 'waves', dur: 8, gain: 0.6 }];
+  S.music.mood = { hook: 'tense', jernih: 'light', moken: 'light', hidup: 'light', kerang: 'calm', peneliti: 'light', tes: 'light', hasil: 'light', pupil: 'calm', kamera: 'calm', kebalik: 'light', seru: 'light', latih: 'light', bukansihir: 'light', tsunami: 'tense', tubuh: 'calm', punch: 'calm' };
+  root.ENG.buildTimeline(S); root.STORY = S;
+})(typeof window !== 'undefined' ? window : globalThis);

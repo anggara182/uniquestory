@@ -1,0 +1,65 @@
+{
+ "jar-id": {
+  "text": "GUCI INI\nBISA *DETEKSI*\n*GEMPA*"
+ },
+ "pink-id": {
+  "text": "CAT *PINK*\nBIKIN NAPI\nJADI JINAK?"
+ },
+ "rail-id": {
+  "text": "REL KERETA\n*SENGAJA*\nDIKASIH CELAH"
+ },
+ "comet-id": {
+  "text": "KENAPA\nJENDELA\nPESAWAT *BULAT*?"
+ },
+ "hand-id": {
+  "text": "DIANGGAP *GILA*\nKARENA SURUH\nCUCI TANGAN",
+  "scene": "fired"
+ },
+ "earth-id": {
+  "text": "UKUR BUMI\nCUMA PAKAI\n*TONGKAT*"
+ },
+ "emu-id": {
+  "text": "TENTARA\n*KALAH PERANG*\nSAMA BURUNG"
+ },
+ "rat-id": {
+  "text": "BASMI TIKUS,\nMALAH\n*TERNAK TIKUS*"
+ },
+ "mold-id": {
+  "text": "LAB JOROK YANG\n*SELAMATKAN*\nJUTAAN NYAWA"
+ },
+ "pisa-id": {
+  "text": "MENARA PISA\n*DISELAMATKAN*\nPERANG"
+ },
+ "rabbit-id": {
+  "text": "NAPOLEON\n*KALAH*\nSAMA KELINCI",
+  "scene": "charge"
+ },
+ "cow-id": {
+  "text": "SAPI INI\n*DIFITNAH*\nMEMBAKAR KOTA"
+ },
+ "moon-id": {
+  "text": "ADA *MANUSIA*\n*KELELAWAR*\nDI BULAN?",
+  "scene": "manbat"
+ },
+ "pig-id": {
+  "text": "PERANG\nGARA-GARA\n*SEEKOR BABI*"
+ },
+ "dexter-id": {
+  "text": "ORANG *BODOH*\nYANG SELALU\n*UNTUNG*"
+ },
+ "ketchup-id": {
+  "text": "SAUS TOMAT\nDULU DIJUAL\nSEBAGAI *OBAT*"
+ },
+ "beard-id": {
+  "text": "PUNYA JANGGUT?\n*BAYAR PAJAK!*",
+  "scene": "razor",
+  "t": 99
+ },
+ "impostor-id": {
+  "text": "DOKTER PALSU\nYANG *TERLALU*\n*HEBAT*"
+ },
+ "newton-id": {
+  "text": "NEWTON\n*BANGKRUT*\nKARENA SAHAM",
+  "scene": "loss"
+ }
+}

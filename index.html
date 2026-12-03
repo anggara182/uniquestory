@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jar Story Preview</title>
+<style>
+  :root { --bg:#111216; --panel:#1b1d23; --text:#e8e6e1; --muted:#9a978f; --accent:#ffd23f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 Inter, system-ui, sans-serif; display:flex; gap:20px; padding:16px; justify-content:center; flex-wrap:wrap; }
+  #stage { height: calc(100vh - 32px); max-height: 960px; aspect-ratio: 9/16; background:#000; border-radius:12px; display:block; max-width:100%; }
+  .side { width: 320px; max-width:100%; display:flex; flex-direction:column; gap:12px; }
+  .panel { background:var(--panel); border-radius:12px; padding:14px; }
+  button { background:var(--accent); color:#111; border:0; border-radius:8px; padding:8px 14px; font-weight:700; cursor:pointer; }
+  input[type=range] { width:100%; }
+  ol { margin:0; padding-left:20px; } li { cursor:pointer; padding:3px 0; color:var(--muted); } li.on { color:var(--accent); }
+  .row { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  body.export { padding:0; display:block; background:#000; } body.export .side { display:none; }
+  body.export #stage { height:auto; max-height:none; border-radius:0; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="540" height="960"></canvas>
+<div class="side">
+  <div class="panel">
+    <div class="row"><button id="play">▶ Play</button><span id="time">0.00 s</span></div>
+    <input id="scrub" type="range" min="0" max="1000" value="0">
+    <div class="row"><label><input id="snd" type="checkbox" checked> audio (<span id="audioPath"></span>)</label></div>
+    <div class="row" style="color:var(--muted)">story: <code id="storyId"></code> · <span id="voState"></span></div>
+  </div>
+  <div class="panel"><b>Scenes</b><ol id="scenes"></ol></div>
+  <div class="panel" style="color:var(--muted)">Space = play/pause · ←/→ = ±1 s · Other topic: <code>?story=jar-en</code> · Export MP4: <code>node tools/build.mjs --story &lt;id&gt;</code></div>
+</div>
+<audio id="audio" preload="auto"></audio>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script src="src/engine.js"></script>
+<script src="src/draw.js"></script>
+<script src="src/style.js"></script>
+<script>
+// Load stories/<id>.vo.js (optional, VO timings) then stories/<id>.js, then start.
+const STORY_ID = new URLSearchParams(location.search).get('story') || 'jar-id';
+const loadScript = (src) => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error(src)); document.head.appendChild(el); });
+loadScript(`stories/${STORY_ID}.vo.js`).catch(() => {})
+  .then(() => loadScript(`stories/${STORY_ID}.js`))
+  // topic asset packs (src/packs/<name>.js) declared by the story: S.packs = ['rail']
+  .then(() => Promise.all((window.STORY.packs || []).map((p) => loadScript(`src/packs/${p}.js`))))
+  // 3D world (src3d/): needs http(s) — tools/render.mjs serves the repo when a story sets S.world3d
+  .then(() => window.STORY.world3d ? import('./src3d/runtime.js').then((m) => m.init(window.STORY)) : null)
+  .then(start)
+  .catch((e) => { document.body.innerHTML = `<p style="color:#f88;padding:20px">Failed to load story "${STORY_ID}": ${e.message}</p>`; });
+
+function start() {
+  const S = window.STORY, cv = document.getElementById('stage'), ctx = cv.getContext('2d');
+  const qs = new URLSearchParams(location.search);
+  const exportMode = qs.has('export');
+  const scale = exportMode ? parseFloat(qs.get('scale') || '1') : 540 / S.width * Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(S.width * scale); cv.height = Math.round(S.height * scale);
+  if (exportMode) document.body.classList.add('export');
+
+  // hooks used by tools/render.mjs
+  const lastFrame = { id: null, data: null }; // exporter: previous JPEG + its frame key
+  window.APP = {
+    duration: S.duration, fps: S.fps, width: cv.width, height: cv.height,
+    frame(t, type = 'image/jpeg', q = 0.93) {
+      const key = ENG.frameKey(S, t, scale);
+      const id = key && `${key}|${type}|${q}`;
+      if (id && id === lastFrame.id) { APP.reused++; return lastFrame.data; } // held 12 fps frame: pixel-identical
+      ENG.render(ctx, S, t, scale);
+      if (qs.has('guides')) { // framing QA: centre cross, centre zone, caption band
+        const W = cv.width, H = cv.height, cy = (S.caption && S.caption.y || 0.7) * H;
+        ctx.save(); ctx.lineWidth = Math.max(1, 3 * scale);
+        ctx.strokeStyle = 'rgba(255,0,200,.85)';
+        ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,0,200,.5)'; ctx.setLineDash([12 * scale, 10 * scale]);
+        ctx.strokeRect(W * 0.25, H * 0.33, W * 0.5, H * 0.34); // subject should sit inside this zone
+        ctx.setLineDash([]); ctx.fillStyle = 'rgba(0,200,255,.18)'; ctx.fillRect(0, cy - 55 * scale, W, 110 * scale);
+        ctx.restore();
+      }
+      const data = cv.toDataURL(type, q).split(',')[1];
+      lastFrame.id = id; lastFrame.data = data;
+      return data;
+    },
+    reused: 0,
+  };
+  if (exportMode) { ENG.render(ctx, S, 0, scale); window.READY = true; return; }
+
+  const audio = document.getElementById('audio'), snd = document.getElementById('snd');
+  audio.src = `out/${S.id}/audio.wav`;
+  document.getElementById('audioPath').textContent = audio.getAttribute('src');
+  document.getElementById('storyId').textContent = S.id;
+  document.getElementById('voState').textContent = S.vo ? `VO: ${S.vo.provider || 'yes'}` : 'no VO yet (estimated timing)';
+  const playBtn = document.getElementById('play'), scrub = document.getElementById('scrub'), timeEl = document.getElementById('time');
+  const list = document.getElementById('scenes');
+  S.scenes.forEach((s) => { const li = document.createElement('li'); li.textContent = `${s.id} · ${s.start.toFixed(1)}s`; li.onclick = () => seek(s.start + 0.01); list.appendChild(li); });
+  let t = 0, playing = false, last = 0;
+  const seek = (v) => { t = Math.max(0, Math.min(S.duration, v)); if (playing && snd.checked) audio.currentTime = t; draw(); };
+  const draw = () => {
+    ENG.render(ctx, S, t, scale);
+    timeEl.textContent = `${t.toFixed(2)} / ${S.duration.toFixed(1)} s`;
+    scrub.value = (t / S.duration) * 1000;
+    const i = ENG.sceneAt(S, t); [...list.children].forEach((li, k) => li.classList.toggle('on', k === i));
+  };
+  const loop = (now) => {
+    if (!playing) return;
+    t += (now - last) / 1000; last = now;
+    if (t >= S.duration) { t = S.duration; toggle(false); }
+    draw(); requestAnimationFrame(loop);
+  };
+  const toggle = (on = !playing) => {
+    playing = on; playBtn.textContent = on ? '❚❚ Pause' : '▶ Play';
+    if (on) { if (t >= S.duration) t = 0; last = performance.now(); if (snd.checked) { audio.currentTime = t; audio.play().catch(() => {}); } requestAnimationFrame(loop); }
+    else audio.pause();
+  };
+  playBtn.onclick = () => toggle();
+  scrub.oninput = () => seek((scrub.value / 1000) * S.duration);
+  snd.onchange = () => { if (!snd.checked) audio.pause(); else if (playing) { audio.currentTime = t; audio.play(); } };
+  addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); toggle(); } if (e.code === 'ArrowRight') seek(t + 1); if (e.code === 'ArrowLeft') seek(t - 1); });
+  document.fonts.ready.then(draw); draw();
+}
+</script>
+</body>
+</html>

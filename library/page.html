@@ -1,0 +1,434 @@
+<title>Jar Story Asset Library</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: an animator's model sheet — non-photo-blue grid paper, ink outlines, sticky
+   filter bar, a grid of live tiles (each tile is the real code running), detail drawer. */
+:root {
+  --paper: #eef3f8; --sheet: #ffffff; --grid: rgba(70, 140, 220, .13); --ink: #1c1a20; --muted: #5b6474;
+  --blue: #2f6fd6; --hi: #ffd23f; --line: #c9d6e6; --chip: #e2ebf5; --code: #15171d; --codefg: #e6edf6;
+  --f-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif; --f-body: "Inter", system-ui, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #12151b; --sheet: #1a1e26; --grid: rgba(90, 150, 230, .10); --ink: #e9edf3; --muted: #9aa5b5;
+  --blue: #7fb0ff; --hi: #ffd23f; --line: #2b3240; --chip: #232a36; --code: #0c0e12; --codefg: #e6edf6; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #12151b; --sheet: #1a1e26; --grid: rgba(90, 150, 230, .10); --ink: #e9edf3; --muted: #9aa5b5;
+  --blue: #7fb0ff; --hi: #ffd23f; --line: #2b3240; --chip: #232a36; --code: #0c0e12; --codefg: #e6edf6; color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  background: var(--paper); color: var(--ink); font: 15px/1.5 var(--f-body);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper) }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+header.hero { padding-block: 28px 8px }
+.eyebrow { font: 600 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--blue) }
+h1 { font: 800 clamp(30px, 6vw, 54px)/1 var(--f-display); margin: 10px 0 10px; text-wrap: balance; letter-spacing: -.01em }
+h1 .mark { background: linear-gradient(transparent 58%, var(--hi) 58%); padding: 0 .08em }
+.lede { max-width: 64ch; color: var(--muted); margin: 0 }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font: 500 13px var(--f-mono); color: var(--muted) }
+.stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); margin-top: 18px }
+.bar .wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-block: 10px }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 520px; min-width: 0 }
+.tab { font: 600 13px var(--f-body); border: 1.5px solid var(--ink); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer }
+.tab[aria-pressed="true"] { background: var(--ink); color: var(--sheet) }
+.tab:focus-visible, .tile:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
+.tab small { font: 500 11px var(--f-mono); opacity: .7; margin-left: 3px }
+.filters { display: flex; gap: 8px; flex: 1 1 280px; min-width: 0 }
+.filters input, .filters select { font: 14px var(--f-body); color: var(--ink); background: var(--sheet); border: 1.5px solid var(--line); border-radius: 10px; padding: 7px 10px; min-width: 0 }
+.filters input { flex: 1 }
+
+main { padding-block: 18px 60px }
+section[data-sec] { margin-bottom: 34px }
+h2 { font: 800 22px/1.2 var(--f-display); margin: 0 0 4px }
+.sub { color: var(--muted); margin: 0 0 14px; font-size: 14px; max-width: 70ch }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px }
+.grid.wide { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) }
+.tile { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; text-align: left; padding: 0; color: inherit; font: inherit; box-shadow: 3px 3px 0 var(--ink); transition: transform .12s, box-shadow .12s }
+.tile:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink) }
+.tile canvas { display: block; width: 100%; height: auto; background: var(--chip); border-bottom: 1.5px solid var(--ink) }
+.tile .meta { padding: 8px 10px 10px; display: grid; gap: 4px; min-width: 0 }
+.tile .name { font: 600 13.5px/1.25 var(--f-body); overflow-wrap: anywhere }
+.pk { justify-self: start; font: 600 10.5px/1 var(--f-mono); letter-spacing: .04em; padding: 3px 6px; border-radius: 5px; background: var(--chip); color: var(--muted) }
+.tile.err canvas { outline: 3px solid #d8333a; outline-offset: -3px }
+.empty { color: var(--muted); font-style: italic }
+
+/* audio */
+.tracks { display: grid; gap: 10px }
+.track { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; background: var(--sheet); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px }
+.track.house { border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink) }
+.track .t { font: 600 15px var(--f-body) } .track .d { color: var(--muted); font-size: 13px; overflow-wrap: anywhere }
+.track code { font: 12px var(--f-mono) }
+.badge { font: 700 11px var(--f-mono); background: var(--hi); color: #1c1a20; border-radius: 6px; padding: 3px 7px; letter-spacing: .04em }
+.play { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--sheet); color: var(--ink); cursor: pointer; font-size: 15px }
+.play[aria-pressed="true"] { background: var(--ink); color: var(--sheet) }
+.sfx { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px }
+.sfx button { display: flex; gap: 8px; align-items: center; font: 600 13px var(--f-mono); color: var(--ink); background: var(--sheet); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; text-align: left }
+.sfx button[aria-pressed="true"] { border-color: var(--ink); background: var(--chip) }
+.note { font-size: 13px; color: var(--muted); margin-top: 10px; max-width: 75ch }
+
+/* how-to + stories */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px }
+.card { background: var(--sheet); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0 }
+.card h3 { font: 700 15px var(--f-body); margin: 0 0 8px }
+pre { margin: 0; background: var(--code); color: var(--codefg); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.55 var(--f-mono) }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px }
+td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font: 600 11px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+td code { font: 12px var(--f-mono) }
+.tablewrap { overflow-x: auto }
+
+/* videos */
+.vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px }
+.vcard { background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 3px 3px 0 var(--ink); text-align: left; padding: 0; color: inherit; font: inherit; cursor: pointer; transition: transform .12s, box-shadow .12s }
+.vcard:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink) }
+.vcard .poster { position: relative; aspect-ratio: 9 / 16; max-width: 100%; background: var(--chip); border-bottom: 1.5px solid var(--ink) }
+.vcard .poster img { width: 100%; height: 100%; object-fit: cover; display: block }
+.vcard .dur { position: absolute; right: 8px; bottom: 8px; font: 600 11px var(--f-mono); background: rgba(10, 12, 18, .78); color: #fff; padding: 3px 6px; border-radius: 5px; font-variant-numeric: tabular-nums }
+.vcard .playmark { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .15s }
+.vcard:hover .playmark, .vcard:focus-visible .playmark { opacity: 1 }
+.vcard .playmark span { width: 56px; height: 56px; border-radius: 50%; background: var(--hi); color: #1c1a20; display: grid; place-items: center; font-size: 20px; border: 2px solid #1c1a20 }
+.vcard .meta { padding: 10px 12px 12px; display: grid; gap: 6px; min-width: 0 }
+.vcard .vt { font: 700 14.5px/1.3 var(--f-body) }
+.vcard .hook { font-size: 12.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.pks { display: flex; flex-wrap: wrap; gap: 4px }
+.vpanel { background: var(--sheet); border: 2px solid var(--ink); border-radius: 16px; width: min(860px, 100%); max-height: 100%; overflow: auto; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); box-shadow: 6px 6px 0 var(--ink) }
+.vpanel video { display: block; height: min(78vh, 720px); max-width: 100%; aspect-ratio: 9 / 16; background: #000; border-right: 2px solid var(--ink) }
+.vpanel .info { padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0 }
+.vpanel h3 { font: 800 22px/1.2 var(--f-display); margin: 0 }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13.5px }
+.kv dt { color: var(--muted); font: 600 11px/1.9 var(--f-mono); letter-spacing: .06em; text-transform: uppercase } .kv dd { margin: 0; overflow-wrap: anywhere }
+@media (max-width: 720px) { .vpanel { grid-template-columns: 1fr } .vpanel video { height: auto; width: 100%; max-height: 62vh; border-right: 0; border-bottom: 2px solid var(--ink) } }
+
+/* drawer */
+.drawer { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(10, 12, 18, .55); padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
+.panel { background: var(--sheet); border: 2px solid var(--ink); border-radius: 16px; width: min(980px, 100%); max-height: 100%; overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); box-shadow: 6px 6px 0 var(--ink) }
+.panel .stage { background: var(--chip); display: grid; place-items: center; padding: 14px; border-right: 2px solid var(--ink) }
+.panel .stage canvas { max-width: 100%; max-height: 70vh; width: auto; height: auto; border: 1.5px solid var(--ink); border-radius: 10px; background: var(--paper) }
+.panel .info { padding: 18px; display: grid; gap: 12px; align-content: start; min-width: 0 }
+.panel h3 { font: 800 24px/1.15 var(--f-display); margin: 0; overflow-wrap: anywhere }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.btn { font: 600 13px var(--f-body); border: 1.5px solid var(--ink); background: var(--ink); color: var(--sheet); border-radius: 9px; padding: 7px 12px; cursor: pointer }
+.btn.ghost { background: var(--sheet); color: var(--ink) }
+@media (max-width: 720px) { .panel { grid-template-columns: 1fr } .panel .stage { border-right: 0; border-bottom: 2px solid var(--ink) } .panel .stage canvas { max-height: 46vh } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none } }
+</style>
+
+<header class="hero wrap">
+  <div class="eyebrow">Model sheet · 1080 × 1920 story units · Canvas2D</div>
+  <h1>Jar Story <span class="mark">Asset Library</span></h1>
+  <p class="lede">Semua karakter, ekspresi, topi, co-star, efek toon, latar, dan properti dari video-video yang sudah dibuat. Setiap kotak menjalankan kode aslinya, jadi potongan kode di dalamnya bisa langsung ditempel ke <code>draw(ctx, lt)</code> sebuah story.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="bar"><div class="wrap">
+  <div class="tabs" id="tabs" role="toolbar" aria-label="Kategori"></div>
+  <div class="filters">
+    <label class="sr" for="q" hidden>Cari</label>
+    <input id="q" type="search" placeholder="Cari: emu, topi, pisa, scream…" autocomplete="off">
+    <label for="pack" hidden>Pack</label>
+    <select id="pack" aria-label="Filter pack"><option value="">Semua pack</option></select>
+  </div>
+</div></div>
+
+<main class="wrap" id="main">
+  <p class="empty" id="loading">Memuat engine dan pack…</p>
+</main>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="stage"><canvas id="dCanvas"></canvas></div>
+    <div class="info">
+      <div class="row"><span class="pk" id="dPack"></span><span class="pk" id="dCat"></span></div>
+      <h3 id="dTitle"></h3>
+      <p class="sub" id="dNote" style="margin:0"></p>
+      <pre id="dCode"></pre>
+      <div class="row">
+        <button class="btn" id="dCopy" type="button">Salin kode</button>
+        <button class="btn ghost" id="dClose" type="button">Tutup</button>
+        <span class="sub" id="dMsg" style="margin:0" aria-live="polite"></span>
+      </div>
+      <p class="note" id="dPacks"></p>
+    </div>
+  </div>
+</div>
+
+<div class="drawer" id="vdrawer" hidden>
+  <div class="vpanel" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+    <video id="vPlayer" controls playsinline preload="metadata"></video>
+    <div class="info">
+      <span class="pk" id="vId"></span>
+      <h3 id="vTitle"></h3>
+      <p class="sub" id="vHook" style="margin:0"></p>
+      <dl class="kv" id="vKv"></dl>
+      <div class="row"><button class="btn ghost" id="vClose" type="button">Tutup</button></div>
+      <p class="note" id="vNote"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const BASE = location.protocol === 'file:' ? '../' : '';
+  const PACKS = ['light', 'toon', 'prison', 'hospital', 'rail', 'plane', 'egypt', 'outback', 'medieval', 'paris', 'hanoi', 'london', 'lab', 'pisa', 'napoleon', 'chicago', 'lunar', 'sanjuan', 'tonic', 'dexter'];
+  const SCRIPTS = [BASE + 'src/engine.js', BASE + 'src/draw.js', BASE + 'src/style.js', ...PACKS.map((p) => BASE + 'src/packs/' + p + '.js'), 'catalog.js', 'packs/index.js', 'audio/index.js', 'videos/index.js'];
+  const load = (src) => new Promise((res) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { console.warn('gagal memuat', src); res(); }; document.head.appendChild(s); });
+
+  const CATS = [
+    ['video', 'Video', 'Semua video yang sudah jadi, yang terbaru di depan. Klik untuk memutar dan melihat musik serta pack yang dipakai.'],
+    ['cast', 'Karakter', 'Satu rig untuk semua manusia: ekspresi, lalu resep kostum dari tiap video. Salin objek resepnya, tambahkan x, y, s, t.'],
+    ['hat', 'Topi', 'Topi = identitas zaman. Topi dari pack hanya ada kalau pack itu dimuat di story.'],
+    ['rig', 'Rig & akting', 'Rig v2 untuk akting kartun berlebihan: squash, jump, lean, take, ENG.act, dan T.dance.'],
+    ['costar', 'Co-star', 'Makhluk dengan mata yang berakting. Ekspresi berganti tiap detik di kotak.'],
+    ['fx', 'Efek toon', 'Garis kecepatan, ledakan, emanata, debu, label. Dipakai untuk menegaskan reaksi.'],
+    ['bg', 'Latar', 'Latar penuh 1080 × 1920 per pack.'],
+    ['prop', 'Properti', 'Benda pendukung cerita per pack.'],
+    ['audio', 'Musik & SFX', 'Musik pre-made (Mixkit Free License) dan semua SFX sintetis dari tools/audio.mjs.'],
+    ['guide', 'Cara pakai', 'Membuat topik baru dari library ini, plus daftar video yang sudah dibuat.'],
+  ];
+  const STORIES = [
+    ['jar-id', 'Guci yang Mendengar Bumi', 'core'], ['pink-id', 'Sel Pink yang Menjinakkan Tahanan', 'light, prison'], ['rail-id', 'Bunyi Tek-Tek yang Disengaja', 'light, rail'],
+    ['comet-id', 'Kenapa Jendela Pesawat Bulat', 'light, plane'], ['hand-id', 'Dokter yang Dianggap Gila karena Cuci Tangan', 'light, prison, hospital'], ['earth-id', 'Mengukur Bumi Pakai Tongkat', 'light, egypt'],
+    ['emu-id', 'Perang Emu', 'light, toon, outback, rail'], ['dance-id', 'Wabah Menari 1518', 'light, toon, medieval'], ['eiffel-id', 'Pria yang Menjual Menara Eiffel', 'light, toon, paris'],
+    ['rat-id', 'Perburuan Tikus di Hanoi', 'light, toon, hanoi'], ['stink-id', 'Bau yang Menyelamatkan London', 'light, toon, london'], ['mold-id', 'Ilmuwan Jorok yang Menyelamatkan Jutaan Nyawa', 'light, toon, lab'],
+    ['pisa-id', 'Menara Miring yang Diselamatkan Perang', 'light, toon, medieval, pisa'], ['rabbit-id', 'Napoleon Diserang Kelinci', 'light, toon, napoleon'], ['cow-id', 'Sapi yang Difitnah Membakar Chicago', 'light, toon, chicago'],
+    ['moon-id', 'Koran yang Menemukan Manusia Kelelawar di Bulan', 'light, toon, lunar'], ['pig-id', 'Perang Gara-gara Seekor Babi', 'light, toon, sanjuan'], ['dexter-id', 'Orang Paling Bodoh yang Selalu Untung', 'light, toon, dexter'],
+    ['ketchup-id', 'Saus Tomat Dulu Dijual sebagai Obat', 'light, toon, tonic'],
+    ['beard-id', 'Pajak Janggut dari Tsar Rusia', 'light, toon, tsar'], ['pickles-id', 'Anjing yang Menemukan Piala Dunia', 'light, toon, sixties'], ['impostor-id', 'Dokter Palsu yang Terlalu Hebat', 'light, toon, navy'],
+    ['newton-id', 'Si Jenius yang Bangkrut karena Saham', 'light, toon, bubble'], ['lightning-id', 'Pria yang Tujuh Kali Disambar Petir', 'light, toon, storm'],
+    ['microwave-id', 'Microwave Ditemukan Gara-gara Cokelat Meleleh', 'light, toon, radar'], ['postit-id', 'Lem Gagal yang Jadi Post-it', 'light, toon, office'], ['penguin-id', 'Penguin yang Jadi Jenderal', 'light, toon, zoo'],
+    ['wojtek-id', 'Beruang yang Jadi Tentara', 'light, toon, bear'], ['coffee-id', 'Webcam Pertama di Dunia Cuma Buat Ngintip Kopi', 'light, toon, net'],
+    ['lincoln-id', 'Presiden yang Jago Gulat', 'light, toon, frontier'], ['hiccup-id', 'Pria yang Cegukan 68 Tahun', 'light, toon, farm'], ['velcro-id', 'Velcro Ditemukan Gara-gara Anjing Jalan-jalan', 'light, toon, alps'],
+    ['airport-id', 'Pria yang Tinggal 18 Tahun di Bandara', 'light, toon, airport'], ['pepsi-id', 'Perusahaan Soda yang Pernah Punya Kapal Perang', 'light, toon, coldwar'],
+  ];
+  const LIGHT = { dx: 1, len: 0.5, alpha: 0.24, tint: '50,40,70', shade: '#dcd4e4' };
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  let entries = [], state = { cat: 'video', q: '', pack: '' };
+  try { const s = JSON.parse(localStorage.getItem('jsl-state') || 'null'); if (s && s.cat) state = { ...state, cat: s.cat }; } catch (e) {}
+  if (location.hash && CATS.some((c) => c[0] === location.hash.slice(1))) state.cat = location.hash.slice(1);
+
+  const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } kids.forEach((k) => n.append(k)); return n; };
+
+  /** draw one entry into a canvas at time t */
+  function paint(cv, e, t) {
+    const ctx = cv.getContext('2d'), [vx, vy, vw, vh] = e.view, sc = cv.width / vw;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--chip') || '#e2ebf5';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(sc, 0, 0, sc, -vx * sc, -vy * sc);
+    window.D.light = LIGHT;
+    try { e.fn(ctx, t, window.D, window.ENG, window.STYLE); cv.parentElement && cv.parentElement.classList.remove('err'); }
+    catch (err) { e.error = String(err && err.message || err); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#d8333a'; ctx.font = '12px monospace'; ctx.fillText('error: ' + e.error.slice(0, 40), 6, 18); cv.parentElement && cv.parentElement.classList.add('err'); }
+  }
+  const sizeCanvas = (cv, e, w) => { cv.width = Math.round(w * DPR); cv.height = Math.round(w * DPR * e.view[3] / e.view[2]); };
+
+  // live tiles: only visible ones animate (12 fps, like the house 12 fps stepping)
+  const visible = new Set();
+  const io = new IntersectionObserver((list) => list.forEach((x) => (x.isIntersecting ? visible.add(x.target) : visible.delete(x.target))), { rootMargin: '100px' });
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (now - last < 83) return; last = now;
+    const t = reduce ? 1.2 : now / 1000;
+    visible.forEach((cv) => paint(cv, cv._e, t));
+    if (!drawer.hidden && dEntry) paint(dCanvas, dEntry, t);
+  }
+
+  function tile(e) {
+    const cv = el('canvas', { 'aria-hidden': 'true' }); cv._e = e; sizeCanvas(cv, e, 220);
+    const b = el('button', { class: 'tile', type: 'button', 'aria-label': e.name + ' (' + e.pack + ')' }, cv,
+      el('span', { class: 'meta' }, el('span', { class: 'name', text: e.name }), el('span', { class: 'pk', text: e.pack })));
+    b.addEventListener('click', () => openDrawer(e));
+    paint(cv, e, 1.2); io.observe(cv);
+    return b;
+  }
+
+  const match = (e) => (!state.pack || e.pack === state.pack) && (!state.q || (e.name + ' ' + e.pack + ' ' + (e.note || '') + ' ' + e.code).toLowerCase().includes(state.q));
+
+  function render() {
+    visible.clear(); io.disconnect();
+    const main = document.getElementById('main'); main.innerHTML = '';
+    document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+    const [id, label, sub] = CATS.find((c) => c[0] === state.cat);
+    const sec = el('section', { 'data-sec': id }, el('h2', { text: label }), el('p', { class: 'sub', text: sub }));
+    if (id === 'video') sec.append(videoSection());
+    else if (id === 'audio') sec.append(audioSection());
+    else if (id === 'guide') sec.append(guideSection());
+    else {
+      const list = entries.filter((e) => e.cat === id && match(e));
+      if (!list.length) sec.append(el('p', { class: 'empty', text: 'Tidak ada aset yang cocok dengan filter ini.' }));
+      const g = el('div', { class: 'grid' + (id === 'hat' ? ' wide' : '') }); list.forEach((e) => g.append(tile(e))); sec.append(g);
+    }
+    main.append(sec);
+    try { localStorage.setItem('jsl-state', JSON.stringify({ cat: state.cat })); } catch (e) {}
+  }
+
+  // ---------------------------------------------------------------- audio
+  let playing = null;
+  function playBtn(src, btn) {
+    if (playing && playing.btn === btn) { playing.a.pause(); btn.setAttribute('aria-pressed', 'false'); btn.textContent = btn.dataset.idle; playing = null; return; }
+    if (playing) { playing.a.pause(); playing.btn.setAttribute('aria-pressed', 'false'); playing.btn.textContent = playing.btn.dataset.idle; }
+    const a = new Audio(src); a.play().catch(() => {}); btn.setAttribute('aria-pressed', 'true'); btn.textContent = '■';
+    a.onended = () => { btn.setAttribute('aria-pressed', 'false'); btn.textContent = btn.dataset.idle; playing = null; };
+    playing = { a, btn };
+  }
+  function audioSection() {
+    const A = window.LIB_AUDIO, box = el('div');
+    if (!A) { box.append(el('p', { class: 'empty', text: 'Pratinjau audio belum dibuat. Jalankan node tools/library-audio.mjs.' })); return box; }
+    const tr = el('div', { class: 'tracks' });
+    const order = [...A.music].sort((a, b) => (b.house ? 1 : 0) - (a.house ? 1 : 0));
+    const local = location.protocol === 'file:'; // music previews ship only with the local library (Mixkit licence: no standalone redistribution)
+    for (const m of order) {
+      const b = el('button', { class: 'play', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Putar ' + m.title }); b.dataset.idle = '▶'; b.textContent = '▶';
+      if (local) b.addEventListener('click', () => playBtn('audio/' + m.preview, b));
+      else { b.disabled = true; b.title = 'Pratinjau hanya di library lokal'; b.style.opacity = '.35'; }
+      const code = m.house ? `S.music = { ...S.music, ...STYLE.music.${m.house} };` : `S.music = { ...S.music, file: '${m.file}', start: 0, level: 0.5, duck: 0.5 };`;
+      tr.append(el('div', { class: 'track' + (m.house ? ' house' : '') }, b,
+        el('div', { style: 'min-width:0' }, el('div', { class: 't', text: m.title + ' · ' + m.artist }), el('div', { class: 'd', text: (m.use || '') + ' · ' + m.bpm + ' bpm · ' + m.duration }), el('code', { text: code })),
+        m.house ? el('span', { class: 'badge', text: m.house.toUpperCase() }) : el('span')));
+    }
+    box.append(el('h3', { text: 'Musik', style: 'font:700 16px var(--f-body);margin:4px 0 10px' }), tr,
+      el('p', { class: 'note', text: (local ? '' : 'Pratinjau musik hanya bisa diputar di library lokal (library/index.html), karena lisensinya tidak mengizinkan musik dibagikan sebagai file berdiri sendiri. ') + 'Lisensi: ' + A.license.name + '. Boleh untuk YouTube dan komersial tanpa atribusi. Tidak boleh untuk CD/DVD, TV/radio, video game, remix jadi lagu, atau didaftarkan ke Content ID. Pratinjau mulai dari detik yang dipakai preset.' }));
+    const sx = el('div', { class: 'sfx' });
+    for (const s of A.sfx) {
+      const b = el('button', { type: 'button', 'aria-pressed': 'false' }); b.dataset.idle = '▶ ' + s.name; b.textContent = b.dataset.idle;
+      b.addEventListener('click', () => playBtn('audio/' + s.preview, b)); sx.append(b);
+    }
+    box.append(el('h3', { text: 'SFX', style: 'font:700 16px var(--f-body);margin:22px 0 10px' }), sx,
+      el('p', { class: 'note', text: "Pakai di story: S.sfx = [{ scene: 'hook', word: 'kata', type: 'boing', gain: 0.6 }]. Semua SFX disintesis kode, tidak ada file suara." }));
+    return box;
+  }
+
+  // ---------------------------------------------------------------- videos
+  const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  function videoSection() {
+    const V = window.LIB_VIDEOS, box = el('div');
+    if (!V || !V.length) { box.append(el('p', { class: 'empty', text: 'Belum ada daftar video. Jalankan node tools/library-videos.mjs.' })); return box; }
+    const q = state.q, list = V.filter((v) => (!state.pack || v.packs.includes(state.pack)) && (!q || (v.title + ' ' + v.id + ' ' + v.hook + ' ' + v.packs.join(' ')).toLowerCase().includes(q)));
+    if (!list.length) { box.append(el('p', { class: 'empty', text: 'Tidak ada video yang cocok dengan filter ini.' })); return box; }
+    const g = el('div', { class: 'vgrid' });
+    for (const v of list) {
+      const img = el('img', { src: v.poster, alt: '', loading: 'lazy' });
+      const b = el('button', { class: 'vcard', type: 'button', 'aria-label': 'Putar ' + v.title },
+        el('span', { class: 'poster' }, img, el('span', { class: 'dur', text: fmt(v.duration) }), el('span', { class: 'playmark' }, el('span', { text: '▶' }))),
+        el('span', { class: 'meta' }, el('span', { class: 'vt', text: v.title }), el('span', { class: 'hook', text: v.hook }),
+          el('span', { class: 'pks' }, el('span', { class: 'pk', text: v.id }), el('span', { class: 'pk', text: v.music }))));
+      b.addEventListener('click', () => openVideo(v)); g.append(b);
+    }
+    box.append(g);
+    return box;
+  }
+  const vdrawer = document.getElementById('vdrawer'), vPlayer = document.getElementById('vPlayer');
+  function openVideo(v) {
+    const local = location.protocol === 'file:';
+    vPlayer.src = local ? v.full : v.preview; vPlayer.poster = v.poster;
+    document.getElementById('vId').textContent = v.id;
+    document.getElementById('vTitle').textContent = v.title;
+    document.getElementById('vHook').textContent = '“' + v.hook + '”';
+    const kv = document.getElementById('vKv'); kv.innerHTML = '';
+    [['Durasi', fmt(v.duration) + ' · ' + v.scenes + ' scene'], ['Musik', v.music], ['Pack', v.packs.join(', ') || 'core'], ['File', 'out/' + v.id + '/video.mp4'], ['Story', 'stories/' + v.id + '.js']]
+      .forEach(([k, val]) => kv.append(el('dt', { text: k }), el('dd', { text: val })));
+    document.getElementById('vNote').textContent = local ? 'Memutar file asli 1080×1920.' : 'Pratinjau 360p (' + v.sizeMB + ' MB). File asli 1080×1920 ada di out/' + v.id + '/video.mp4.';
+    vdrawer.hidden = false; vPlayer.play().catch(() => {}); document.getElementById('vClose').focus();
+  }
+  const closeVideo = () => { vPlayer.pause(); vPlayer.removeAttribute('src'); vPlayer.load(); vdrawer.hidden = true; };
+  document.getElementById('vClose').addEventListener('click', closeVideo);
+  vdrawer.addEventListener('click', (ev) => { if (ev.target === vdrawer) closeVideo(); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !vdrawer.hidden) closeVideo(); });
+
+  // ---------------------------------------------------------------- guide
+  function guideSection() {
+    const box = el('div', { class: 'cols' });
+    const steps = [
+      ['1 · Story baru', `// stories/<topik>-id.js  — mulai dari story terbaru (mis. eiffel-id.js)
+const S = {
+  ...root.STYLE.base(), id: 'topik-id', lang: 'id',
+  packs: ['light', 'toon', 'paris'],      // pack yang dipakai
+  voMode: 'continuous', vo: root.VO && root.VO['topik-id'],
+  caption: { mode: 'swap', y: 0.77, /* … */ },
+};
+S.music = { ...S.music, ...root.STYLE.music.curious };`],
+      ['2 · Scene + framing tengah', `S.scenes.push({
+  id: 'hook', text: 'Tahun 1925, seorang pria menjual Menara *Eiffel*.',
+  shots: (sc) => [
+    { t: 0, ...at(ENG.focus(L1, 'bust')), zoom: 1.5 },
+    { t: sc.wt('eiffel') - 0.12, x: 560, y: 760, zoom: 0.72 },
+  ],
+  draw(ctx, lt, p, sc) { /* tempel kode dari tile */ },
+});`],
+      ['3 · Akting di kata', `const m = ENG.act(lt, [
+  [0, { expr: 'smirk', armR: 0.3 }],
+  [sc.wt('eiffel') - 0.12, { expr: 'smug', armR: 2.5, squash: 1.06, _d: 0.14 }],
+]);
+D.char(ctx, { ...LUSTIG, x: 330, y: 1640, s: 1, t: lt, ...m });`],
+      ['4 · Produksi', `node tools/vo.mjs --story topik-id
+node tools/render.mjs --story topik-id --scale 0.4 --guides --stills 2,8,14
+node tools/build.mjs --story topik-id`],
+    ];
+    for (const [h, c] of steps) box.append(el('div', { class: 'card' }, el('h3', { text: h }), el('pre', { text: c })));
+    const tb = el('table'); tb.append(el('tr', {}, el('th', { text: 'ID' }), el('th', { text: 'Judul' }), el('th', { text: 'Pack' })));
+    STORIES.forEach(([id, t, p]) => tb.append(el('tr', {}, el('td', {}, el('code', { text: id })), el('td', { text: t }), el('td', {}, el('code', { text: p })))));
+    box.append(el('div', { class: 'card', style: 'grid-column:1/-1' }, el('h3', { text: 'Video yang sudah dibuat (' + STORIES.length + ')' }), el('div', { class: 'tablewrap' }, tb)));
+    return box;
+  }
+
+  // ---------------------------------------------------------------- drawer
+  const drawer = document.getElementById('drawer'), dCanvas = document.getElementById('dCanvas'); let dEntry = null;
+  function openDrawer(e) {
+    dEntry = e; sizeCanvas(dCanvas, e, Math.min(520, Math.round(window.innerWidth * 0.8)));
+    document.getElementById('dTitle').textContent = e.name;
+    document.getElementById('dPack').textContent = 'pack: ' + e.pack;
+    document.getElementById('dCat').textContent = CATS.find((c) => c[0] === e.cat)[1];
+    document.getElementById('dNote').textContent = e.error ? 'Error saat menggambar: ' + e.error : (e.note || '');
+    document.getElementById('dCode').textContent = e.code;
+    document.getElementById('dMsg').textContent = '';
+    const need = ['core', 'style', 'cast'].includes(e.pack) ? 'Tidak butuh pack tambahan.' : (e.pack === 'toon' ? "Tambahkan 'toon' ke S.packs." : "Tambahkan '" + e.pack + "' ke S.packs (dan 'toon' bila memakai efek toon).");
+    document.getElementById('dPacks').textContent = need + ' Variabel t di kode = waktu lokal scene (lt).';
+    drawer.hidden = false; document.getElementById('dClose').focus();
+  }
+  const closeDrawer = () => { drawer.hidden = true; dEntry = null; };
+  document.getElementById('dClose').addEventListener('click', closeDrawer);
+  drawer.addEventListener('click', (ev) => { if (ev.target === drawer) closeDrawer(); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !drawer.hidden) closeDrawer(); });
+  document.getElementById('dCopy').addEventListener('click', () => {
+    const msg = document.getElementById('dMsg'), code = document.getElementById('dCode');
+    navigator.clipboard.writeText(dEntry.code).then(() => { msg.textContent = 'Tersalin.'; }).catch(() => {
+      const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = 'Kode sudah dipilih, tekan Ctrl/⌘+C.';
+    });
+  });
+
+  // ---------------------------------------------------------------- boot
+  (async function boot() {
+    for (const s of SCRIPTS) await load(s);
+    for (const p of (window.LIB_PACKS || [])) { await load(BASE + 'src/packs/' + p + '.js'); await load('packs/' + p + '.js'); PACKS.push(p); }
+    if (!window.LIB || !window.D) { document.getElementById('loading').textContent = 'Engine gagal dimuat. Buka halaman ini dari folder library/ di dalam repo.'; return; }
+    entries = window.LIB.entries.map((e) => { try { return { ...e, fn: new Function('ctx', 't', 'D', 'ENG', 'STYLE', e.code) }; } catch (err) { return { ...e, fn: () => { throw err; } }; } });
+    const count = (c) => entries.filter((e) => e.cat === c).length;
+    const tabs = document.getElementById('tabs');
+    CATS.forEach(([id, label]) => {
+      const n = id === 'video' ? (window.LIB_VIDEOS || []).length : id === 'audio' ? (window.LIB_AUDIO ? window.LIB_AUDIO.music.length + window.LIB_AUDIO.sfx.length : 0) : id === 'guide' ? STORIES.length : count(id);
+      const b = el('button', { class: 'tab', type: 'button', 'aria-pressed': 'false' }, label, el('small', { text: String(n) })); b.dataset.cat = id;
+      b.addEventListener('click', () => { state.cat = id; history.replaceState(null, '', '#' + id); render(); }); tabs.append(b);
+    });
+    const packs = [...new Set(entries.map((e) => e.pack))].sort();
+    const sel = document.getElementById('pack'); packs.forEach((p) => sel.append(el('option', { value: p, text: p })));
+    sel.addEventListener('change', () => { state.pack = sel.value; render(); });
+    document.getElementById('q').addEventListener('input', (ev) => { state.q = ev.target.value.trim().toLowerCase(); render(); });
+    window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (CATS.some((c) => c[0] === h)) { state.cat = h; render(); } });
+    const st = document.getElementById('stats');
+    const A = window.LIB_AUDIO;
+    [['aset visual', entries.length], ['pack', PACKS.length], ['topi', count('hat')], ['co-star', count('costar')], ['musik', A ? A.music.length : 0], ['SFX', A ? A.sfx.length : 0], ['video', (window.LIB_VIDEOS || STORIES).length]]
+      .forEach(([k, v]) => st.append(el('span', {}, el('b', { text: String(v) }), ' ' + k)));
+    render(); requestAnimationFrame(loop);
+  })();
+})();
+</script>

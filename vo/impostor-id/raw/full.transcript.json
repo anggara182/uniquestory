@@ -1,0 +1,1779 @@
+[
+  {
+    "language_code": "ind",
+    "language_probability": 0.7831225991249084,
+    "text": "Tahun 1951 seorang dokter kapal perang dipuja sebagai pahlawan, padahal dia bukan dokter. Namanya Ferdinand Demara, penipu ulung. Dia pernah menyamar jadi biarawan, guru, sampai psikolog. Lalu dia memakai identitas seorang dokter sungguhan, Joseph Cyr, dan mendaftar jadi dokter bedah angkatan laut Kanada. Kapalnya dikirim ke Perang Korea. Prajurit terluka berdatangan dan dia harus mengoperasi. Konon, dia membaca buku kedokteran secepat kilat lalu mengangkat peluru di dekat jantung seorang prajurit. Pasiennya selamat. Koran-koran memujinya sebagai pahlawan. Ternyata ibu dari Joseph Cyr yang asli ikut membaca koran itu. Penyamarannya pun terbongkar. Dia dipulangkan ke Amerika tanpa dihukum dan kisahnya malah dijadikan film. Dia ketahuan bukan karena operasinya gagal, tapi karena terlalu berhasil",
+    "words": [
+      {
+        "text": "Tahun",
+        "start": 0.18,
+        "end": 0.42,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00011917866140720434
+      },
+      {
+        "text": " ",
+        "start": 0.42,
+        "end": 0.48,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.005952725186944008
+      },
+      {
+        "text": "1951",
+        "start": 0.48,
+        "end": 2.04,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000026225983997818503
+      },
+      {
+        "text": " ",
+        "start": 2.04,
+        "end": 2.3,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.5231581330299377
+      },
+      {
+        "text": "seorang",
+        "start": 2.3,
+        "end": 2.6,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.5231581330299377
+      },
+      {
+        "text": " ",
+        "start": 2.6,
+        "end": 2.64,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00013672371278516948
+      },
+      {
+        "text": "dokter",
+        "start": 2.64,
+        "end": 2.84,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00013672371278516948
+      },
+      {
+        "text": " ",
+        "start": 2.84,
+        "end": 2.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00021038226259406656
+      },
+      {
+        "text": "kapal",
+        "start": 2.92,
+        "end": 3.18,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00021038226259406656
+      },
+      {
+        "text": " ",
+        "start": 3.18,
+        "end": 3.24,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00012385078298393637
+      },
+      {
+        "text": "perang",
+        "start": 3.24,
+        "end": 3.44,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00012385078298393637
+      },
+      {
+        "text": " ",
+        "start": 3.44,
+        "end": 3.48,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00015770144818816334
+      },
+      {
+        "text": "dipuja",
+        "start": 3.48,
+        "end": 3.84,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00010018873217632063
+      },
+      {
+        "text": " ",
+        "start": 3.84,
+        "end": 3.9,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000034570634852570947
+      },
+      {
+        "text": "sebagai",
+        "start": 3.9,
+        "end": 4.18,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000034570634852570947
+      },
+      {
+        "text": " ",
+        "start": 4.18,
+        "end": 4.2,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000017762025890988298
+      },
+      {
+        "text": "pahlawan,",
+        "start": 4.2,
+        "end": 4.64,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.014475165025737782
+      },
+      {
+        "text": " ",
+        "start": 4.64,
+        "end": 4.64,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00004172238186583854
+      },
+      {
+        "text": "padahal",
+        "start": 5.08,
+        "end": 5.42,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000017949140389613865
+      },
+      {
+        "text": " ",
+        "start": 5.42,
+        "end": 5.46,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000002145764938177308
+      },
+      {
+        "text": "dia",
+        "start": 5.46,
+        "end": 5.64,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000002145764938177308
+      },
+      {
+        "text": " ",
+        "start": 5.64,
+        "end": 5.66,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000040531076592742465
+      },
+      {
+        "text": "bukan",
+        "start": 5.66,
+        "end": 5.88,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000040531076592742465
+      },
+      {
+        "text": " ",
+        "start": 5.88,
+        "end": 5.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000019788545614574105
+      },
+      {
+        "text": "dokter.",
+        "start": 5.92,
+        "end": 6.24,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000044411168866125604
+      },
+      {
+        "text": " ",
+        "start": 6.24,
+        "end": 6.82,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00009250213042832911
+      },
+      {
+        "text": "Namanya",
+        "start": 6.82,
+        "end": 7.18,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000040324965734076356
+      },
+      {
+        "text": " ",
+        "start": 7.18,
+        "end": 7.22,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0016419512685388327
+      },
+      {
+        "text": "Ferdinand",
+        "start": 7.22,
+        "end": 7.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0016419512685388327
+      },
+      {
+        "text": " ",
+        "start": 7.62,
+        "end": 7.66,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0035071787424385548
+      },
+      {
+        "text": "Demara,",
+        "start": 7.66,
+        "end": 8.02,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0016315036560367194
+      },
+      {
+        "text": " ",
+        "start": 8.02,
+        "end": 8.22,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000163541772053577
+      },
+      {
+        "text": "penipu",
+        "start": 8.24,
+        "end": 8.52,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000948837359828758
+      },
+      {
+        "text": " ",
+        "start": 8.52,
+        "end": 8.62,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.04315074905753136
+      },
+      {
+        "text": "ulung.",
+        "start": 8.62,
+        "end": 8.86,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.014384715506290982
+      },
+      {
+        "text": " ",
+        "start": 8.86,
+        "end": 8.86,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000013232143828645349
+      },
+      {
+        "text": "Dia",
+        "start": 9.5,
+        "end": 9.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000013232143828645349
+      },
+      {
+        "text": " ",
+        "start": 9.62,
+        "end": 9.7,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000011324817933200393
+      },
+      {
+        "text": "pernah",
+        "start": 9.7,
+        "end": 9.92,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000011324817933200393
+      },
+      {
+        "text": " ",
+        "start": 9.92,
+        "end": 9.94,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000538680877070874
+      },
+      {
+        "text": "menyamar",
+        "start": 9.94,
+        "end": 10.32,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00027071134343259473
+      },
+      {
+        "text": " ",
+        "start": 10.32,
+        "end": 10.38,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000011920858014491387
+      },
+      {
+        "text": "jadi",
+        "start": 10.38,
+        "end": 10.54,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000011920858014491387
+      },
+      {
+        "text": " ",
+        "start": 10.54,
+        "end": 10.56,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.4743225574493408
+      },
+      {
+        "text": "biarawan,",
+        "start": 10.56,
+        "end": 11.06,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.2108397464811181
+      },
+      {
+        "text": " ",
+        "start": 11.06,
+        "end": 11.34,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000010490362910786644
+      },
+      {
+        "text": "guru,",
+        "start": 11.34,
+        "end": 11.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.020050485388492235
+      },
+      {
+        "text": " ",
+        "start": 11.62,
+        "end": 11.86,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000011920922133867862
+      },
+      {
+        "text": "sampai",
+        "start": 11.86,
+        "end": 12.1,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000011920922133867862
+      },
+      {
+        "text": " ",
+        "start": 12.1,
+        "end": 12.14,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00034433635300956666
+      },
+      {
+        "text": "psikolog.",
+        "start": 12.14,
+        "end": 12.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0011838398252924283
+      },
+      {
+        "text": " ",
+        "start": 12.62,
+        "end": 13.22,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00009846202738117427
+      },
+      {
+        "text": "Lalu",
+        "start": 13.22,
+        "end": 13.4,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00009846202738117427
+      },
+      {
+        "text": " ",
+        "start": 13.4,
+        "end": 13.42,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000920706195756793
+      },
+      {
+        "text": "dia",
+        "start": 13.42,
+        "end": 13.56,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000920706195756793
+      },
+      {
+        "text": " ",
+        "start": 13.56,
+        "end": 13.6,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00010871296399272978
+      },
+      {
+        "text": "memakai",
+        "start": 13.6,
+        "end": 13.94,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00010871296399272978
+      },
+      {
+        "text": " ",
+        "start": 13.94,
+        "end": 13.98,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000006556489552167477
+      },
+      {
+        "text": "identitas",
+        "start": 13.98,
+        "end": 14.42,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000038014398897858982
+      },
+      {
+        "text": " ",
+        "start": 14.42,
+        "end": 14.46,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000014305104514278355
+      },
+      {
+        "text": "seorang",
+        "start": 14.46,
+        "end": 14.7,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000014305104514278355
+      },
+      {
+        "text": " ",
+        "start": 14.7,
+        "end": 14.74,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000015258672647178173
+      },
+      {
+        "text": "dokter",
+        "start": 14.74,
+        "end": 14.98,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000015258672647178173
+      },
+      {
+        "text": " ",
+        "start": 14.98,
+        "end": 15.04,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000015139465176616795
+      },
+      {
+        "text": "sungguhan,",
+        "start": 15.04,
+        "end": 15.46,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00003530894355208147
+      },
+      {
+        "text": " ",
+        "start": 15.46,
+        "end": 15.94,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0015491163358092308
+      },
+      {
+        "text": "Joseph",
+        "start": 15.94,
+        "end": 16.219,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0015491163358092308
+      },
+      {
+        "text": " ",
+        "start": 16.219,
+        "end": 16.28,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.43500882387161255
+      },
+      {
+        "text": "Cyr,",
+        "start": 16.28,
+        "end": 16.48,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.3417514627799392
+      },
+      {
+        "text": " ",
+        "start": 16.48,
+        "end": 16.96,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000058412379075889476
+      },
+      {
+        "text": "dan",
+        "start": 16.96,
+        "end": 17.04,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000058412379075889476
+      },
+      {
+        "text": " ",
+        "start": 17.04,
+        "end": 17.08,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000038265450712060556
+      },
+      {
+        "text": "mendaftar",
+        "start": 17.08,
+        "end": 17.48,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00022243211525266006
+      },
+      {
+        "text": " ",
+        "start": 17.48,
+        "end": 17.54,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000022649508537142538
+      },
+      {
+        "text": "jadi",
+        "start": 17.54,
+        "end": 17.7,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000022649508537142538
+      },
+      {
+        "text": " ",
+        "start": 17.7,
+        "end": 17.74,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00010823617776622996
+      },
+      {
+        "text": "dokter",
+        "start": 17.74,
+        "end": 17.98,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00010823617776622996
+      },
+      {
+        "text": " ",
+        "start": 17.98,
+        "end": 18.04,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00005221230458118953
+      },
+      {
+        "text": "bedah",
+        "start": 18.04,
+        "end": 18.3,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00003137506646169186
+      },
+      {
+        "text": " ",
+        "start": 18.3,
+        "end": 18.36,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.3485087752342224
+      },
+      {
+        "text": "angkatan",
+        "start": 18.36,
+        "end": 18.66,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.13069555906622554
+      },
+      {
+        "text": " ",
+        "start": 18.66,
+        "end": 18.7,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.001529596047475934
+      },
+      {
+        "text": "laut",
+        "start": 18.7,
+        "end": 18.9,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.001529596047475934
+      },
+      {
+        "text": " ",
+        "start": 18.9,
+        "end": 18.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00015662873920518905
+      },
+      {
+        "text": "Kanada.",
+        "start": 18.92,
+        "end": 19.28,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00014096282757236622
+      },
+      {
+        "text": " ",
+        "start": 19.28,
+        "end": 19.82,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000895221673999913
+      },
+      {
+        "text": "Kapalnya",
+        "start": 19.82,
+        "end": 20.22,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0013383691648414242
+      },
+      {
+        "text": " ",
+        "start": 20.22,
+        "end": 20.26,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000594836674281396
+      },
+      {
+        "text": "dikirim",
+        "start": 20.26,
+        "end": 20.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00002631043487001859
+      },
+      {
+        "text": " ",
+        "start": 20.62,
+        "end": 20.64,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -5.960462772236497e-7
+      },
+      {
+        "text": "ke",
+        "start": 20.64,
+        "end": 20.74,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -5.960462772236497e-7
+      },
+      {
+        "text": " ",
+        "start": 20.74,
+        "end": 20.76,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.2812763750553131
+      },
+      {
+        "text": "Perang",
+        "start": 20.76,
+        "end": 20.92,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.14064045249892843
+      },
+      {
+        "text": " ",
+        "start": 20.92,
+        "end": 20.96,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0005794276366941631
+      },
+      {
+        "text": "Korea.",
+        "start": 20.96,
+        "end": 21.3,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.015307116390128309
+      },
+      {
+        "text": " ",
+        "start": 21.3,
+        "end": 21.72,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.001157209975644946
+      },
+      {
+        "text": "Prajurit",
+        "start": 21.72,
+        "end": 22.12,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00043876678557630555
+      },
+      {
+        "text": " ",
+        "start": 22.12,
+        "end": 22.16,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000290866428258596
+      },
+      {
+        "text": "terluka",
+        "start": 22.16,
+        "end": 22.5,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000018715611206841588
+      },
+      {
+        "text": " ",
+        "start": 22.5,
+        "end": 22.54,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000023841830625315197
+      },
+      {
+        "text": "berdatangan",
+        "start": 22.54,
+        "end": 23.1,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000007119998950987462
+      },
+      {
+        "text": " ",
+        "start": 23.1,
+        "end": 23.5,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0031781899742782116
+      },
+      {
+        "text": "dan",
+        "start": 23.5,
+        "end": 23.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0031781899742782116
+      },
+      {
+        "text": " ",
+        "start": 23.62,
+        "end": 23.68,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000029802276912960224
+      },
+      {
+        "text": "dia",
+        "start": 23.68,
+        "end": 23.9,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000029802276912960224
+      },
+      {
+        "text": " ",
+        "start": 23.9,
+        "end": 23.94,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000015497195136049413
+      },
+      {
+        "text": "harus",
+        "start": 23.94,
+        "end": 24.16,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000015497195136049413
+      },
+      {
+        "text": " ",
+        "start": 24.16,
+        "end": 24.2,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00048351517762057483
+      },
+      {
+        "text": "mengoperasi.",
+        "start": 24.2,
+        "end": 24.78,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0010751840527518652
+      },
+      {
+        "text": " ",
+        "start": 24.78,
+        "end": 25.06,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00002038458114839159
+      },
+      {
+        "text": "Konon,",
+        "start": 25.06,
+        "end": 25.38,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.013158774520528974
+      },
+      {
+        "text": " ",
+        "start": 25.38,
+        "end": 25.84,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000107287787614041
+      },
+      {
+        "text": "dia",
+        "start": 25.84,
+        "end": 26,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000107287787614041
+      },
+      {
+        "text": " ",
+        "start": 26,
+        "end": 26.02,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00000250339189733495
+      },
+      {
+        "text": "membaca",
+        "start": 26.02,
+        "end": 26.38,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00000250339189733495
+      },
+      {
+        "text": " ",
+        "start": 26.38,
+        "end": 26.42,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000003576272320060525
+      },
+      {
+        "text": "buku",
+        "start": 26.42,
+        "end": 26.58,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000003576272320060525
+      },
+      {
+        "text": " ",
+        "start": 26.58,
+        "end": 26.6,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0041435821913182735
+      },
+      {
+        "text": "kedokteran",
+        "start": 26.6,
+        "end": 27.04,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0012799328428172885
+      },
+      {
+        "text": " ",
+        "start": 27.04,
+        "end": 27.08,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00037293630884960294
+      },
+      {
+        "text": "secepat",
+        "start": 27.08,
+        "end": 27.42,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0002055752307309636
+      },
+      {
+        "text": " ",
+        "start": 27.42,
+        "end": 27.48,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000015020257706055418
+      },
+      {
+        "text": "kilat",
+        "start": 27.48,
+        "end": 27.78,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000009012154623633251
+      },
+      {
+        "text": " ",
+        "start": 27.78,
+        "end": 28.16,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.054914239794015884
+      },
+      {
+        "text": "lalu",
+        "start": 28.16,
+        "end": 28.36,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.054914239794015884
+      },
+      {
+        "text": " ",
+        "start": 28.36,
+        "end": 28.38,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00004458328112377785
+      },
+      {
+        "text": "mengangkat",
+        "start": 28.38,
+        "end": 28.74,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00004458328112377785
+      },
+      {
+        "text": " ",
+        "start": 28.74,
+        "end": 28.8,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000034570634852570947
+      },
+      {
+        "text": "peluru",
+        "start": 28.8,
+        "end": 29.08,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00015500817676183942
+      },
+      {
+        "text": " ",
+        "start": 29.08,
+        "end": 29.12,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000018596476365928538
+      },
+      {
+        "text": "di",
+        "start": 29.12,
+        "end": 29.18,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000018596476365928538
+      },
+      {
+        "text": " ",
+        "start": 29.18,
+        "end": 29.2,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000017881377516459906
+      },
+      {
+        "text": "dekat",
+        "start": 29.2,
+        "end": 29.44,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000017881377516459906
+      },
+      {
+        "text": " ",
+        "start": 29.44,
+        "end": 29.48,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -7.152555099310121e-7
+      },
+      {
+        "text": "jantung",
+        "start": 29.48,
+        "end": 29.82,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -7.152555099310121e-7
+      },
+      {
+        "text": " ",
+        "start": 29.82,
+        "end": 29.86,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000036954811548639555
+      },
+      {
+        "text": "seorang",
+        "start": 29.86,
+        "end": 30.1,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000036954811548639555
+      },
+      {
+        "text": " ",
+        "start": 30.1,
+        "end": 30.16,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00002884823152271565
+      },
+      {
+        "text": "prajurit.",
+        "start": 30.16,
+        "end": 30.66,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00002157639119104715
+      },
+      {
+        "text": " ",
+        "start": 30.66,
+        "end": 30.66,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.007052883040159941
+      },
+      {
+        "text": "Pasiennya",
+        "start": 31.18,
+        "end": 31.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0024154470156550665
+      },
+      {
+        "text": " ",
+        "start": 31.62,
+        "end": 31.64,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000895221673999913
+      },
+      {
+        "text": "selamat.",
+        "start": 31.64,
+        "end": 32.1,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0003199143384335912
+      },
+      {
+        "text": " ",
+        "start": 32.1,
+        "end": 32.6,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.2045917958021164
+      },
+      {
+        "text": "Koran-koran",
+        "start": 32.6,
+        "end": 33.12,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0934170280048699
+      },
+      {
+        "text": " ",
+        "start": 33.12,
+        "end": 33.14,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00011681827891152352
+      },
+      {
+        "text": "memujinya",
+        "start": 33.14,
+        "end": 33.62,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0003377871487625978
+      },
+      {
+        "text": " ",
+        "start": 33.62,
+        "end": 33.66,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000010728830375228426
+      },
+      {
+        "text": "sebagai",
+        "start": 33.66,
+        "end": 33.94,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000010728830375228426
+      },
+      {
+        "text": " ",
+        "start": 33.94,
+        "end": 33.96,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000004291525328881107
+      },
+      {
+        "text": "pahlawan.",
+        "start": 33.96,
+        "end": 34.42,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00001573547423403296
+      },
+      {
+        "text": " ",
+        "start": 34.42,
+        "end": 34.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00003433168603805825
+      },
+      {
+        "text": "Ternyata",
+        "start": 34.92,
+        "end": 35.4,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000018953979179059388
+      },
+      {
+        "text": " ",
+        "start": 35.4,
+        "end": 35.76,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.349175363779068
+      },
+      {
+        "text": "ibu",
+        "start": 35.76,
+        "end": 35.94,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.349175363779068
+      },
+      {
+        "text": " ",
+        "start": 35.94,
+        "end": 35.98,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -7.152555099310121e-7
+      },
+      {
+        "text": "dari",
+        "start": 35.98,
+        "end": 36.16,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -7.152555099310121e-7
+      },
+      {
+        "text": " ",
+        "start": 36.16,
+        "end": 36.2,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00027021096320822835
+      },
+      {
+        "text": "Joseph",
+        "start": 36.2,
+        "end": 36.5,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00027021096320822835
+      },
+      {
+        "text": " ",
+        "start": 36.5,
+        "end": 36.58,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0003965306677855551
+      },
+      {
+        "text": "Cyr",
+        "start": 36.58,
+        "end": 36.78,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0003965306677855551
+      },
+      {
+        "text": " ",
+        "start": 36.78,
+        "end": 37.02,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000021815061700181104
+      },
+      {
+        "text": "yang",
+        "start": 37.02,
+        "end": 37.16,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000021815061700181104
+      },
+      {
+        "text": " ",
+        "start": 37.16,
+        "end": 37.24,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000014305104514278355
+      },
+      {
+        "text": "asli",
+        "start": 37.24,
+        "end": 37.48,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000014305104514278355
+      },
+      {
+        "text": " ",
+        "start": 37.48,
+        "end": 37.52,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0017190692014992237
+      },
+      {
+        "text": "ikut",
+        "start": 37.52,
+        "end": 37.7,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0017190692014992237
+      },
+      {
+        "text": " ",
+        "start": 37.7,
+        "end": 37.72,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000004172316494077677
+      },
+      {
+        "text": "membaca",
+        "start": 37.72,
+        "end": 38.04,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000004172316494077677
+      },
+      {
+        "text": " ",
+        "start": 38.04,
+        "end": 38.06,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.016123736277222633
+      },
+      {
+        "text": "koran",
+        "start": 38.06,
+        "end": 38.28,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00967424176633358
+      },
+      {
+        "text": " ",
+        "start": 38.28,
+        "end": 38.34,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000033378546504536644
+      },
+      {
+        "text": "itu.",
+        "start": 38.34,
+        "end": 38.58,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.003140520998840657
+      },
+      {
+        "text": " ",
+        "start": 38.58,
+        "end": 38.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0004522969538811594
+      },
+      {
+        "text": "Penyamarannya",
+        "start": 38.92,
+        "end": 39.5,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00044989260585190583
+      },
+      {
+        "text": " ",
+        "start": 39.5,
+        "end": 39.54,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000006318072337307967
+      },
+      {
+        "text": "pun",
+        "start": 39.54,
+        "end": 39.64,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000006318072337307967
+      },
+      {
+        "text": " ",
+        "start": 39.64,
+        "end": 39.66,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00006961580220377073
+      },
+      {
+        "text": "terbongkar.",
+        "start": 39.68,
+        "end": 40.18,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00020471333871021423
+      },
+      {
+        "text": " ",
+        "start": 40.18,
+        "end": 40.58,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000022053474822314456
+      },
+      {
+        "text": "Dia",
+        "start": 40.58,
+        "end": 40.72,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000022053474822314456
+      },
+      {
+        "text": " ",
+        "start": 40.72,
+        "end": 40.76,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00016044282529037446
+      },
+      {
+        "text": "dipulangkan",
+        "start": 40.76,
+        "end": 41.22,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00009314887277221054
+      },
+      {
+        "text": " ",
+        "start": 41.22,
+        "end": 41.26,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -1.1920928244535389e-7
+      },
+      {
+        "text": "ke",
+        "start": 41.26,
+        "end": 41.32,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -1.1920928244535389e-7
+      },
+      {
+        "text": " ",
+        "start": 41.32,
+        "end": 41.36,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00048756631440483034
+      },
+      {
+        "text": "Amerika",
+        "start": 41.36,
+        "end": 41.76,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00048756631440483034
+      },
+      {
+        "text": " ",
+        "start": 41.76,
+        "end": 41.8,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000023841830625315197
+      },
+      {
+        "text": "tanpa",
+        "start": 41.8,
+        "end": 42.04,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000023841830625315197
+      },
+      {
+        "text": " ",
+        "start": 42.04,
+        "end": 42.08,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00010084597306558862
+      },
+      {
+        "text": "dihukum",
+        "start": 42.08,
+        "end": 42.5,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00004533140625946024
+      },
+      {
+        "text": " ",
+        "start": 42.5,
+        "end": 42.7,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0013271104544401169
+      },
+      {
+        "text": "dan",
+        "start": 42.7,
+        "end": 42.82,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0013271104544401169
+      },
+      {
+        "text": " ",
+        "start": 42.82,
+        "end": 42.86,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000997731985989958
+      },
+      {
+        "text": "kisahnya",
+        "start": 42.86,
+        "end": 43.26,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00008375584184250329
+      },
+      {
+        "text": " ",
+        "start": 43.26,
+        "end": 43.3,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -8.344646857949556e-7
+      },
+      {
+        "text": "malah",
+        "start": 43.3,
+        "end": 43.5,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -8.344646857949556e-7
+      },
+      {
+        "text": " ",
+        "start": 43.5,
+        "end": 43.52,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00018082413589581847
+      },
+      {
+        "text": "dijadikan",
+        "start": 43.52,
+        "end": 43.94,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00018082413589581847
+      },
+      {
+        "text": " ",
+        "start": 43.94,
+        "end": 43.98,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000022411095415009186
+      },
+      {
+        "text": "film.",
+        "start": 43.98,
+        "end": 44.26,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000024676008615642785
+      },
+      {
+        "text": " ",
+        "start": 44.26,
+        "end": 44.62,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000032305197237292305
+      },
+      {
+        "text": "Dia",
+        "start": 44.62,
+        "end": 44.76,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000032305197237292305
+      },
+      {
+        "text": " ",
+        "start": 44.76,
+        "end": 44.78,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00002169585604860913
+      },
+      {
+        "text": "ketahuan",
+        "start": 44.78,
+        "end": 45.28,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00001879018532235932
+      },
+      {
+        "text": " ",
+        "start": 45.28,
+        "end": 45.32,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000013828182090946939
+      },
+      {
+        "text": "bukan",
+        "start": 45.32,
+        "end": 45.56,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000013828182090946939
+      },
+      {
+        "text": " ",
+        "start": 45.56,
+        "end": 45.58,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000017404405298293568
+      },
+      {
+        "text": "karena",
+        "start": 45.58,
+        "end": 45.8,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000017404405298293568
+      },
+      {
+        "text": " ",
+        "start": 45.8,
+        "end": 45.84,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.004010017495602369
+      },
+      {
+        "text": "operasinya",
+        "start": 45.84,
+        "end": 46.26,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0024068211197118216
+      },
+      {
+        "text": " ",
+        "start": 46.26,
+        "end": 46.32,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000032186455882765586
+      },
+      {
+        "text": "gagal,",
+        "start": 46.32,
+        "end": 46.66,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00036807509169041924
+      },
+      {
+        "text": " ",
+        "start": 46.66,
+        "end": 47.16,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0001842805795604363
+      },
+      {
+        "text": "tapi",
+        "start": 47.16,
+        "end": 47.36,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0001842805795604363
+      },
+      {
+        "text": " ",
+        "start": 47.36,
+        "end": 47.4,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000003099436753473128
+      },
+      {
+        "text": "karena",
+        "start": 47.4,
+        "end": 47.64,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000003099436753473128
+      },
+      {
+        "text": " ",
+        "start": 47.64,
+        "end": 47.66,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000015497195136049413
+      },
+      {
+        "text": "terlalu",
+        "start": 47.66,
+        "end": 47.96,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000015497195136049413
+      },
+      {
+        "text": " ",
+        "start": 47.96,
+        "end": 48,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000014305104514278355
+      },
+      {
+        "text": "berhasil",
+        "start": 48,
+        "end": 48.5,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000014305104514278355
+      }
+    ],
+    "transcription_id": "VjZ1fFRfugDN1AT3rhHe",
+    "audio_duration_secs": 48.74449
+  }
+]

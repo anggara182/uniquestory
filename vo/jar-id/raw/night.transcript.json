@@ -1,0 +1,195 @@
+[
+  {
+    "language_code": "ind",
+    "language_probability": 0.7669442892074585,
+    "text": "Enam tahun kemudian, di malam yang sunyi, ting! Satu naga menjatuhkan bolanya.",
+    "words": [
+      {
+        "text": "Enam",
+        "start": 0.2,
+        "end": 0.44,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00031342278725787764
+      },
+      {
+        "text": " ",
+        "start": 0.44,
+        "end": 0.5,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000003814689989667386
+      },
+      {
+        "text": "tahun",
+        "start": 0.5,
+        "end": 0.72,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000003814689989667386
+      },
+      {
+        "text": " ",
+        "start": 0.72,
+        "end": 0.76,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000017881377516459906
+      },
+      {
+        "text": "kemudian,",
+        "start": 0.76,
+        "end": 1.28,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0004578455233665106
+      },
+      {
+        "text": " ",
+        "start": 1.28,
+        "end": 1.52,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -3.576278118089249e-7
+      },
+      {
+        "text": "di",
+        "start": 1.52,
+        "end": 1.6,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -3.576278118089249e-7
+      },
+      {
+        "text": " ",
+        "start": 1.6,
+        "end": 1.64,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000004172316494077677
+      },
+      {
+        "text": "malam",
+        "start": 1.64,
+        "end": 1.9,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000004172316494077677
+      },
+      {
+        "text": " ",
+        "start": 1.9,
+        "end": 1.94,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -1.1920928244535389e-7
+      },
+      {
+        "text": "yang",
+        "start": 1.94,
+        "end": 2.06,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -1.1920928244535389e-7
+      },
+      {
+        "text": " ",
+        "start": 2.06,
+        "end": 2.14,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000007152531907195225
+      },
+      {
+        "text": "sunyi,",
+        "start": 2.14,
+        "end": 2.52,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0017398327042125554
+      },
+      {
+        "text": " ",
+        "start": 2.52,
+        "end": 2.52,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.10382892191410065
+      },
+      {
+        "text": "ting!",
+        "start": 3.04,
+        "end": 3.34,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.08987450525164604
+      },
+      {
+        "text": " ",
+        "start": 3.34,
+        "end": 3.76,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0021999699529260397
+      },
+      {
+        "text": "Satu",
+        "start": 3.76,
+        "end": 3.98,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0021999699529260397
+      },
+      {
+        "text": " ",
+        "start": 3.98,
+        "end": 4.04,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0002978596603497863
+      },
+      {
+        "text": "naga",
+        "start": 4.04,
+        "end": 4.32,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00008081278315330565
+      },
+      {
+        "text": " ",
+        "start": 4.32,
+        "end": 4.36,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00017188502533826977
+      },
+      {
+        "text": "menjatuhkan",
+        "start": 4.36,
+        "end": 4.9,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00006639418920299663
+      },
+      {
+        "text": " ",
+        "start": 4.9,
+        "end": 4.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000018596476365928538
+      },
+      {
+        "text": "bolanya.",
+        "start": 4.92,
+        "end": 5.38,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.002288235595869992
+      }
+    ],
+    "transcription_id": "Wuo7zV3as1T1E397NtEg",
+    "audio_duration_secs": 5.642449
+  }
+]

@@ -1,0 +1,374 @@
+{
+ "license": {
+  "name": "Mixkit Stock Music Free License",
+  "url": "https://mixkit.co/license/#musicFree",
+  "allowed": "YouTube/social videos, commercial OK, no attribution required",
+  "not_allowed": "CDs/DVDs, TV/radio broadcast, video games, remixing into music-only tracks, registering in Content ID / rights management"
+ },
+ "music": [
+  {
+   "file": "music/mixkit/466.mp3",
+   "id": 466,
+   "title": "Games Worldbeat",
+   "artist": "Bernardo R.",
+   "duration": "1:47",
+   "bpm": 117.5,
+   "tags": [
+    "world",
+    "friendly",
+    "humorous",
+    "flute",
+    "cinematic",
+    "motivational"
+   ],
+   "use": "medieval / folk dance, playful flute — history comedy, Europe pre-1700",
+   "source": "https://mixkit.co/free-stock-music/ (item 466)",
+   "preview": "music-466.mp3",
+   "start": 0,
+   "house": null
+  },
+  {
+   "file": "music/mixkit/15.mp3",
+   "id": 15,
+   "title": "Keep Smiling",
+   "artist": "Ahjay Stelino",
+   "duration": "1:46",
+   "bpm": 86,
+   "tags": [
+    "children",
+    "humorous",
+    "silly",
+    "brass",
+    "drums",
+    "cartoons"
+   ],
+   "use": "silly ballroom/brass comedy — slapstick, characters goofing",
+   "source": "https://mixkit.co/free-stock-music/ (item 15)",
+   "preview": "music-15.mp3",
+   "start": 0,
+   "house": null
+  },
+  {
+   "file": "music/mixkit/6.mp3",
+   "id": 6,
+   "title": "Fun and Games",
+   "artist": "Ahjay Stelino",
+   "duration": "2:19",
+   "bpm": 99,
+   "tags": [
+    "film-score",
+    "humorous",
+    "quirky",
+    "brass",
+    "fairytale"
+   ],
+   "use": "quirky film-score comedy — mischief, plans going wrong",
+   "source": "https://mixkit.co/free-stock-music/ (item 6)",
+   "preview": "music-6.mp3",
+   "start": 0,
+   "house": null
+  },
+  {
+   "file": "music/mixkit/9.mp3",
+   "id": 9,
+   "title": "Kidding Around",
+   "artist": "Ahjay Stelino",
+   "duration": "1:47",
+   "bpm": 86,
+   "tags": [
+    "children",
+    "silly",
+    "double-bass",
+    "mallets",
+    "instrumental"
+   ],
+   "use": "silly children/double-bass — light cartoon comedy",
+   "source": "https://mixkit.co/free-stock-music/ (item 9)",
+   "preview": "music-9.mp3",
+   "start": 0,
+   "house": null
+  },
+  {
+   "file": "music/mixkit/2.mp3",
+   "id": 2,
+   "title": "Comical",
+   "artist": "Ahjay Stelino",
+   "duration": "1:54",
+   "bpm": 144,
+   "tags": [
+    "children",
+    "playful",
+    "drums",
+    "mallets",
+    "motivational"
+   ],
+   "use": "playful drums+mallets — upbeat explainer comedy (has a quiet break ~80-90 s)",
+   "source": "https://mixkit.co/free-stock-music/ (item 2)",
+   "preview": "music-2.mp3",
+   "start": 0,
+   "house": null
+  },
+  {
+   "file": "music/mixkit/595.mp3",
+   "id": 595,
+   "title": "Secret Garden",
+   "artist": "Eugenio Mininni",
+   "duration": "2:33",
+   "bpm": 99,
+   "tags": [
+    "film-score",
+    "playful",
+    "plucked",
+    "strings",
+    "dramedy"
+   ],
+   "use": "plucked strings, playful-curious — mystery/dramedy explainer (soft intro) (house: curious, start 77.5)",
+   "source": "https://mixkit.co/free-stock-music/ (item 595)",
+   "preview": "music-595.mp3",
+   "start": 77.5,
+   "house": "curious"
+  },
+  {
+   "file": "music/mixkit/638.mp3",
+   "id": 638,
+   "title": "Jazz 2",
+   "artist": "Francisco Alvear",
+   "duration": "2:20",
+   "bpm": 89,
+   "tags": [
+    "kitsch-lounge",
+    "humorous",
+    "silly",
+    "bass",
+    "drums",
+    "cartoons"
+   ],
+   "use": "kitsch-lounge silly jazz — absurd/ironic stories",
+   "source": "https://mixkit.co/free-stock-music/ (item 638)",
+   "preview": "music-638.mp3",
+   "start": 0,
+   "house": null
+  },
+  {
+   "file": "music/mixkit/647.mp3",
+   "id": 647,
+   "title": "Fun Jazz",
+   "artist": "Francisco Alvear",
+   "duration": "2:21",
+   "bpm": 144,
+   "tags": [
+    "lounge",
+    "humorous",
+    "stealth",
+    "clarinet",
+    "double-bass",
+    "motivational"
+   ],
+   "use": "stealth clarinet jazz — sneaky plans, heists, cons",
+   "source": "https://mixkit.co/free-stock-music/ (item 647)",
+   "preview": "music-647.mp3",
+   "start": 0,
+   "house": null
+  },
+  {
+   "file": "music/mixkit/613.mp3",
+   "id": 613,
+   "title": "Sicilian Coffee",
+   "artist": "Eugenio Mininni",
+   "duration": "2:33",
+   "bpm": 99,
+   "tags": [
+    "film-score",
+    "mysterious",
+    "magical",
+    "double-bass",
+    "plucked",
+    "cinematic"
+   ],
+   "use": "mysterious-magical plucked — strange phenomena, eerie-but-light (house: mystery, start 19)",
+   "source": "https://mixkit.co/free-stock-music/ (item 613)",
+   "preview": "music-613.mp3",
+   "start": 19,
+   "house": "mystery"
+  },
+  {
+   "file": "music/mixkit/508.mp3",
+   "id": 508,
+   "title": "Holiday / Seasonal 1",
+   "artist": "Diego Nava",
+   "duration": "2:17",
+   "bpm": 136,
+   "tags": [
+    "minimalism",
+    "humorous",
+    "strings",
+    "woodwinds",
+    "cartoons"
+   ],
+   "use": "minimal humorous strings/woodwinds — dry irony",
+   "source": "https://mixkit.co/free-stock-music/ (item 508)",
+   "preview": "music-508.mp3",
+   "start": 0,
+   "house": null
+  },
+  {
+   "file": "music/mixkit/506.mp3",
+   "id": 506,
+   "title": "Little Bells",
+   "artist": "Diego Nava",
+   "duration": "1:43",
+   "bpm": 89,
+   "tags": [
+    "classical",
+    "minimalism",
+    "playful",
+    "quirky",
+    "mallets",
+    "strings"
+   ],
+   "use": "light minimal strings/mallets — upbeat, bright topics (house: bright)",
+   "source": "https://mixkit.co/free-stock-music/ (item 506)",
+   "preview": "music-506.mp3",
+   "start": 0,
+   "house": "bright"
+  }
+ ],
+ "sfx": [
+  {
+   "name": "swell",
+   "preview": "sfx-swell.mp3"
+  },
+  {
+   "name": "whoosh",
+   "preview": "sfx-whoosh.mp3"
+  },
+  {
+   "name": "chime",
+   "preview": "sfx-chime.mp3"
+  },
+  {
+   "name": "pop",
+   "preview": "sfx-pop.mp3"
+  },
+  {
+   "name": "thump",
+   "preview": "sfx-thump.mp3"
+  },
+  {
+   "name": "boom",
+   "preview": "sfx-boom.mp3"
+  },
+  {
+   "name": "tick",
+   "preview": "sfx-tick.mp3"
+  },
+  {
+   "name": "clink",
+   "preview": "sfx-clink.mp3"
+  },
+  {
+   "name": "rumble",
+   "preview": "sfx-rumble.mp3"
+  },
+  {
+   "name": "gong",
+   "preview": "sfx-gong.mp3"
+  },
+  {
+   "name": "gallop",
+   "preview": "sfx-gallop.mp3"
+  },
+  {
+   "name": "clacks",
+   "preview": "sfx-clacks.mp3"
+  },
+  {
+   "name": "weld",
+   "preview": "sfx-weld.mp3"
+  },
+  {
+   "name": "cicada",
+   "preview": "sfx-cicada.mp3"
+  },
+  {
+   "name": "creak",
+   "preview": "sfx-creak.mp3"
+  },
+  {
+   "name": "screech",
+   "preview": "sfx-screech.mp3"
+  },
+  {
+   "name": "whistle",
+   "preview": "sfx-whistle.mp3"
+  },
+  {
+   "name": "brush",
+   "preview": "sfx-brush.mp3"
+  },
+  {
+   "name": "pour",
+   "preview": "sfx-pour.mp3"
+  },
+  {
+   "name": "click",
+   "preview": "sfx-click.mp3"
+  },
+  {
+   "name": "bang",
+   "preview": "sfx-bang.mp3"
+  },
+  {
+   "name": "clang",
+   "preview": "sfx-clang.mp3"
+  },
+  {
+   "name": "crumble",
+   "preview": "sfx-crumble.mp3"
+  },
+  {
+   "name": "powerdown",
+   "preview": "sfx-powerdown.mp3"
+  },
+  {
+   "name": "pops",
+   "preview": "sfx-pops.mp3"
+  },
+  {
+   "name": "steps",
+   "preview": "sfx-steps.mp3"
+  },
+  {
+   "name": "boing",
+   "preview": "sfx-boing.mp3"
+  },
+  {
+   "name": "gunburst",
+   "preview": "sfx-gunburst.mp3"
+  },
+  {
+   "name": "scamper",
+   "preview": "sfx-scamper.mp3"
+  },
+  {
+   "name": "slideUp",
+   "preview": "sfx-slideUp.mp3"
+  },
+  {
+   "name": "slideDown",
+   "preview": "sfx-slideDown.mp3"
+  },
+  {
+   "name": "scratch",
+   "preview": "sfx-scratch.mp3"
+  },
+  {
+   "name": "zip",
+   "preview": "sfx-zip.mp3"
+  },
+  {
+   "name": "chatter",
+   "preview": "sfx-chatter.mp3"
+  }
+ ]
+}

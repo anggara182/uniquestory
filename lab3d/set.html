@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<script src="../src/engine.js"></script><script src="../src/draw.js"></script><script src="../src/style.js"></script><script src="../src/packs/bean.js"></script>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// 3D set viewer: set.html?set=kampung|rumah&cam=<name>&w=720&h=1280&shadow=1  → window.renderAt(t)
+import * as THREE from 'three';
+import { makeRenderer, camPath, makePost } from '../src3d/kit.js';
+const q = new URLSearchParams(location.search), W = +(q.get('w') || 720), H = +(q.get('h') || 1280);
+const renderer = makeRenderer(W, H, { shadows: q.get('shadow') !== '0' }); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 300);
+try {
+  const mod = await import(`../src3d/sets/${q.get('set') || 'kampung'}.js`);
+  const set = mod.build(scene, { W, H, THREE });
+  let camName = q.get('cam') || Object.keys(set.cams)[0];
+  window.CAMS = Object.keys(set.cams);
+  window.setCam = (n) => { camName = n; };
+  const post = q.get('post') === '0' ? null : makePost(renderer, scene, cam, W, H, { ...(set.post || {}), ...(q.has('ao') ? { ao: +q.get('ao') } : {}), ...(q.has('bloom') ? { bloom: +q.get('bloom') } : {}), ...(q.has('grade') ? { grade: { off: 1 } } : {}) });
+  window.renderAt = (t) => { camPath(cam, set.cams[camName], t); set.update(t, cam); if (post) post.render(t); else renderer.render(scene, cam); return true; };
+  window.READY3D = true;
+} catch (e) { window.ERR3D = String(e && e.stack || e); console.error(e); }
+</script></body></html>

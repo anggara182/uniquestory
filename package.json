@@ -1,0 +1,17 @@
+{
+  "name": "history-shorts-kit",
+  "private": true,
+  "type": "module",
+  "description": "Code-driven 2D animated history Shorts (Canvas2D + Chromium + ffmpeg). See STYLE_GUIDE.md.",
+  "scripts": {
+    "vo": "node tools/vo.mjs --story jar-id --provider ai33",
+    "audio": "node tools/audio.mjs --story jar-id",
+    "render": "node tools/render.mjs --story jar-id",
+    "draft": "node tools/render.mjs --story jar-id --scale 0.5 --out out/jar-id/draft.mp4",
+    "build": "node tools/build.mjs --story jar-id"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devNotes": "playwright comes from the preinstalled global copy (/opt/node-tools, 1.63.0) that matches /opt/pw-browsers; do not add it here."
+}

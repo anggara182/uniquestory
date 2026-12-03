@@ -1,0 +1,147 @@
+[
+  {
+    "language_code": "ind",
+    "language_probability": 0.6109835505485535,
+    "text": "Seisi istana tertawa. Mana mungkin Guci bisa mendengar tanah?",
+    "words": [
+      {
+        "text": "Seisi",
+        "start": 0.28,
+        "end": 0.6,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000029396440731943584
+      },
+      {
+        "text": " ",
+        "start": 0.6,
+        "end": 0.66,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0006283930852077901
+      },
+      {
+        "text": "istana",
+        "start": 0.66,
+        "end": 1,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.00031819003788768896
+      },
+      {
+        "text": " ",
+        "start": 1,
+        "end": 1.06,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000012993727978027891
+      },
+      {
+        "text": "tertawa.",
+        "start": 1.06,
+        "end": 1.56,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.003793430238744122
+      },
+      {
+        "text": " ",
+        "start": 1.56,
+        "end": 2.06,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.003750791307538748
+      },
+      {
+        "text": "Mana",
+        "start": 2.06,
+        "end": 2.24,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.003750791307538748
+      },
+      {
+        "text": " ",
+        "start": 2.24,
+        "end": 2.3,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000004529942543740617
+      },
+      {
+        "text": "mungkin",
+        "start": 2.3,
+        "end": 2.64,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.000004529942543740617
+      },
+      {
+        "text": " ",
+        "start": 2.64,
+        "end": 2.66,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.43013688921928406
+      },
+      {
+        "text": "Guci",
+        "start": 2.66,
+        "end": 2.88,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.22947658319026232
+      },
+      {
+        "text": " ",
+        "start": 2.88,
+        "end": 2.92,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -3.576278118089249e-7
+      },
+      {
+        "text": "bisa",
+        "start": 2.92,
+        "end": 3.1,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -3.576278118089249e-7
+      },
+      {
+        "text": " ",
+        "start": 3.1,
+        "end": 3.14,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000011920922133867862
+      },
+      {
+        "text": "mendengar",
+        "start": 3.14,
+        "end": 3.44,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0000011920922133867862
+      },
+      {
+        "text": " ",
+        "start": 3.44,
+        "end": 3.52,
+        "type": "spacing",
+        "speaker_id": "speaker_0",
+        "logprob": -0.0011931689223274589
+      },
+      {
+        "text": "tanah?",
+        "start": 3.52,
+        "end": 3.8,
+        "type": "word",
+        "speaker_id": "speaker_0",
+        "logprob": -0.03475330286892131
+      }
+    ],
+    "transcription_id": "2svZx4qzgsfCwyqCF9Co",
+    "audio_duration_secs": 4.205714
+  }
+]

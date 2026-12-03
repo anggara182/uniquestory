@@ -1,0 +1,227 @@
+{
+ "gunting-id": {
+  "title": "Uang Rakyat Digunting Pemerintah",
+  "set": "jakarta",
+  "music": "bright",
+  "scenes": [
+   [
+    "hook",
+    "Bayangin. Kamu baru gajian. Terus pemerintah dateng bawa gunting. Bukan buat potong pita. Buat potong *duit kamu*."
+   ],
+   [
+    "prank",
+    "Ini bukan prank. Maret 1950, ini kebijakan resmi *negara*."
+   ],
+   [
+    "gado",
+    "Abis perang, isi dompet orang kayak gado-gado. Uang NICA, uang Republik, uang daerah. Nilainya *ambyar*."
+   ],
+   [
+    "beras",
+    "Harga beras naik terus. Rasanya pagi beli sekarung, sore cuma dapet *sebungkus*."
+   ],
+   [
+    "menteri",
+    "Menteri Keuangan Sjafruddin Prawiranegara mikir keras. Terus nemu solusi paling *nekat*."
+   ],
+   [
+    "semangka",
+    "Semua uang di atas dua setengah rupiah: kres! Dibelah dua. Kayak *semangka*."
+   ],
+   [
+    "kiri",
+    "Potongan kiri masih laku, tapi nilainya tinggal *setengah*. Tanpa diskon, tanpa promo."
+   ],
+   [
+    "kanan",
+    "Potongan kanan? Dituker surat utang negara. Cairnya empat puluh tahun lagi. Pas kamu udah *punya cucu*."
+   ],
+   [
+    "pasar",
+    "Pasar langsung kacau. Pedagang megang setengah lembar duit, bingung ini uang atau *sobekan kalender*."
+   ],
+   [
+    "rahasia",
+    "Dan semua ini dirahasiain. Nggak ada *spoiler*. Kalau bocor, orang kaya bakal borong emas duluan."
+   ],
+   [
+    "hatta",
+    "Bahkan Bung Hatta, konon, nggak cerita ke istrinya sendiri."
+   ],
+   [
+    "mesin",
+    "Padahal Bu Rahmi lagi nabung buat beli mesin jahit. Besok paginya, tabungannya tinggal *separuh*."
+   ],
+   [
+    "jawab",
+    "Bu Rahmi protes. Jawaban Bung Hatta: \"Biarlah kita rugi sedikit, demi kepentingan negara.\" Mesin jahitnya? *Ditunda*."
+   ],
+   [
+    "hasil",
+    "Uang yang beredar langsung nyusut. Tapi yang paling nangis? Ya *dompet rakyat*."
+   ],
+   [
+    "punch",
+    "Bung Hatta aja bisa nyimpen rahasia negara dari istrinya. Kamu? Baru gajian, satu grup WhatsApp langsung *tau*."
+   ],
+   [
+    "komen",
+    "Kalau besok duit kamu digunting, kamu pilih potongan kiri atau kanan? Tulis di komen."
+   ]
+  ]
+ },
+ "nyamuk-id": {
+  "title": "Jogja Sengaja Ngelepas Nyamuk",
+  "set": "gang",
+  "music": "curious",
+  "scenes": [
+   [
+    "hook",
+    "Di Jogja, ada kurir yang tiap dua minggu nganterin paket ke rumah warga. Isinya? Telur *nyamuk*."
+   ],
+   [
+    "bukan",
+    "Bukan salah kirim. Warganya malah *disuruh jagain*."
+   ],
+   [
+    "horor",
+    "Kedengerannya kayak film horor, kan? Nyamuk Aedes itu yang bawa *demam berdarah*."
+   ],
+   [
+    "dbd",
+    "Satu gigitan, besoknya kamu rebahan di Puskesmas. Trombosit *terjun bebas*."
+   ],
+   [
+    "bodyguard",
+    "Tapi nyamuk kiriman ini beda. Di badannya ada bakteri *Wolbachia*. Anggap aja bodyguard."
+   ],
+   [
+    "serangga",
+    "Bodyguard ini udah numpang di sekitar separuh jenis serangga. Lalat buah, kupu-kupu, *capung*."
+   ],
+   [
+    "blok",
+    "Pas virus dengue masuk, Wolbachia langsung ngadang. Virusnya susah *berkembang*, jadi susah nular."
+   ],
+   [
+    "licik",
+    "Terus gimana nyebarnya? Nah, ini bagian paling *licik*."
+   ],
+   [
+    "kawin",
+    "Nyamuk jantan ber-Wolbachia kawin sama betina liar. Telurnya? *Nggak netes*. Zonk."
+   ],
+   [
+    "betina",
+    "Tapi kalau betinanya yang bawa, semua anaknya ikut bawa. Pelan-pelan, nyamuk satu kampung *ganti tim*."
+   ],
+   [
+    "uji",
+    "Biar bukan omong doang, Jogja dibagi dua puluh empat wilayah. Separuh dapet nyamuk ini, separuh *nggak*."
+   ],
+   [
+    "hasil",
+    "Hasilnya? Kasus demam berdarah turun *tujuh puluh tujuh persen*."
+   ],
+   [
+    "opname",
+    "Yang sampe diopname? Turun *delapan puluh enam persen*."
+   ],
+   [
+    "time",
+    "Ketua penelitinya, Profesor Adi Utarini dari UGM, masuk daftar seratus orang paling berpengaruh versi *TIME*."
+   ],
+   [
+    "hoaks",
+    "Tapi pas mau dibawa ke Bali, grup WhatsApp keluarga langsung panas: nyamuk *rekayasa genetik*! Padahal bakterinya alami. Programnya sempet ditunda."
+   ],
+   [
+    "punch",
+    "Jadi gini. Nyamuk yang mau nolongin kita, kita tolak. Nyamuk yang tiap malem nyedot darah kita? Kita kasih makan *gratis*."
+   ],
+   [
+    "komen",
+    "Kamu tim mana: dititipin ember nyamuk, atau tepuk-tepuk tembok tiap malem? Komen."
+   ]
+  ]
+ },
+ "tenggelam-id": {
+  "title": "Masjid di Tengah Laut Jakarta",
+  "set": "jakarta",
+  "music": "mystery",
+  "scenes": [
+   [
+    "hook",
+    "Masjid ini nggak pernah pindah. Tapi sekarang alamatnya: tengah *laut*."
+   ],
+   [
+    "mana",
+    "Ini bukan pulau terpencil. Ini Jakarta. Muara Baru, *Jakarta Utara*."
+   ],
+   [
+    "dulu",
+    "Tahun 1996, masjid ini dibangun di darat. Sandal bisa ditaruh di *luar*."
+   ],
+   [
+    "rob",
+    "Terus air laut mulai mampir. Tiap pasang, rob. Sandal yang ditaruh di luar? *Hanyut*."
+   ],
+   [
+    "tanggul",
+    "Akhirnya dibangun tanggul. Kampungnya diselametin. Masjidnya? Ketinggalan di *luar pagar*."
+   ],
+   [
+    "tebak",
+    "Gara-gara air laut naik? Itu cuma *figuran*."
+   ],
+   [
+    "turun",
+    "Pemeran utamanya: tanah. Di Muara Baru, tanahnya turun sekitar sepuluh senti setahun. Kayak *lift*."
+   ],
+   [
+    "banding",
+    "Air laut dunia naiknya cuma sekitar empat mili setahun. Tanahnya turun dua puluh lima kali lebih *ngebut*."
+   ],
+   [
+    "kenapa",
+    "Kenapa turun? Karena kita nyedot air dari bawah *kaki* sendiri."
+   ],
+   [
+    "sumur",
+    "Rumah, hotel, pabrik, mal. Semua nyedot air tanah kayak minum es teh pake *sedotan*."
+   ],
+   [
+    "spons",
+    "Tanah di bawah Jakarta itu kayak spons cuci piring. Airnya disedot, tanahnya *kempes*."
+   ],
+   [
+    "berat",
+    "Terus di atasnya kita taruh gedung berat. Spons kempes, ditindih lemari. *Ambles*."
+   ],
+   [
+    "lantai",
+    "Warga di sana ninggiin lantai tiap beberapa tahun. Yang nggak mampu? Masuk rumah kayak masuk *bunker*."
+   ],
+   [
+    "kamu",
+    "Kamu yang mandi pake air sumur bor? Selamat. Kamu juga ikut *nyumbang*."
+   ],
+   [
+    "bawah",
+    "Sebagian Jakarta Utara udah di bawah permukaan laut. Ibu kota aja sampe mau *pindah*."
+   ],
+   [
+    "tanggul2",
+    "Solusinya? Tanggul laut raksasa. Biayanya ratusan triliun. Pake *T*."
+   ],
+   [
+    "punch",
+    "Masjid ini cuma yang pertama keliatan. Pertanyaannya, rumah kamu antrean *keberapa*?"
+   ],
+   [
+    "komen",
+    "Rumah kamu pake PAM atau sumur bor? Jujur aja, tanahnya nggak bakal *ngadu*."
+   ]
+  ]
+ }
+}

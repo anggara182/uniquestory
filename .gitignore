@@ -1,0 +1,14 @@
+# dependencies & build output
+node_modules/
+out/
+# Mixkit music: license forbids standalone redistribution
+music/
+library/audio/*.mp3
+# reference videos (third-party clips)
+library/videos/
+# large raw audio
+*.wav
+# secrets / local env
+.env
+.env.*
+*.lock
