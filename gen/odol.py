@@ -31,7 +31,7 @@ HELPERS = r"""
     W.prop('krj' + seed, (L) => L.R.keranjang(), { pos: o.krj || [x - 1.5, 0.02, z + 1.0] });
     if (o.ayam !== false) for (let i = 0; i < 3; i++) W.prop('ay' + seed + i, (L) => L.P.ayam(['#f2ebe0', '#a85a2a', '#f2ebe0'][i], i + seed), { pos: [x + (i - 1) * 1.2 + 0.4, 0.02, z + 1.4 + (i % 2) * 0.5], rot: [0, i * 2 + seed, 0], scale: 1.2 });
     if (o.kites !== false) for (let i = 0; i < 3; i++) W.prop('kt' + i, (L) => L.R.kite(['#e83a3a', '#2a8ae8', '#f2d24a'][i], ['#f2d24a', '#f4f4f0', '#e83a3a'][i], i + 1), { pos: [x - 6 + i * 6, 8, z - 18 - i * 4] });
-    W.motes(280); W.light({ sun: 4.4, sunCol: '#ffcf8a', hemi: 0.5 }); W.grade({ sat: 1.3, warm: 0.12, vig: 0.3, grain: 0.015, lift: 0 }); };
+    W.light({ sun: 4.4, sunCol: '#ffcf8a', hemi: 0.5 }); W.grade({ sat: 1.3, warm: 0.12, vig: 0.3, grain: 0.015, lift: 0 }); };
   const sepia = (W, k = 1) => W.grade({ sat: 1.3 - 0.75 * k, warm: 0.12 + 0.2 * k, vig: 0.3 + 0.15 * k, grain: 0.015 + 0.03 * k, lift: 0.03 * k });
   const tubeG = (W, key, x, z, ry, s, sq = 0, o = {}) => W.prop(key, (L) => L.O.tube(o), { pos: [x, 0.02, z], rot: [0, ry, 0], scale: [s, s * (1 - 0.6 * clamp(sq)), s] });
   const hero = (W, o = {}, x = HX, z = HZ, dir = [0.15, 1]) => W.actor('kamu', LK.KAMU, x, z, { expr: 'smile', ...o }, { h: 1.62, dir });
@@ -53,7 +53,7 @@ WORLD = {
             "W.actor('ling', LK.LINGNER, LB.x + 0.05, LB.z + 0.6, { expr: lt > sc.wt('Odol') - 0.1 ? 'smug' : 'smile', armR: lt > sc.wt('Namanya') ? 2.2 : 0.4, talk: lt > sc.wt('Namanya') && lt < sc.wt('Odol') + 0.5 }, { h: 1.72, dir: [0.2, 1] }); "
             "for (let i = 0; i < 2; i++) W.actor('as' + i, LK.ASIS, LB.x - 2.4 + i * 4.8, LB.z - 1.8, { expr: 'calm', armR: 1.6, armL: 1.4 }, { h: 1.62, dir: [0, -1] }); "
             "const dn = ease((lt - sc.wt('Odol') + 0.35) / 0.35); W.prop('bOdol', (L) => L.O.botolOdol(), { pos: [LB.x + 0.95, (1 - dn) * 4, LB.z + 0.1], rot: [0, -0.5, 0], scale: 0.8 }); "
-            "W.motes(160); sepia(W, 1); W.focus(LB.x, LB.z, 10); W.cam(cam, [k(0, [LB.x + 0.6, 1.4, LB.z + 3.9], [LB.x + 0.45, 1.45, LB.z - 0.6], 58), k(sc.dur, [LB.x + 0.5, 1.35, LB.z + 3.5], [LB.x + 0.45, 1.4, LB.z - 0.2], 54)], lt);",
+            " sepia(W, 1); W.focus(LB.x, LB.z, 10); W.cam(cam, [k(0, [LB.x + 0.6, 1.4, LB.z + 3.9], [LB.x + 0.45, 1.45, LB.z - 0.6], 58), k(sc.dur, [LB.x + 0.5, 1.35, LB.z + 3.5], [LB.x + 0.45, 1.4, LB.z - 0.2], 54)], lt);",
  # 14–21 s: the bottle as a 4 m monument in the gang; the sideways neck turns to look at you on "nengok"
  'nama': "W.preset('warga', lt, tg, { expr: 'shock' }); rame(W, 0, -4, 2, { meja: [2.3, 0.02, -2.6] }); const nk = ease((lt - sc.wt('nengok') + 0.3) / 0.45); "
          "W.prop('bOdol', (L) => L.O.botolOdol(), { pos: [0.2, 0.02, -6.4], rot: [0, -0.2 - nk * 1.25, 0], scale: 2.4 }); "
@@ -64,7 +64,7 @@ WORLD = {
           "for (let i = 0; i < 10; i++) W.prop('bo' + i, (L) => L.O.botolOdol(), { pos: [0.0 + (i % 5) * 0.3, 0.74, 5.25 + Math.floor(i / 5) * 0.3], rot: [0, -0.4, 0], scale: 0.17 }); "
           "for (let i = 0; i < 4; i++) { const hop = lt > sc.wt('Odol', 0) ? Math.max(0, Math.sin((lt - sc.wt('Semua')) * 8 + i)) * 0.12 : 0; W.actor('tua' + i, LK.TUA[i], -1.3 + i * 0.95 + (i > 1 ? 0.7 : 0), 4.4 - (i % 2) * 0.5, { expr: lt > sc.wt('Semua') ? 'laugh' : 'smile', hold: 'sikat', armR: lt > sc.wt('keterusan') ? 2.4 : 1.5, say: i === 1 && lt > sc.wt('gigi') ? 'Odol!' : undefined, talk: i === 1 && lt > sc.wt('gigi') }, { h: i % 2 ? 1.55 : 1.64, y: 0.02 + hop, dir: [0, 1] }); } "
           "W.prop('ayx', (L) => L.P.ayam('#a85a2a', 4), { pos: [1.9, 0.02, 6.2], rot: [0, 2, 0], scale: 1.2 }); W.prop('krjx', (L) => L.R.keranjang(), { pos: [-1.6, 0.02, 6.0] }); W.prop('clx', (L) => L.R.clutter({ r: 3.2, n: 900, seed: 3 }), { pos: [0, 0.03, 5.5] }); "
-          "W.motes(220); W.light({ sun: 4.2, sunCol: '#ffcf8a', hemi: 0.5 }); sepia(W, s); W.focus(0, 5, 12); W.cam(cam, [k(0, [0.4, 1.3, 9.3], [0.3, 1.1, 4.8], 52), k(sc.dur, [0.3, 1.2, 8.4], [0.3, 1.15, 4.8], 50)], lt);",
+          " W.light({ sun: 4.2, sunCol: '#ffcf8a', hemi: 0.5 }); sepia(W, s); W.focus(0, 5, 12); W.cam(cam, [k(0, [0.4, 1.3, 9.3], [0.3, 1.1, 4.8], 52), k(sc.dur, [0.3, 1.2, 8.4], [0.3, 1.15, 4.8], 50)], lt);",
  # 27.5–31.5 s: three tubes of other brands at your feet; "Odol cuma numpang nama"
  'semua': "W.preset('warga', lt, tg); rame(W, HX, HZ, 3, { ayam: false }); "
           "[['SENYUM', '#f4f4f0', '#e8323a'], ['KINCLONG', '#2a6ae8', '#f4f4f0'], ['GIGIKU', '#2fa86a', '#f4f4f0']].forEach(([lb, c1, c2], i) => tubeG(W, 'tb' + i, HX - 0.55 + i * 0.55, HZ + 1.15 + (i % 2) * 0.2, Math.PI / 2 + 0.2 * (i - 1), 0.4, 0, { label: lb, col: c1, col2: c2, paste: false })); "
@@ -89,14 +89,14 @@ WORLD = {
           "for (let i = 0; i < 6; i++) W.prop('gl' + i, (L) => L.O.galon(), { pos: [PB.x + 1.4 + (i % 3) * 0.7, 0.02, PB.z + 3.4 + Math.floor(i / 3) * 0.7], scale: 0.62 }); "
           "W.actor('tirto', LK.TIRTO, PB.x - 0.45, PB.z + 5.3, { expr: lt > sc.wt('Gila') ? 'worried' : 'smile', hold: 'botol', botolText: 'AIR', armR: 1.6 }, { h: 1.66, dir: [0.2, 1] }); "
           "for (let i = 0; i < 3; i++) W.actor('ng' + i, LK.WARGA[i + 1], PB.x + [0.7, 1.3, -1.1][i], PB.z + [3.3, 3.9, 3.5][i], { expr: lt > sc.wt('mikir') ? 'laugh' : 'calm', armR: lt > sc.wt('jual') ? 2.6 : 0.4, say: i === 0 && lt > sc.wt('jual') - 0.1 ? 'Jual air?!' : i === 2 && lt > sc.wt('Gila') ? 'Gila!' : undefined, talk: lt > sc.wt('jual') - 0.1 }, { h: 1.6, dir: [i === 2 ? 0.7 : -0.7, 0.6] }); "
-          "W.motes(240); W.light({ sun: 4.4, sunCol: '#ffcf8a', hemi: 0.5 }); W.grade({ sat: 1.15, warm: 0.2, vig: 0.34, grain: 0.03, lift: 0.02 }); W.focus(PB.x, PB.z + 3, 16); "
+          " W.light({ sun: 4.4, sunCol: '#ffcf8a', hemi: 0.5 }); W.grade({ sat: 1.15, warm: 0.2, vig: 0.34, grain: 0.03, lift: 0.02 }); W.focus(PB.x, PB.z + 3, 16); "
           "W.cam(cam, [k(0, [PB.x + 1.2, 2.6, PB.z + 13], [PB.x, 2.4, PB.z], 56), k(sc.wt('orang') - 0.1, [PB.x + 0.2, 1.4, PB.z + 9.6], [PB.x + 0.1, 1.6, PB.z + 3.8], 56), k(sc.dur, [PB.x + 0.15, 1.4, PB.z + 9.0], [PB.x + 0.1, 1.6, PB.z + 3.8], 54)], lt);",
  # 51.5–57 s: losses: Tirto pays salaries out of his own pocket; a giant bottle reads PURITAS
  'rugi': "W.buckets(false); W.prop('pbk', (L) => L.O.pabrik('PT GOLDEN MISSISSIPPI · BEKASI'), { pos: [PB.x, 0.02, PB.z] }); W.prop('clp', (L) => L.R.clutter({ r: 4, n: 1100, seed: 6 }), { pos: [PB.x, 0.03, PB.z + 5] }); W.prop('drm', (L) => L.Q.drum(3, 2), { pos: [PB.x - 4.6, 0.02, PB.z + 3.4] }); "
          "W.prop('pur', (L) => L.O.botol({ label: 'PURITAS', cap: '#f4f4f0', band: '#f4f0e0', ink: '#2a4a8a' }), { pos: [PB.x - 1.1, 0.02, PB.z + 3.0], rot: [0, 0.3, 0], scale: 1.3 }); "
          "W.actor('tirto', LK.TIRTO, PB.x - 0.1, PB.z + 5.4, { expr: lt > sc.wt('gaji') ? 'determined' : 'worried', sweat: 0.6, hold: lt > sc.wt('gaji') ? 'note' : undefined, noteVal: 'Rp', armR: lt > sc.wt('gaji') ? 1.9 : 0.4 }, { h: 1.66, dir: [0.5, 1] }); "
          "for (let i = 0; i < 3; i++) W.actor('kry' + i, LK.WARGA[[0, 2, 4][i]], PB.x + 0.5 + i * 0.6, PB.z + 4.2 - (i % 2) * 0.4, { expr: lt > sc.wt('pribadi') ? 'laugh' : 'calm', hold: lt > sc.wt('pribadi') ? 'note' : undefined, noteVal: 'Rp', armR: lt > sc.wt('pribadi') ? 1.9 : 0.4 }, { h: 1.6, dir: [-0.8, 0.6] }); "
-         "W.motes(200); W.light({ sun: 4.0, sunCol: '#ffcf8a', hemi: 0.5 }); W.grade({ sat: 1.0, warm: 0.2, vig: 0.38, grain: 0.03, lift: 0.02 }); W.focus(PB.x, PB.z + 3, 14); "
+         " W.light({ sun: 4.0, sunCol: '#ffcf8a', hemi: 0.5 }); W.grade({ sat: 1.0, warm: 0.2, vig: 0.38, grain: 0.03, lift: 0.02 }); W.focus(PB.x, PB.z + 3, 14); "
          "W.cam(cam, [k(0, [PB.x - 0.3, 1.3, PB.z + 9.0], [PB.x - 0.5, 1.7, PB.z + 3.4], 56), k(sc.dur, [PB.x + 0.3, 1.3, PB.z + 8.6], [PB.x + 0.4, 1.5, PB.z + 4.2], 54)], lt);",
  # 57–64.5 s: every teras has a galon called "Aqua"; "Menang total" → snap to night + a horror poster on "Nggak"
  'menang': "const nt = lt > sc.wt('Nggak') - 0.05; if (nt) W.time('night'); W.preset('warga', lt, tg, { expr: nt ? 'worried' : 'laugh' }); rame(W, HX, HZ, 6, { kites: !nt }); if (nt) W.grade({ sat: 0.7, warm: -0.05, vig: 0.55, grain: 0.05, lift: 0.02 }); "

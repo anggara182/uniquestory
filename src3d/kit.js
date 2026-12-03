@@ -265,13 +265,18 @@ export function charBillboard(scene, { height = 1.7, res = 640, pos = [0, 0, 0],
   blob.rotation.x = -Math.PI / 2; blob.position.set(pos[0], pos[1] + 0.012, pos[2]); scene.add(blob);
   let lastKey = '';
   const bubble = (text, left) => { // speech balloon beside the head (upper right, or upper left with sayLeft), in rig units
-    g.save(); let fs = 64; g.font = `900 ${fs}px Inter, "Arial Black", sans-serif`; let tw = g.measureText(text).width; const halfW = cw / unit / 2 - 34;
-    if (left !== 'top' && 70 + tw + 50 > halfW) left = 'top';                       // doesn't fit beside the head → centre it above
-    if (left === 'top' && tw + 50 > halfW * 2) { fs = Math.max(30, Math.floor(fs * (halfW * 2 - 70) / tw)); g.font = `900 ${fs}px Inter, "Arial Black", sans-serif`; tw = g.measureText(text).width; }
-    const bw = tw + 50, bx = left === 'top' ? -bw / 2 : left ? -70 - bw : 70, by = -760, bh = 92;
-    const tx = left === 'top' ? -25 : left ? bx + bw - 40 : bx + 40, tip = left === 'top' ? 0 : left ? bx + bw - 10 : bx + 10, tx2 = left === 'top' ? 25 : left ? bx + bw - 80 : bx + 80;
+    // sayLeft 'topR': above the head but extending to the right (for a speaker near the left frame edge); '|' breaks lines
+    g.save(); const lines = String(text).split('|'); let fs = lines.length > 1 ? 54 : 64; const setF = () => { g.font = `900 ${fs}px Inter, "Arial Black", sans-serif`; };
+    setF(); const mw = () => Math.max(...lines.map((l) => g.measureText(l).width)); let tw = mw(); const halfW = cw / unit / 2 - 34;
+    if (left !== 'top' && left !== 'topR' && 70 + tw + 50 > halfW) left = 'top';    // doesn't fit beside the head → centre it above
+    const room = left === 'topR' ? halfW + 5 : halfW * 2;
+    if ((left === 'top' || left === 'topR') && tw + 50 > room) { fs = Math.max(30, Math.floor(fs * (room - 70) / tw)); setF(); tw = mw(); }
+    const lh = Math.round(fs * 1.05), bh = 92 + (lines.length - 1) * lh, bw = tw + 50, by = -760;   // extra lines grow downward (the canvas top is at -760)
+    const bx = left === 'top' ? -bw / 2 : left === 'topR' ? -5 : left ? -70 - bw : 70;
+    const tx = left === 'top' ? -25 : left === 'topR' ? 35 : left ? bx + bw - 40 : bx + 40, tip = left === 'top' ? 0 : left === 'topR' ? 5 : left ? bx + bw - 10 : bx + 10, tx2 = left === 'top' ? 25 : left === 'topR' ? 80 : left ? bx + bw - 80 : bx + 80;
     g.beginPath(); g.roundRect(bx, by, bw, bh, 40); g.moveTo(tx, by + bh - 4); g.lineTo(tip, by + bh + 46); g.lineTo(tx2, by + bh - 4);
-    g.fillStyle = '#fff'; g.fill(); g.lineWidth = 9; g.strokeStyle = '#2b2233'; g.stroke(); g.fillStyle = '#c8202a'; g.textBaseline = 'middle'; g.fillText(text, bx + 25, by + bh / 2 + 3); g.restore();
+    g.fillStyle = '#fff'; g.fill(); g.lineWidth = 9; g.strokeStyle = '#2b2233'; g.stroke(); g.fillStyle = '#c8202a'; g.textBaseline = 'middle';
+    lines.forEach((l, i) => g.fillText(l, bx + 25, by + 46 + i * lh + 3)); g.restore();
   };
   return {
     mesh, blob, height,

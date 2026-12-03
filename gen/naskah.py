@@ -29,8 +29,8 @@ HELPERS = r"""
   const ext = (W, id, look, x, z, o = {}, h = 1.6, dir = null, y = 0.18) => W.actor(id, look, x, z, o, { h, y, dir, res: 320, step: 12 });
   const hero = (W, id, look, x, z, o = {}, h = 1.66, dir = null, y = 0.18) => W.actor(id, look, x, z, o, { h, y, dir, res: 640, step: 0 });
   const mixLook = (i) => i % 3 === 2 ? LK.W[i % 4] : i % 7 === 3 ? LK.K[i % 3] : LK.M[i % 5];
-  const day = (W, n = 260) => { W.era('1950'); W.light({ sun: 4.4, sunCol: '#ffcf8a', hemi: 0.5 }); W.grade({ sat: 1.12, warm: 0.16, vig: 0.32, grain: 0.04, lift: 0.02 }); W.motes(n); };
-  const room = (W) => { W.era('1950'); W.light({ sun: 1.6, sunCol: '#ffb070', hemi: 1.05 }); W.grade({ sat: 1.1, warm: 0.22, vig: 0.46, grain: 0.04, lift: 0.03 }); W.motes(160, { col: '#ffe0a8' }); W.focus(RM.x, RM.z, 8);
+  const day = (W, n = 260) => { W.era('1950'); W.light({ sun: 4.4, sunCol: '#ffcf8a', hemi: 0.5 }); W.grade({ sat: 1.12, warm: 0.16, vig: 0.32, grain: 0.04, lift: 0.02 }); };
+  const room = (W) => { W.era('1950'); W.light({ sun: 1.6, sunCol: '#ffb070', hemi: 1.05 }); W.grade({ sat: 1.1, warm: 0.22, vig: 0.46, grain: 0.04, lift: 0.03 }); W.focus(RM.x, RM.z, 8);
     W.prop('ruang', (L) => L.N.ruang(), { pos: [RM.x, 0, RM.z] }); W.prop('rtong', (L) => L.N.tong(), { pos: [RM.x + 2.9, 0.01, RM.z - 2.6], scale: 1.4 }); W.prop('rkal', (L) => L.N.kalender(), { pos: [RM.x + 1.2, 1.3, RM.z - 3.42], scale: 0.6 }); };
   // people at Maeda's dining table (table top y ≈ 0.79, centre RM.z - 0.6)
   const meja = (W, tg, o = {}) => { const z0 = RM.z - 0.6;
