@@ -35,6 +35,13 @@
     ctx.font = '900 30px Inter, sans-serif'; ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText('NYAWA', x + 88, y + 30);
     ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.roundRect(x + 88, y + 52, 300, 22, 11); ctx.fill(); ctx.fillStyle = '#5ee07a'; ctx.beginPath(); ctx.roundRect(x + 88, y + 52, 300, 22, 11); ctx.fill();
     ctx.font = '800 26px Inter, sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.fillText('100%', x + 388, y + 30); ctx.restore(); };
+  // screen position of a world point for the frame just drawn (overlay runs after W3D.draw)
+  const toScreen = (x, y, z) => { const c = root.W3D.cam, v = c.position.clone().set(x, y, z).project(c); return v.z > 1 ? null : [(v.x + 1) / 2 * 1080, (1 - v.y) / 2 * 1920]; };
+  // bouncing arrow + label pointing down at a world point (who "kamu" is)
+  const pointer = (ctx, lt, wx, wy, wz, a, label = 'KAMU') => { if (a <= 0) return; const p = toScreen(wx, wy, wz); if (!p) return; const b = Math.abs(Math.sin(lt * 6)) * 18, [x, y0] = p, y = y0 - 14 - b;
+    ctx.save(); ctx.globalAlpha = a; ctx.lineJoin = 'round'; ctx.fillStyle = '#ff3a4a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 46, y - 56); ctx.lineTo(x - 18, y - 56); ctx.lineTo(x - 18, y - 120); ctx.lineTo(x + 18, y - 120); ctx.lineTo(x + 18, y - 56); ctx.lineTo(x + 46, y - 56); ctx.closePath(); ctx.stroke(); ctx.fill();
+    ctx.font = '900 54px Inter, sans-serif'; const w = ctx.measureText(label).width + 44; ctx.beginPath(); ctx.roundRect(x - w / 2, y - 200, w, 72, 20); ctx.fillStyle = '#ff3a4a'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y - 162); ctx.restore(); };
   const tag = (ctx, x, y, t, c = 'gold', a = 1) => root.C3D.tag(ctx, x, y, t, c, a);
   const panel = (ctx, a, x, y, w, h) => root.C3D.panel(ctx, x, y, w, h, { a });
   const stampT = (ctx, x, y, t, a, sc = 1, col = '#ff6b6b') => { if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(-0.16); const kk = (1.5 - a * 0.5) * sc; ctx.scale(kk, kk); ctx.font = '900 110px Inter, sans-serif'; const w = ctx.measureText(t).width + 60; ctx.fillStyle = 'rgba(10,10,14,.55)'; ctx.beginPath(); ctx.roundRect(-w / 2, -70, w, 140, 18); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.stroke(); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, 0, 8); ctx.restore(); };
@@ -53,20 +60,35 @@
     for (let i = 0; i < 3; i++) W.prop('kt' + i, (L) => L.R.kite(['#e83a3a', '#2a8ae8', '#f2d24a'][i], ['#f2d24a', '#f4f4f0', '#e83a3a'][i], i + 1), { pos: [x - 6 + i * 6, 8, z - 18 - i * 4] });
     W.motes(300); if (!o.night) { W.light({ sun: 4.4, sunCol: '#ffcf8a', hemi: 0.5 }); W.grade({ sat: 1.3, warm: 0.12, vig: 0.3, grain: 0.015, lift: 0 }); } };
   // a teras family row (5 people, the viewer in the middle); `o` overrides the viewer's face/props
-  const family = (W, lt, o = {}) => { const xs = [-1.5, -0.75, 0, 0.75, 1.5];
+  const family = (W, lt, o = {}) => { const xs = [-1.12, -0.56, 0, 0.56, 1.12];
     xs.forEach((dx, i) => { if (i === 2) W.actor('kamu', KAMU, -0.2 + dx, 0.9, { expr: 'calm', ...o }, { y: 0.02, dir: [0.05, 1], res: 640 });
       else W.actor('fam' + i, FAM[i > 2 ? i - 1 : i], -0.2 + dx, 0.75 - Math.abs(dx) * 0.12, { expr: ['laugh', 'smile', 'talk', 'calm'][i % 4], talk: i === 1, hold: i === 3 ? 'hp' : undefined, armR: i === 3 ? 1.3 : 0.3 }, { y: 0.02, dir: [0.1 * (dx > 0 ? -1 : 1), 1], res: 512 }); }); };
   const boards = (W) => { W.prop('obA', (L) => L.R.papan('A · IBUPROFEN', { w: 1.2, h: 0.42, bg: '#2a7ad8', fg: '#fff', font: 'bold 64px Arial' }), { pos: [-1.75, 0.02, 1.2], rot: [0, 0.3, 0] });
     W.prop('obB', (L) => L.R.papan('B · PARASETAMOL', { w: 1.2, h: 0.42, bg: '#f28a2a', fg: '#fff', font: 'bold 56px Arial' }), { pos: [1.35, 0.02, 1.2], rot: [0, -0.3, 0] }); };
   const giant = (W, id, o, pos, rot, s) => W.prop(id, (L) => L.GAG.nyamuk(o), { pos, rot, scale: s });
 
+  // clean studio (user note: explain the mosquito on a plain background): a closed pastel room far from the gang,
+  // soft floor disc + rounded cyclorama; nothing of the town is visible from inside
+  const SX = -70, SZ = 0, SY = 60; // floating high above the set: nothing of the town is inside or visible
+  const studio = (W, col = '#e6eef8') => { W.prop('studioRoom', (L) => { const T = L.THREE, g = new T.Group(), m = new T.MeshStandardMaterial({ color: col, roughness: 0.95 });
+      const pl = (w, h, x, y, z, rx, ry) => { const q = new T.Mesh(new T.PlaneGeometry(w, h), m); q.position.set(x, y, z); q.rotation.set(rx, ry, 0); g.add(q); };
+      pl(18, 18, 0, 0, 0, -Math.PI / 2, 0); pl(18, 18, 0, 11, 0, Math.PI / 2, 0); // floor, ceiling
+      pl(18, 11, 0, 5.5, -9, 0, 0); pl(18, 11, 0, 5.5, 9, 0, Math.PI); pl(18, 11, -9, 5.5, 0, 0, Math.PI / 2); pl(18, 11, 9, 5.5, 0, 0, -Math.PI / 2);
+      const fl = new T.Mesh(new T.CircleGeometry(4.2, 48), new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 })); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.012; g.add(fl);
+      const ring = new T.Mesh(new T.RingGeometry(4.2, 4.35, 64), new T.MeshStandardMaterial({ color: '#ffd23f', roughness: 0.8 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.014; g.add(ring);
+      g.traverse((o) => { o.castShadow = false; o.receiveShadow = true; }); return g; }, { pos: [SX, SY, SZ] });
+    W.light({ sun: 3.2, sunCol: '#fff4e0', hemi: 0.9 }); W.grade({ sat: 1.15, warm: 0.05, vig: 0.22, grain: 0.01, lift: 0.02 }); W.focus(SX, SZ, 8); };
+  const flower = (W, id, x, z, c) => W.prop(id, (L) => { const T = L.THREE, g = new T.Group(); const st = new T.Mesh(new T.CylinderGeometry(0.03, 0.04, 1.1, 8), new T.MeshStandardMaterial({ color: '#3a9a4a' })); st.position.y = 0.55; g.add(st);
+      for (let i = 0; i < 6; i++) { const pt = new T.Mesh(new T.SphereGeometry(0.16, 12, 10), new T.MeshStandardMaterial({ color: c, roughness: 0.6 })); pt.scale.set(1, 0.45, 1); const a = i / 6 * Math.PI * 2; pt.position.set(Math.cos(a) * 0.18, 1.12, Math.sin(a) * 0.18); g.add(pt); }
+      const cen = new T.Mesh(new T.SphereGeometry(0.11, 12, 10), new T.MeshStandardMaterial({ color: '#ffd23f' })); cen.position.y = 1.16; g.add(cen); return g; }, { pos: [x, SY, z] });
+
   // 1 · hook: five people, only "kamu" gets the mosquitoes
   sc3({ id: 'hook', hud: false, text: 'Satu rumah ada lima orang. Yang digigit nyamuk? Kamu. Terus. Itu bukan sial. Kamu *dipilih*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, 0.2, 1.6, 1, { meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); const bit = lt > sc.wt('Kamu') - 0.1;
+    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg, { skip: Array.from({ length: 10 }, (_, i) => 'wk' + i) }); rame(W, 0.2, 1.6, 1, { meja: [-2.3, 0.02, 2.2], krj: [2.2, 0.02, 2.0] }); const bit = lt > sc.wt('Kamu') - 0.1;
       family(W, lt, { expr: bit ? (lt > sc.wt('dipilih') ? 'shock' : 'frown') : 'smile', sweat: bit ? 0.5 : 0 }); if (bit) W.swarm(-0.2, 1.55, 0.9, 0.42, 30 + Math.floor(clamp((lt - sc.wt('Kamu')) / 2) * 40));
-      W.focus(0, 0, 12); const z = lt > sc.wt('dipilih') - 0.05 ? 1 : 0; W.cam(cam, z ? [k(0, [-0.2, 1.45, 2.4], [-0.2, 1.55, 0.9], 40), k(sc.dur, [-0.2, 1.45, 2.3], [-0.2, 1.55, 0.9], 38)] : [k(0, [-0.15, 1.25, 5.4], [-0.2, 1.3, 0.8], 56), k(sc.dur, [-0.2, 1.3, 4.2], [-0.2, 1.4, 0.8], 50)], lt); },
+      W.focus(0, 0, 12); const z = lt > sc.wt('dipilih') - 0.05 ? 1 : 0; W.cam(cam, z ? [k(0, [-0.2, 1.45, 2.4], [-0.2, 1.55, 0.9], 40), k(sc.dur, [-0.2, 1.45, 2.3], [-0.2, 1.55, 0.9], 38)] : [k(0, [-0.2, 1.2, 6.8], [-0.2, 1.15, 0.8], 56), k(sc.dur, [-0.2, 1.25, 6.1], [-0.2, 1.2, 0.8], 54)], lt); },
     ov(ctx, lt, p, sc) { const a = ease((lt - sc.wt('lima') + 0.1) / 0.3) * (1 - ease((lt - sc.wt('Kamu') + 0.1) / 0.2)); tag(ctx, 540, 300, '1 rumah · 5 orang', 'gold', a);
-      tag(ctx, 540, 300, 'Yang digigit: KAMU', 'red', ease((lt - sc.wt('Kamu') + 0.1) / 0.3) * (1 - ease((lt - sc.wt('dipilih') + 0.15) / 0.2))); speed(ctx, ease((lt - sc.wt('dipilih') + 0.05) / 0.15), lt); stampT(ctx, 540, 420, 'DIPILIH', ease((lt - sc.wt('dipilih') + 0.05) / 0.25), 0.8, '#ffd23f'); } });
+      tag(ctx, 540, 300, 'Yang digigit: KAMU', 'red', ease((lt - sc.wt('Kamu') + 0.1) / 0.3) * (1 - ease((lt - sc.wt('dipilih') + 0.15) / 0.2))); pointer(ctx, lt, -0.2, 1.72, 0.9, ease((lt - sc.wt('Kamu') + 0.1) / 0.25) * (1 - ease((lt - sc.wt('dipilih') + 0.1) / 0.15))); speed(ctx, ease((lt - sc.wt('dipilih') + 0.05) / 0.15), lt); stampT(ctx, 540, 420, 'DIPILIH', ease((lt - sc.wt('dipilih') + 0.05) / 0.25), 0.8, '#ffd23f'); } });
 
   // 2 · series card + NYAWA bar is born
   sc3({ id: 'seri', hudA: (lt, sc) => ease((lt - sc.wt('Nyawa') + 0.1) / 0.3), pulse: (lt, sc) => (lt > sc.wt('berkurang') - 0.1 ? 1 : 0), text: 'Selamat datang di seri: Kamu Yang Milih. Tiap akhir episode, kamu yang nentuin nasib kamu sendiri. Salah pilih? *Nyawa* kamu berkurang.',
@@ -78,33 +100,31 @@
 
   // 3 · the villain: a car-sized Aedes over the gang
   sc3({ id: 'aedes', text: 'Kenalan dulu sama penjahatnya: nyamuk Aedes. Badannya belang hitam putih. Kayak zebra versi *sachet*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg, { expr: 'scream' }); rame(W, 0.3, -1.0, 4, { meja: [1.4, 0.02, 0.2] }); W.prop('wanted', (L) => L.R.papan('DICARI: AEDES', { w: 1.6, h: 0.5, posts: false, bg: '#f2e2b8', fg: '#8a1a1a' }), { pos: [1.98, 1.9, -4.4], rot: [0, -Math.PI / 2, 0] });
-      giant(W, 'boss', { evil: true }, [-0.2, 2.6 + Math.sin(tg * 1.5) * 0.1, -8.5], [0, -Math.PI / 2 + 0.75, 0.15], 3.2); W.focus(0, -4, 14);
-      W.cam(cam, [k(0, [0.7, 1.5, 0.6], [-0.1, 2.4, -8.5], 50), k(sc.dur, [0.6, 1.5, -0.6], [-0.1, 2.4, -8.5], 44)], lt); },
+    world(W, lt, tg, sc, cam) { studio(W); giant(W, 'boss', { evil: true }, [SX, SY + 1.7 + Math.sin(tg * 1.5) * 0.06, SZ], [0, -Math.PI / 2 + 0.55 + Math.sin(tg * 0.4) * 0.1, 0.1], 2.2);
+      W.cam(cam, [k(0, [SX + 0.4, SY + 1.5, SZ + 5.2], [SX, SY + 1.75, SZ], 50), k(sc.dur, [SX + 0.2, SY + 1.55, SZ + 4.2], [SX, SY + 1.75, SZ], 48)], lt); },
     ov(ctx, lt, p, sc) { title(ctx, ease(lt / 0.25) * (1 - ease((lt - 1.6) / 0.25)), 'PENJAHATNYA', 'Aedes aegypti', 560); tag(ctx, 540, 330, 'Belang hitam-putih', 'gold', ease((lt - sc.wt('belang') + 0.1) / 0.3)); tag(ctx, 540, 430, 'Zebra versi sachet', 'pink', ease((lt - sc.wt('zebra') + 0.1) / 0.3)); } });
 
   // 4 · only the female bites; the male is a vegan at a flower stall
   sc3({ id: 'betina', text: 'Dan yang gigit kamu? Pasti betina. Yang jantan cuma ngisep sari bunga. *Vegan*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, 0.2, -2.0, 5, { meja: [1.8, 0.02, -1.0] }); const j = lt > sc.wt('jantan') - 0.2;
-      giant(W, 'fem', { veil: true, evil: true }, [-0.9, 1.9 + Math.sin(tg * 2) * 0.06, -4.2], [0, -Math.PI / 2 + 0.9, 0.1], 1.9);
-      giant(W, 'mal', { shades: true }, [1.2, 1.45 + Math.sin(tg * 2 + 1) * 0.05, -4.0], [0, -Math.PI / 2 - 0.7, -0.05], 1.5);
-      for (let i = 0; i < 5; i++) W.prop('bng' + i, (L) => L.R.kite(['#ff6aa8', '#ffd23f', '#ff8a3a', '#e83a8a', '#fff'][i], '#2a9a4a', i + 3), { pos: [1.4 + (i - 2) * 0.28, 0.75 + (i % 2) * 0.15, -4.3 + (i % 3) * 0.12], scale: 0.35 });
-      W.focus(0, -3, 12); W.cam(cam, j ? [k(0, [0.4, 1.45, -0.2], [1.1, 1.3, -4.0], 50), k(sc.dur, [0.45, 1.45, -0.6], [1.1, 1.3, -4.0], 46)] : [k(0, [-0.6, 1.5, -1.0], [-0.9, 1.85, -4.2], 48), k(sc.dur, [-0.65, 1.5, -1.4], [-0.9, 1.85, -4.2], 44)], lt); },
+    world(W, lt, tg, sc, cam) { studio(W); const j = lt > sc.wt('jantan') - 0.2;
+      giant(W, 'fem', { veil: true, evil: true }, [SX - 0.9, SY + 1.85 + Math.sin(tg * 2) * 0.05, SZ], [0, -Math.PI / 2 + 0.5, 0.1], 1.2);
+      giant(W, 'mal', { shades: true }, [SX + 0.95, SY + 1.6 + Math.sin(tg * 2 + 1) * 0.05, SZ], [0, -Math.PI / 2 - 0.5, -0.05], 1.0);
+      flower(W, 'fl0', SX + 1.45, SZ - 0.2, '#ff6aa8'); flower(W, 'fl1', SX + 1.8, SZ + 0.25, '#ff8a3a'); flower(W, 'fl2', SX + 0.6, SZ - 0.5, '#e83a8a');
+      W.cam(cam, j ? [k(0, [SX + 0.6, SY + 1.5, SZ + 3.6], [SX + 0.9, SY + 1.45, SZ], 48), k(sc.dur, [SX + 0.65, SY + 1.5, SZ + 3.2], [SX + 0.9, SY + 1.45, SZ], 46)] : [k(0, [SX, SY + 1.55, SZ + 6.0], [SX, SY + 1.6, SZ], 52), k(sc.dur, [SX - 0.1, SY + 1.55, SZ + 5.3], [SX - 0.1, SY + 1.65, SZ], 50)], lt); },
     ov(ctx, lt, p, sc) { tag(ctx, 540, 330, 'Betina → minum darah', 'red', ease((lt - sc.wt('betina') + 0.1) / 0.3) * (1 - ease((lt - sc.wt('jantan') + 0.2) / 0.2))); tag(ctx, 540, 330, 'Jantan → sari bunga', 'green', ease((lt - sc.wt('jantan') + 0.1) / 0.3)); stampT(ctx, 540, 520, 'VEGAN', ease((lt - sc.wt('Vegan') + 0.05) / 0.25), 0.9, '#7ad87a'); } });
 
   // 5 · she needs your blood protein for eggs: you are the catering
   sc3({ id: 'katering', text: 'Betina butuh protein dari darah kamu, buat bikin telur. Jadi kamu itu bukan korban. Kamu *katering*.',
-    world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, -0.2, 1.4, 6, { meja: [-1.2, 0.02, 1.2], krj: [1.6, 0.02, 2.2] }); const kat = lt > sc.wt('katering') - 0.1;
-      W.actor('kamu', KAMU, -0.3, 0.6, { expr: kat ? 'shock' : 'frown', armR: kat ? 2.4 : 0.4, armL: kat ? 2.2 : 0.3, sweat: 0.4 }, { y: 0.02, dir: [0.1, 1], res: 640 });
-      giant(W, 'fem', { veil: true, evil: true }, [0.75, 2.05 + Math.sin(tg * 2) * 0.04, 0.0], [0, -Math.PI / 2 - 0.5, 0.25], 1.1);
-      if (kat) W.prop('ktrg', (L) => L.R.papan('KATERING DARAH · BUKA 24 JAM', { w: 2.2, h: 0.42, posts: false, bg: '#1a0a10', fg: '#ffd23f', font: 'bold 40px Arial' }), { pos: [-0.3, 2.55, 0.3], rot: [0, 0, 0] });
-      W.focus(0, 0, 12); W.cam(cam, [k(0, [0.1, 1.45, 3.6], [0.0, 1.7, 0.5], 52), k(sc.dur, [0.05, 1.45, 3.0], [0.0, 1.8, 0.5], 48)], lt); },
+    world(W, lt, tg, sc, cam) { studio(W); const kat = lt > sc.wt('katering') - 0.1;
+      W.actor('kamu', KAMU, SX - 0.55, SZ + 0.3, { expr: kat ? 'shock' : 'frown', armR: kat ? 2.4 : 0.4, armL: kat ? 2.2 : 0.3, sweat: 0.4 }, { y: SY + 0.02, dir: [0.2, 1], res: 640 });
+      giant(W, 'fem', { veil: true, evil: true }, [SX + 0.6, SY + 1.95 + Math.sin(tg * 2) * 0.04, SZ - 0.1], [0, -Math.PI / 2 - 0.5, 0.2], 1.0);
+      W.cam(cam, [k(0, [SX, SY + 1.5, SZ + 4.6], [SX, SY + 1.6, SZ], 52), k(sc.dur, [SX, SY + 1.5, SZ + 3.9], [SX, SY + 1.65, SZ], 48)], lt); },
     ov(ctx, lt, p, sc) { tag(ctx, 540, 330, 'Protein darah → telur', 'red', ease((lt - sc.wt('protein') + 0.1) / 0.3)); tag(ctx, 540, 430, 'Bukan korban…', 'gold', ease((lt - sc.wt('korban') + 0.1) / 0.3) * (1 - ease((lt - sc.wt('katering') + 0.1) / 0.2))); stampT(ctx, 540, 560, 'KATERING', ease((lt - sc.wt('katering') + 0.05) / 0.25), 0.75, '#ffd23f'); } });
 
   // 6 · works the day shift; you are scrolling on the lincak
   sc3({ id: 'siang', text: 'Dan dia kerjanya siang, bukan malam. Jam sibuknya pagi abis matahari terbit, sama sore menjelang maghrib. Pas kamu lagi rebahan, scroll *HP*.',
     world(W, lt, tg, sc, cam) { W.preset('warga', lt, tg); rame(W, -2.0, 1.4, 7, { meja: [-0.6, 0.02, 2.4], krj: [-1.0, 0.02, -0.6] }); const reb = lt > sc.wt('rebahan') - 0.3;
-      W.actor('kamu', KAMU, -2.9, 0.9, { noLegs: true, expr: reb ? 'laugh' : 'smile', hold: 'hp', armR: 1.3, lookY: -0.1 }, { y: 0.45, dir: [1, 0.2], res: 640 });
+      W.actor('kamu', KAMU, -2.9, 0.9, { expr: reb ? 'laugh' : 'smile', hold: 'hp', armR: 1.3, lookY: -0.1 }, { y: 0.25, dir: [1, 0.2], res: 640 });
       giant(W, 'fem', { veil: true, evil: true }, [-2.3 + clamp((lt - sc.wt('rebahan')) / 1.6) * 0.3, 2.25 + Math.sin(tg * 2.4) * 0.06, 0.2], [0, -Math.PI / 2 + 0.9, 0.2], 0.7);
       W.focus(-2, 1, 12); W.cam(cam, [k(0, [-0.6, 1.35, 3.4], [-2.7, 1.45, 0.7], 54), k(sc.dur, [-0.8, 1.35, 3.0], [-2.7, 1.5, 0.7], 50)], lt); },
     ov(ctx, lt, p, sc) { const a = ease((lt - sc.wt('siang') + 0.1) / 0.3); stampT(ctx, 540, 360, 'SHIFT SIANG', a * (1 - ease((lt - sc.wt('Jam') + 0.1) / 0.2)), 0.6, '#ffd23f');
@@ -151,7 +171,7 @@
     world(W, lt, tg, sc, cam) { W.time('night'); W.preset('warga', lt, tg, { skip: ['tr0', 'an0', 'an1', 'an2', 'an3'] }); W.light && 0;
       W.actor('kamu', KAMU, -3.3, 7.6, { noLegs: true, expr: lt > sc.wt('Kepala') ? 'dizzy' : 'sleepy', sweat: 1, flush: 0.8, armR: 2.5, armL: 2.4, lookY: -0.2 }, { y: 0.62, dir: [1, 0], res: 640 });
       W.focus(-3, 7, 14); W.cam(cam, [k(0, [-0.6, 1.65, 9.6], [-3.3, 1.25, 7.6], 48), k(sc.dur, [-1.2, 1.55, 8.9], [-3.3, 1.3, 7.6], 40)], lt); },
-    ov(ctx, lt, p, sc) { title(ctx, ease(lt / 0.25) * (1 - ease((lt - sc.wt('badan') + 0.1) / 0.25)), '', '5 hari kemudian', 560);
+    ov(ctx, lt, p, sc) { { const a = ease(lt / 0.25) * (1 - ease((lt - sc.wt('badan') + 0.1) / 0.25)); if (a > 0) { ctx.save(); ctx.translate(0, (1 - a) * 20); panel(ctx, a, 250, 1150, 580, 120); ctx.globalAlpha = a; ctx.font = '900 58px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('5 hari kemudian', 540, 1212); ctx.restore(); } }
       const a = ease((lt - sc.wt('Tiga') + 0.1) / 0.3); if (a > 0) { ctx.save(); ctx.globalAlpha = a; panel(ctx, a, 330, 240, 420, 170); ctx.globalAlpha = a; ctx.font = '900 96px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff5a5a'; ctx.fillText('39°C', 540, 360); ctx.restore(); }
       [['Kepala', 'Kepala muter', 480], ['mata', 'Mata pegel', 560], ['tulang', 'Ngilu tulang', 640]].forEach(([w, t, y]) => tag(ctx, 540, y, t, 'red', ease((lt - sc.wt(w) + 0.1) / 0.3))); } });
 
