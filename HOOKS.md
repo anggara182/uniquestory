@@ -20,3 +20,4 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | 2026-12-02 | tenggelam-id (v2, absurd) | personified paradox | Masjid ini nggak pernah pindah. Tapi sekarang alamatnya: tengah laut. |
 | 2026-12-02 | nyamuk-id (v3, brainrot + rame) | absurd delivery + running gag (kambing) | Di Jogja, ada kurir yang nganterin paket ke rumah warga. Isinya? Telur nyamuk. |
 | 2026-12-02 | telolet-id (brainrot + rame) | absurd claim + object reveal ("senjatanya? kertas") | Anak-anak di pinggir jalan ini pernah bikin DJ paling terkenal sedunia bingung. Senjatanya? Selembar kertas. |
+| 2026-12-03 | odol-id (brainrot + rame) | the viewer's own daily word exposed ("selamat, kamu baru aja…") | Tiap pagi kamu teriak, "odol abis!" Selamat. Kamu baru aja nyebut merek obat kumur dari Jerman. |
