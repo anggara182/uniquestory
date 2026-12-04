@@ -19,6 +19,7 @@ import * as H from '../hidup.js';
 import * as R from '../rame.js';
 import * as S from '../simpang.js';
 import * as RAMAI from '../ramai.js';
+import * as WK from '../waktu.js';
 
 const h1 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -169,6 +170,46 @@ export function build(scene) {
   const waitCars = []; for (let k = 0; k < 2; k++) { const c = Q.mobil(['#e8e8ea', '#2a2a30'][k]); c.position.set(JKT.x - 21 - k * 5.5, 0.02, 1.8); scene.add(c); waitCars.push(c); }
   const crossT = H.traffic(scene, [{ pts: [[JKT.x - 2.2, -120], [JKT.x - 2.2, 120]], n: 7 }, { pts: [[JKT.x + 2.4, 120], [JKT.x + 2.4, -120]], n: 6 }, { pts: [[JKT.x + 1.2, 120], [JKT.x + 1.2, -120]], n: 3, kind: 'mobil' }], () => 0.02, [looks.JKT[0], looks.JKT[1], looks.JKT[2], looks.JKT[4], looks.JKT[5]]);
   const westT = H.traffic(scene, [{ pts: [[JKT.x + 100, -2.8], [JKT.x - 100, -2.8]], n: 6 }, { pts: [[JKT.x + 100, -1.6], [JKT.x - 100, -1.6]], n: 2, kind: 'mobil' }], () => 0.02, [looks.JKT[5], looks.JKT[0], looks.JKT[3]]);
+
+  // ================================================================ GREENWICH (x = −300): Royal Observatory gate (waktu-id)
+  // Gate wall along x at z = −4 (24-h gate clock left of the gate, facing +z), observatory house + dome behind it,
+  // a gravel forecourt (z −4…6) with benches + lamps, lawns and trees all round, London rooftops down the hill (+z).
+  const OBS = { x: -300, z: 0 };
+  const obsLamps = [];
+  { const grass = ctex(128, 128, (c, W, Hh) => { c.fillStyle = '#5f8a3a'; c.fillRect(0, 0, W, Hh); for (let i = 0; i < 900; i++) { const t = h1(i * 5); c.fillStyle = `rgba(${t > 0.5 ? 120 : 40},${t > 0.5 ? 160 : 90},${t > 0.5 ? 70 : 30},.35)`; c.fillRect(h1(i * 7) * W, h1(i * 11) * Hh, 2, 4); } });
+    grass.wrapS = grass.wrapT = THREE.RepeatWrapping; grass.repeat.set(60, 60);
+    flat(200, 200, new THREE.MeshStandardMaterial({ map: grass, roughness: 1 }), OBS.x, OBS.z + 20, 0.02, -1);
+    const grav = ctex(128, 128, (c, W, Hh) => { c.fillStyle = '#c8b898'; c.fillRect(0, 0, W, Hh); for (let i = 0; i < 1400; i++) { const t = h1(i * 3); c.fillStyle = `rgba(${t > 0.5 ? 240 : 120},${t > 0.5 ? 228 : 104},${t > 0.5 ? 200 : 80},.5)`; c.fillRect(h1(i * 7) * W, h1(i * 13) * Hh, 2, 2); } });
+    grav.wrapS = grav.wrapT = THREE.RepeatWrapping; grav.repeat.set(40, 6);
+    flat(80, 10.5, new THREE.MeshStandardMaterial({ map: grav, roughness: 1 }), OBS.x, OBS.z + 0.95, 0.03, -2);
+    const g2 = grav.clone(); g2.needsUpdate = true; g2.repeat.set(2, 20); flat(4, 40, new THREE.MeshStandardMaterial({ map: g2, roughness: 1 }), OBS.x + 6, OBS.z + 26, 0.031, -3);
+    const ob = WK.observatorium(); ob.position.set(OBS.x - 2, 0, OBS.z - 12); scene.add(ob); bake(ob);
+    const brickW = MAT.brick(8, 1), cap = MAT.plaster('#e8dcc4', 4, 1);
+    for (const [x0, x1] of [[-40, -9], [-3.6, -1.7], [1.7, 40]]) { const w = x1 - x0; box(w, 2.4, 0.5, brickW, OBS.x + (x0 + x1) / 2, 0, OBS.z - 4.25, scene); box(w + 0.1, 0.18, 0.62, cap, OBS.x + (x0 + x1) / 2, 2.4, OBS.z - 4.25, scene); }
+    const j24 = WK.jam24(); j24.position.set(OBS.x - 6.3, 0, OBS.z - 3.9); scene.add(j24); bake(j24);
+    for (const sx of [-1, 1]) box(0.7, 3.2, 0.8, MAT.brick(1, 2), OBS.x + sx * 1.95, 0, OBS.z - 4.25, scene);
+    const gt = WK.gerbang(3.2); gt.position.set(OBS.x, 0, OBS.z - 4.3); scene.add(gt); bake(gt);
+    // courtyard behind the wall: lawn + shrubs
+    for (let k = 0; k < 14; k++) { const sh = P.semak(1.2 + h1(k) * 0.6, k + 40, ['#4f7a2a', '#5a8a30', '#3f6a24'][k % 3]); sh.position.set(OBS.x - 24 + k * 3.6, 0, OBS.z - 5.4 - h1(k * 3) * 1.4); scene.add(sh); bake(sh); }
+    // forecourt dressing: benches, lamps, a sundial-ish plinth, flower beds
+    for (let k = 0; k < 8; k++) { const x = OBS.x - 26 + k * 7.4; if (Math.abs(x - OBS.x) < 4) continue; const L = S.lampuGas(3.4); L.position.set(x, 0, OBS.z + 5.6); scene.add(L); obsLamps.push(L); gasLamps.push(L); }
+    for (const [x, z, ry] of [[-14, -3.3, 0], [10, -3.3, 0], [-22, -3.3, 0], [18, -3.3, 0]]) { const b = Q.bangku(1.8); b.position.set(OBS.x + x, 0.03, OBS.z + z); b.rotation.y = ry; scene.add(b); bake(b); }
+    for (let k = 0; k < 10; k++) { const pt0 = P.pot(k + 60, 1.1, ['#4f7f34', '#6a9a3a'][k % 2]); pt0.position.set(OBS.x - 30 + k * 6.6 + 1.2, 0.03, OBS.z - 3.6); scene.add(pt0); bake(pt0); }
+    // trees: ring around the lawn + an avenue down the hill
+    let tk = 0; for (let i = 0; i < 70; i++) { const x = OBS.x - 70 + h1(i * 3) * 140, z = OBS.z - 30 + h1(i * 7) * 110; if (z > -26 && z < 9 && Math.abs(x - OBS.x) < 40) continue; if (Math.abs(x - OBS.x - 6) < 4 && z > 8) continue;
+      const t = P.pohon(1.1 + h1(i) * 0.7, 90 + i, ['#4f7a2a', '#5a8a34', '#3f6a24', '#6a8a3a'][i % 4]); t.position.set(x, 0, z); scene.add(t); bake(t); tk++; }
+    for (let z = 12; z < 60; z += 7) for (const sx of [-1, 1]) { const t = P.pohon(1.3, 200 + z + sx, '#4f7a2a'); t.position.set(OBS.x + 6 + sx * 3.6, 0, OBS.z + z); scene.add(t); bake(t); }
+    H.ground(scene, { x0: OBS.x - 60, x1: OBS.x + 60, z0: OBS.z - 30, z1: OBS.z + 70, groundY: G0, ok: (x, z) => !(z > -4.6 && z < 6.4 && Math.abs(x - OBS.x) < 40) && !(Math.abs(x - OBS.x - 6) < 2.2 && z > 6), n: 2600, seed: 31 });
+    // London down the hill (+z) and behind the observatory (−z): rooftops, chimneys, spires
+    const rb = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), MAT.color('#ffffff', 0.95), 260), dd = new THREE.Object3D(), c2 = new THREE.Color(); let nb2 = 0; const r2 = rng(808);
+    for (let i = 0; i < 900 && nb2 < 260; i++) { const x = OBS.x + (r2() - 0.5) * 300, z = OBS.z + (r2() < 0.7 ? 70 + r2() * 120 : -40 - r2() * 80); const w = 6 + r2() * 9, d2 = 6 + r2() * 9, hh = 6 + r2() * 9;
+      dd.position.set(x, hh / 2 - (z > 0 ? 3 : 0), z); dd.scale.set(w, hh, d2); dd.rotation.set(0, r2() < 0.5 ? 0 : Math.PI / 2, 0); dd.updateMatrix(); rb.setMatrixAt(nb2, dd.matrix); rb.setColorAt(nb2++, c2.set(BRICK[Math.floor(r2() * BRICK.length)]).multiplyScalar(0.85)); }
+    rb.count = nb2; rb.instanceColor.needsUpdate = true; rb.castShadow = rb.receiveShadow = true; scene.add(rb);
+    for (const [x, z, h] of [[-40, 120, 40], [30, 150, 46], [70, 100, 34], [-90, -70, 36]]) { const g = new THREE.Group(); box(6, h * 0.6, 6, MAT.plaster('#d8ccb0', 2, 4), 0, 0, 0, g); const sp = new THREE.Mesh(new THREE.ConeGeometry(3.6, h * 0.45, 4), MAT.color('#5a6266', 0.7)); sp.rotation.y = Math.PI / 4; sp.position.y = h * 0.6 + h * 0.22; g.add(sp); g.position.set(OBS.x + x, 0, OBS.z + z); scene.add(g); }
+    const keepO = [...obsLamps.map((L) => pt(L.position.x, L.position.z, 0.45)), ...[-14, 10, -22, 18].map((x) => pt(OBS.x + x, OBS.z - 3.3, 1.2)), pt(OBS.x, OBS.z - 3, 2.4), pt(OBS.x - 6.3, OBS.z - 3.2, 3.0)];
+    RAMAI.area(scene, { x0: OBS.x - 38, x1: OBS.x + 38, z0: OBS.z - 3.9, z1: OBS.z + 5.9, front: '+z', kit: 'taman', seed: 150, walk: [0.35, 0.7], avoid: keepO, looks: [...looks.GENT, ...looks.LADY, ...looks.KERJA], kids: looks.ANAK });
+  }
+  const obsBirds = P.burung(12, [OBS.x, 16, OBS.z - 6], 22, 9); scene.add(obsBirds);
   const fx = particles(scene, 6000);
 
   // night lights: a pool of warm point lights re-placed at the gas lamps nearest the focus
@@ -202,6 +243,15 @@ export function build(scene) {
       const a = [], crowd = [...GENT, ...LADY, ...KERJA]; for (let k = 0; k < 12; k++) { const x = REL.x - 24 + k * 3.6 + h1(k) * 1.2, z = REL.z + 3.2 + (k % 3) * 0.7, walk = k % 4 === 0; if (o.clear && x > o.clear[0] && x < o.clear[1]) continue; a.push(ext('rl' + k, crowd[(k * 5) % crowd.length], walk ? x + Math.sin(tg * 0.4 + k) * 2 : x, z, { walk, expr: ['calm', 'smile', 'talk'][k % 3], talk: k % 3 === 2, hold: k % 5 === 1 ? 'paper' : undefined, armR: k % 5 === 1 ? 1.3 : 0.4 }, 1.64, [walk ? Math.cos(tg * 0.4 + k) : 0, walk ? 0 : -1], 0.92)); }
       return a;
     },
+    obs(lt, tg, o = {}) { // Greenwich forecourt + lawn: strollers, a nanny with a pram, kids with a hoop, readers on benches, a dog walker
+      const a = [], crowd = [...GENT, ...LADY, ...KERJA], X = OBS.x, Z = OBS.z;
+      for (let k = 0; k < (o.n ?? 10); k++) { const w = (tg * 0.011 * (1 + (k % 3) * 0.2) + k / 10) % 1, dir = k % 2 ? 1 : -1, x = X - 34 + (dir > 0 ? w : 1 - w) * 68; if (Math.abs(x - X) < 3 && k % 2) continue;
+        a.push(ext('ow' + k, crowd[(k * 5 + 2) % crowd.length], x, Z + 1.6 + (k % 3) * 1.1, { walk: true, expr: ['smile', 'calm', 'talk'][k % 3], talk: k % 4 === 1 }, 1.64, [dir, 0])); }
+      [[-14, -3.0], [10, -3.0], [-22, -3.0], [18, -3.0]].forEach(([x, z], k) => a.push(ext('ob' + k, crowd[(k * 7 + 1) % crowd.length], X + x, Z + z, { expr: 'calm', anim: k % 2 ? 'read' : 'sitTalk', sit: true }, 1.6, [0, 1])));
+      for (let k = 0; k < 3; k++) { const ph = tg * 0.9 + k * 2.1; a.push(ext('ok' + k, ANAK[k % 3], X + 14 + Math.sin(ph) * 3, Z + 12 + k * 2 + Math.cos(ph * 0.7) * 2, { walk: true, expr: 'laugh', anim: k === 1 ? 'skip' : 'run' }, 1.15, [Math.cos(ph), -Math.sin(ph * 0.7)])); }
+      for (let k = 0; k < 6; k++) { const s = k % 2 ? 1 : -1; a.push(ext('ol' + k, crowd[(k * 3 + 4) % crowd.length], X - 16 + k * 7, Z + 10 + (k % 3) * 3, { expr: k % 2 ? 'laugh' : 'talk', talk: !(k % 2), anim: k % 3 === 0 ? 'sitFloor' : undefined }, 1.6, [s, 0.4])); }
+      return a;
+    },
     jkt(lt, tg, o = {}) { // riders waiting at the red light, vendors walking between them, pak ogah, people on the corners
       const a = []; waitBikes.forEach((m, k) => { if (o.skip && o.skip.includes(k)) return; a.push({ id: 'jb' + k, look: JL[k % JL.length], x: m.position.x - 0.15, z: m.position.z, y: 0.6, h: 1.5, o: { noLegs: true, expr: ['calm', 'sleepy', 'smile', 'talk'][k % 4], hold: k % 5 === 2 ? 'hp' : undefined, armR: k % 5 === 2 ? 1.5 : 0.9, armL: 0.9 }, dir: [1, 0], res: k < 4 ? 512 : 320, step: k < 4 ? 0 : 12 }); });
       for (let k = 0; k < 3; k++) { const ph = (tg * 0.05 + k / 3) % 1; a.push(ext('asg' + k, JL[(k + 2) % JL.length], JKT.x - 12 - ph * 10, 1.55 + k * 1.25 + 0.6, { walk: true, expr: 'smile', hold: k === 1 ? 'paper' : undefined, armR: 1.3 }, 1.55, [-1, 0], 0.02)); }
@@ -217,7 +267,7 @@ export function build(scene) {
     actor(id, look, x, z, o = {}, { h = 1.64, y = 0.04, res = 640, step = 0, dir = null } = {}) { st.acts.push({ id, look, x, z, y, o, h, res, step, dir }); },
     signal(o) { lampSig.userData.set(o); }, sigShow(v) { lampSig.visible = v; }, lanes(e = true, w = true) { st.lanes = [e, w]; }, sigKA(o) { sigKA.userData.set(o); }, lampu(o) { lampu.userData.set(o); },
     loco(x, moving = true, t = 0) { loco.position.x = x; loco.userData.tick(t, moving); st.loco = [x + loco.userData.chimney[0], loco.userData.chimney[1], REL.z, moving]; },
-    REL, JKT, SIG: { x: 0, z: 0 }, looks,
+    REL, JKT, OBS, SIG: { x: 0, z: 0 }, looks,
   };
   const lampSig = S.sinyal(); lampSig.position.set(0, 0.02, 0); scene.add(lampSig);
   const camRight = new THREE.Vector3(), camFr = new THREE.Frustum(), frM = new THREE.Matrix4(), frP = new THREE.Vector3(), frS = new THREE.Sphere();
@@ -237,7 +287,7 @@ export function build(scene) {
       // warm light pools at the nearest gas lamps
       const near = night ? gasLamps.map((L) => [L, (L.position.x - fcx) ** 2 + (L.position.z - fcz) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, pool.length) : [];
       pool.forEach((l, k) => { const n = near[k]; l.intensity = n ? 22 : 0; if (n) l.position.set(n[0].position.x, 3.7, n[0].position.z); });
-      pigeons.visible = !night; pigeons.userData.tick(tg); dogs.forEach((c, k) => c.userData.tick && c.userData.tick(tg + k));
+      pigeons.visible = !night; pigeons.userData.tick(tg); obsBirds.visible = !night; obsBirds.userData.tick(tg); dogs.forEach((c, k) => c.userData.tick && c.userData.tick(tg + k));
       // carriages / cars
       const sp = st.speed;
       for (const v of veh) { const on = st.traffic && v.era === st.era && !(v.cross && (st.halt || e14)) && (v.cross || st.lanes[v.dir > 0 ? 0 : 1]); v.o.visible = on; if (!on) continue;

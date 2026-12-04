@@ -24,3 +24,4 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | 2026-12-03 | keriput-id (brainrot + rame) | myth-bust + absurd personification ("otak pasang ban") | Jari kamu keriput abis kelamaan nyuci? Itu bukan air yang nyerep. Itu otak kamu… lagi pasang ban. |
 | 2026-12-03 | naskah-id (brainrot + rame) | absurd location reveal (sacred object in the trash) | Kertas paling penting di negara kamu… pernah dibuang ke tempat sampah. |
 | 2026-12-03 | lampu-id (brainrot + rame, camera v2 test) | the viewer's daily annoyance + explosive origin reveal | Lampu merah yang tiap pagi bikin kamu telat… versi pertamanya meledak. Di depan gedung parlemen. |
+| 2026-12-04 | waktu-id (brainrot + rame, engine v2: safe frame + anim bank + density) | the viewer's free everyday thing was once a paid product | Jam di HP kamu itu gratis. Dulu di London, ada nenek yang hidup dari jualan jam. Bukan jam tangan. Jamnya. Waktunya. |
