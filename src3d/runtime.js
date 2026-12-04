@@ -19,6 +19,7 @@ import * as N from './naskah.js';
 import * as SP from './simpang.js';
 import * as RAMAI from './ramai.js';
 import * as WK from './waktu.js';
+import * as MG from './minggu.js';
 
 export async function init(S) {
   const cfg = S.world3d, res = cfg.res || 0.667, W = Math.round(S.width * res), H = Math.round(S.height * res);
@@ -43,7 +44,7 @@ export async function init(S) {
   // ---- story-side extras available in every set: W.prop() (spawn any prop by key), W.motes() (dust in front of the
   // camera; disabled unless S.world3d.motes === true), W.grade() (override the set's colour grade). Props not requested in a frame are hidden.
   const hashN = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-  const lib = { THREE, KIT, P, Q, H: HD, L5, R, GAG, T, O, KR, N, S: SP, RAMAI, WK }, props = new Map(), touched = new Set(), fx2 = KIT.particles(scene, 2000);
+  const lib = { THREE, KIT, P, Q, H: HD, L5, R, GAG, T, O, KR, N, S: SP, RAMAI, WK, MG }, props = new Map(), touched = new Set(), fx2 = KIT.particles(scene, 2000);
   let motesReq = null, gradeReq = null, lightReq = null, fxReq = []; const sunL = scene.children.find((o) => o.isDirectionalLight), hemiL = scene.children.find((o) => o.isHemisphereLight), base = {};
   const api = Object.create(set.api);
   api.prop = (key, make, { pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, visible = true } = {}) => {
@@ -128,7 +129,7 @@ export async function init(S) {
   // Moves are capped at 0.6 m (larger overlaps are left as authored). opt.collide = false / o.collide = false skips an
   // actor; riders (o.noLegs) and actors on raised floors keep their y. S.world3d.collide = false turns it all off.
   // QA: ?guides=1 logs every correction (W3D.hits).
-  const RC = new THREE.Raycaster(), rv = new THREE.Vector3(), rd = new THREE.Vector3(), hb = new THREE.Box3(), fw = new THREE.Vector3(), rt = new THREE.Vector3();
+  const RC = new THREE.Raycaster(); RC.camera = cam; const rv = new THREE.Vector3(), rd = new THREE.Vector3(), hb = new THREE.Box3(), fw = new THREE.Vector3(), rt = new THREE.Vector3();
   let staticMeshes = null;
   const solid = (m) => (m.isMesh || m.isInstancedMesh) && !m.userData.billboard && !m.isPoints && !m.isSprite && m.visible !== false
     && !(m.material && (Array.isArray(m.material) ? false : (m.material.transparent && !m.material.depthWrite)));

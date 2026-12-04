@@ -25,3 +25,12 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | 2026-12-03 | naskah-id (brainrot + rame) | absurd location reveal (sacred object in the trash) | Kertas paling penting di negara kamu… pernah dibuang ke tempat sampah. |
 | 2026-12-03 | lampu-id (brainrot + rame, camera v2 test) | the viewer's daily annoyance + explosive origin reveal | Lampu merah yang tiap pagi bikin kamu telat… versi pertamanya meledak. Di depan gedung parlemen. |
 | 2026-12-04 | waktu-id (brainrot + rame, engine v2: safe frame + anim bank + density) | the viewer's free everyday thing was once a paid product | Jam di HP kamu itu gratis. Dulu di London, ada nenek yang hidup dari jualan jam. Bukan jam tangan. Jamnya. Waktunya. |
+| 2026-12-04 | mie-id (minggu batch, brainrot + rame) | viewer habit + absurd origin (inventor was broke) | Mi instan yang kamu seduh jam dua pagi… diciptain bapak-bapak yang baru bangkrut. Di gudang belakang rumah. |
+| 2026-12-04 | ok-id (minggu batch, brainrot + rame) | viewer's most-typed word was a deliberate typo | Kata yang paling sering kamu ketik hari ini… awalnya salah ketik. Dan itu sengaja. |
+| 2026-12-04 | ultah-id (minggu batch, brainrot + rame) | the song you sing for free used to cost money | Lagu yang kamu nyanyiin tiap tiup lilin… dulu ada yang punya. Dan dia nagih duit. |
+| 2026-12-04 | raya-id (minggu batch, brainrot + rame) | national anthem first played with zero words | Lagu kebangsaan kamu… pertama kali dibawain tanpa satu kata pun. |
+| 2026-12-04 | bubble-id (minggu batch, brainrot + rame) | viewer's guilty pleasure was meant for walls | Plastik yang kamu pencet-pencet tiap paket dateng… awalnya dibikin buat ditempel di tembok. |
+| 2026-12-04 | monas-id (minggu batch, brainrot + rame) | hidden treasure above the viewer's traffic jam | Di atas macetnya Jakarta… ada emas lima puluh kilo. Nggak dijaga satpam. Dan nggak ada yang nyolong. |
+| 2026-12-04 | bawang-id (minggu batch, brainrot + rame) | viewer's tears reframed as a chemical attack | Kamu nangis tiap motong bawang. Itu bukan baper. Itu serangan kimia. |
+| 2026-12-04 | jeans-id (minggu batch, brainrot + rame) | object on the viewer's body, wrong guesses debunked | Kantong mini di jeans kamu… bukan buat koin. Bukan buat flashdisk. |
+| 2026-12-04 | pisang-id (minggu batch, brainrot + rame) | viewer's breakfast is radioactive, "bukan prank" | Pisang yang kamu makan tadi pagi… radioaktif. Serius. Ini bukan prank. |
