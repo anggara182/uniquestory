@@ -2,7 +2,7 @@
 //   node tools/render.mjs [--story jar-id]   -> out/<story>/video.mp4 (1080x1920, with out/<story>/audio.wav if present)
 //   node tools/render.mjs --scale 0.5        -> 540x960 quick draft
 //   node tools/render.mjs --stills 1,8.5,20  -> out/still_<t>.png (for checking frames)
-//   add --guides to overlay the centre cross / centre zone / caption band (framing QA)
+//   add --guides to overlay the centre cross / centre zone / caption band / red safe frame (framing QA) and print hitbox corrections
 //   node tools/render.mjs --from 20 --to 30  -> render a section only
 //   node tools/render.mjs --workers 3        -> parallel Chromium workers (default: cores - 1)
 import { createRequire } from 'node:module';
@@ -36,7 +36,8 @@ const launchOpts = is3D ? { args: ['--use-gl=angle', '--use-angle=swiftshader', 
 const browser = await chromium.launch(launchOpts);
 const page = await browser.newPage();
 page.on('pageerror', (e) => { console.error('page error:', e.message); process.exitCode = 1; });
-const url = base + `?export=1&scale=${scale}&story=${encodeURIComponent(story)}` + (process.argv.includes('--guides') ? '&guides=1' : '');
+if (process.argv.includes('--guides')) page.on('console', (m) => { if (/^\[hitbox/.test(m.text())) console.log(m.text()); });   // collision QA: what the hitboxes moved
+const url = base + `?export=1&scale=${scale}&story=${encodeURIComponent(story)}` + (process.argv.includes('--guides') ? '&guides=1' : '') + (process.argv.includes('--nocollide') ? '&nocollide=1' : '') + (process.argv.includes('--nosafe') ? '&nosafe=1' : '');
 await page.goto(url);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 300000 });
 await page.evaluate(() => document.fonts.ready);

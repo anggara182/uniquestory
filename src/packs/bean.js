@@ -318,6 +318,7 @@
 
   // ---------------------------------------------------------------- figure
   D.bean = function (ctx, o) {
+    if (root.ANIM) o = root.ANIM.apply(o);   // animation bank (src/anim.js): o.anim / auto idle variety
     if (D.beat) o = root.ENG.hypePose(o, D.beat, true);
     const t = o.t || 0, s = o.s || 1, seed = o.seed || 0;
     ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -331,15 +332,24 @@
     ctx.translate(0, -jump); if (o.lean) ctx.rotate(o.lean); if (o.flip) ctx.scale(-1, 1);
     const sq = o.squash || 1; if (sq !== 1) ctx.scale(1 / Math.sqrt(sq), sq);
     if (o.shake) ctx.translate(noise1(t * 31 + seed) * o.shake * 12, noise1(t * 29 + seed + 50) * o.shake * 8);
-    // legs: long thin noodles with a soft knee bend, tiny feet
-    const ph = t * 9 + seed, sw = o.walk ? Math.sin(ph) * 36 : 0;
+    // legs: long thin noodles with a soft knee bend, tiny feet. Rig v3.2 (animation bank, 2026-12-04): o.hip drops the
+    // whole upper body (sit / squat / kneel) while the feet stay planted; footL/footR = [dx, dy] move a foot (dy < 0 = up),
+    // kneeL/kneeR = [dx, dy] push that knee away from the hip–foot midpoint (two-segment leg); walkSpeed / stride / lift
+    // tune the walk cycle. L / R = screen left / right (same as armL / armR).
+    const hip = o.hip || 0, ph = t * 9 * (o.walkSpeed || 1) + seed, sw = o.walk ? Math.sin(ph) * 36 * (o.stride ?? 1) : 0;
     if (!o.noLegs) for (const [lx, d] of [[-32, 1], [32, -1]]) {
-      const fx = lx * 1.3 + sw * d, fy = o.walk ? -Math.max(0, Math.sin(ph * (d > 0 ? 1 : -1))) * 16 : 0;
-      noodle(ctx, lx, BODY.bot - 4, fx, fy - 4, d * (o.walk ? 0.6 : 0.18), 9);
+      const k = d > 0 ? 'L' : 'R', fo = o['foot' + k] || null, ko = o['knee' + k] || null;
+      const fx = lx * 1.3 + sw * d + (fo ? fo[0] : 0), fy = (o.walk ? -Math.max(0, Math.sin(ph * (d > 0 ? 1 : -1))) * 16 * (o.lift ?? 1) : 0) + (fo ? fo[1] : 0);
+      const hx = lx, hy = BODY.bot - 4 + hip;
+      if (ko || hip > 4) {
+        const kx = (hx + fx) / 2 + (ko ? ko[0] : Math.sign(lx) * hip * 0.42), ky = (hy + fy - 4) / 2 + (ko ? ko[1] : -hip * 0.12);
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx + (kx - hx) * 0.9, hy + (ky - hy) * 1.1, kx, ky); ctx.quadraticCurveTo(kx + (fx - kx) * 0.1, ky + (fy - 4 - ky) * 0.6, fx, fy - 4);
+        ctx.strokeStyle = OUT; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+      } else noodle(ctx, hx, hy, fx, fy - 4, d * (o.walk ? 0.6 : 0.18), 9);
       if (o.feet !== false) { ctx.beginPath(); ctx.ellipse(fx + 6, fy - 3, 13, 6, 0, 0, Math.PI * 2); ctx.fillStyle = o.shoe || OUT; ctx.fill(); }
     }
-    const bob = o.walk ? -Math.abs(Math.sin(ph)) * 10 : Math.sin(t * 2.2 + seed) * 2.5, jig = o.laugh ? Math.sin(t * 38 + seed) * 3 : 0;
-    ctx.translate(jig, bob);
+    const bob = o.walk ? -Math.abs(Math.sin(ph)) * 10 * (o.lift ?? 1) : Math.sin(t * 2.2 + seed) * 2.5, jig = o.laugh ? Math.sin(t * 38 + seed) * 3 : 0;
+    ctx.translate(jig, bob + hip);
     // back arm, body, front arm — arms hang from the shoulder line and reach the hem
     const wT = BODY.wT * (o.wide ? 1.14 : 1);
     // things held in a hand: 'note' (banknote), 'half' (left half of a cut note), 'halfR', 'scissors', 'ember' (bucket), 'paper'
@@ -370,24 +380,30 @@
         for (const sx of [-1, 1]) { ell(ctx, sx * (w / 2 - 6), 8, 15, 16); ctx.fillStyle = OUT; ctx.fill(); } }
       ctx.restore();
     };
+    // elbowL / elbowR (rad): forearm angle relative to the upper arm (0 / unset = the classic one-curve noodle arm).
+    // Same convention as the arm angle: forearm angle a + e, measured from straight down, + = outward/up.
     const arm = (sd, a) => {
-      const sx = sd * (wT - 6), sy = BODY.top + 48, L = 158;
-      const hx = sx + sd * Math.sin(a) * L, hy = sy + Math.cos(a) * L;
-      noodle(ctx, sx, sy, hx, hy, -sd * 0.45, 9);
+      const sx = sd * (wT - 6), sy = BODY.top + 48, L = 158, e = sd === 1 ? o.elbowR : o.elbowL;
+      let hx, hy;
+      if (e) { const rr = (sd === 1 ? o.reachR : o.reachL) || 1, L1 = 82 * rr, L2 = 80 * rr, ex = sx + sd * Math.sin(a) * L1, ey = sy + Math.cos(a) * L1; hx = ex + sd * Math.sin(a + e) * L2; hy = ey + Math.cos(a + e) * L2;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + ex) / 2 - sd * 4, (sy + ey) / 2 + 3, ex, ey); ctx.quadraticCurveTo((ex + hx) / 2, (ey + hy) / 2, hx, hy);
+        ctx.strokeStyle = OUT; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); }
+      else { hx = sx + sd * Math.sin(a) * L; hy = sy + Math.cos(a) * L; noodle(ctx, sx, sy, hx, hy, -sd * 0.45, 9); }
       ell(ctx, hx, hy, 9, 9.5); ctx.fillStyle = OUT; ctx.fill();
-      if (o.point === sd) { const fx = hx + sd * Math.sin(a) * 22, fy = hy + Math.cos(a) * 22; line(ctx, hx, hy, fx, fy, OUT, 5.5); }
+      if (o.point === sd) { const pa = a + ((sd === 1 ? o.elbowR : o.elbowL) || 0), fx = hx + sd * Math.sin(pa) * 22, fy = hy + Math.cos(pa) * 22; line(ctx, hx, hy, fx, fy, OUT, 5.5); }
       { const hk = sd === 1 ? o.hold : o.holdL; if (hk) held(ctx, hk, hx, hy, sd, o); }
       if (o.staff && sd === 1) { const sa = o.staffAngle ?? 0.1, L2 = -hy / Math.cos(sa) + 146; ctx.save(); ctx.translate(hx, hy); ctx.rotate(sa); ctx.beginPath(); ctx.moveTo(0, -150); ctx.lineTo(0, L2 - 150); ctx.lineWidth = 15; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = o.staffColor || '#8a5a2a'; ctx.stroke(); ell(ctx, 0, -158, 16, 16); fs(ctx, '#c9a24a', OUT, 4); if (o.staffGlow) { const gg = ctx.createRadialGradient(0, L2 - 150, 2, 0, L2 - 150, 70); gg.addColorStop(0, `rgba(255,240,170,${0.9 * o.staffGlow})`); gg.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = gg; ctx.fillRect(-70, L2 - 220, 140, 140); } ctx.restore(); }
       return [hx, hy];
     };
     const aL = o.armL ?? 0.4, aR = o.armR ?? 0.4;
-    if (aL > 2.2) arm(-1, aL);
-    if (aR > 2.2) arm(1, aR);
+    const bL = !o.frontL && (o.behindL ?? aL > 2.2), bR = !o.frontR && (o.behindR ?? aR > 2.2);   // behindL / behindR: arm behind the body (default: arm raised past 2.2 rad)
+    if (bL) arm(-1, aL);
+    if (bR) arm(1, aR);
     drawBody(ctx, o, side);
-    if (aL <= 2.2) arm(-1, aL);
-    if (aR <= 2.2) arm(1, aR);
-    // head straight on the body
-    ctx.save(); ctx.translate(0, HEAD.cy);
+    if (!bL && !o.frontL) arm(-1, aL);
+    if (!bR && !o.frontR) arm(1, aR);
+    // head straight on the body (headX / headY nudge it: nod, peek, recoil)
+    ctx.save(); ctx.translate(o.headX || 0, HEAD.cy + (o.headY || 0));
     ctx.rotate((o.tilt || 0) + (o.laugh ? -0.06 + Math.sin(t * 19 + seed) * 0.05 : 0));
     const hs = o.headScale || 1; if (hs !== 1) { ctx.translate(0, 90); ctx.scale(hs, hs); ctx.translate(0, -90); }
     const { rx, ry } = HEAD, ls = -side;
@@ -424,6 +440,8 @@
     if (o.sweat) { const q = (t * 1.2) % 1; ctx.beginPath(); ctx.moveTo(rx * 0.8, -30 + q * 40 - 14); ctx.quadraticCurveTo(rx * 0.8 + 11, -30 + q * 40 + 8, rx * 0.8, -30 + q * 40 + 12); ctx.quadraticCurveTo(rx * 0.8 - 11, -30 + q * 40 + 8, rx * 0.8, -30 + q * 40 - 14); fs(ctx, `rgba(150,210,255,${0.9 * o.sweat})`, OUT, 3); }
     if (o.fume) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const q = (t * 1.6 + k / 3) % 1; ell(ctx, sd * (rx + 10 + q * 40), -10 - q * 90, 10 + q * 18, 9 + q * 16); fs(ctx, `rgba(245,245,250,${(1 - q) * 0.9 * o.fume})`, `rgba(43,34,51,${(1 - q) * 0.8 * o.fume})`, 3); }
     ctx.restore();
+    if (o.frontL) arm(-1, aL);            // frontL / frontR: that hand goes over the face (facepalm, phone call, shush, eating)
+    if (o.frontR) arm(1, aR);
     ctx.restore();
   };
 

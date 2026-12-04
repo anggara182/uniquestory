@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Animation bank</title>
+<!-- Preview of every clip in src/anim.js. ?still=1 draws a contact sheet (5 phases per clip) instead of animating. ?only=tag filters by tag. -->
+<style>body{margin:0;background:#2a2a32;color:#eee;font:14px Inter,Arial}canvas{display:block}</style>
+<script src="../src/engine.js"></script><script src="../src/draw.js"></script><script src="../src/style.js"></script><script src="../src/anim.js"></script><script src="../src/packs/bean.js"></script>
+<canvas id="c"></canvas>
+<script>
+const qs = new URLSearchParams(location.search), still = qs.has('still'), only = qs.get('only'), names = Object.keys(ANIM.clips).filter((n) => !only || ANIM.clips[n].tags.includes(only) || n === only);
+const ph = still ? 5 : 1, cw = 150, ch = 210, cols = still ? +(qs.get('cols') || 1) : 8, rows = Math.ceil(names.length / cols);
+const cv = document.getElementById('c'), g = cv.getContext('2d'); cv.width = cw * ph * cols; cv.height = ch * rows;
+const LOOK = { robe: '#e8823a', outfit: 'tee', bottom: '#3a5a8a', hair: 'mop' };
+function draw(T) {
+  g.fillStyle = '#e9e4d8'; g.fillRect(0, 0, cv.width, cv.height);
+  names.forEach((n, i) => { const c = ANIM.clips[n], cx = (i % cols) * cw * ph, cy = Math.floor(i / cols) * ch;
+    for (let k = 0; k < ph; k++) { const t = still ? (c.loop ? c.dur * k / ph : c.dur * k / (ph - 1)) : T;
+      g.save(); g.translate(cx + k * cw + cw / 2, cy + ch - 12); g.scale(0.27, 0.27);
+      D.char(g, { x: 0, y: 0, s: 1, t, seed: 0, anim: n, animT0: c.loop ? undefined : (still ? 0 : Math.floor(T / (c.dur + 0.8)) * (c.dur + 0.8)), ...LOOK }); g.restore(); }
+    g.fillStyle = '#222'; g.font = '700 15px Arial'; g.fillText((i + 1) + '. ' + n, cx + 6, cy + 18); g.font = '11px Arial'; g.fillStyle = '#555'; g.fillText(c.tags.join(' · '), cx + 6, cy + 32);
+    g.strokeStyle = 'rgba(0,0,0,.12)'; g.strokeRect(cx, cy, cw * ph, ch); });
+}
+window.drawAt = draw; if (still || qs.has('manual')) { draw(0); window.READY = true; } else { const t0 = performance.now(); const loop = () => { draw((performance.now() - t0) / 1000); requestAnimationFrame(loop); }; loop(); }
+</script>

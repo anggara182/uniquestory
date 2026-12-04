@@ -22,6 +22,11 @@ export async function init(S) {
   const cfg = S.world3d, res = cfg.res || 0.667, W = Math.round(S.width * res), H = Math.round(S.height * res);
   const renderer = makeRenderer(W, H, { shadows: cfg.shadows !== false });
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.25, 400); // near ≥ 0.25 keeps depth precision (no z-fighting on ground layers)
+  // Safe frame: subject band above the captions (see kit safeFrame). S.world3d.safe = false turns it off.
+  if (cfg.safe !== false && !/[?&]nosafe/.test(location.search)) { const cy = (S.caption && S.caption.y) || 0.76, bot = Math.min(0.74, cy - 0.035);
+    KIT.safeFrame(cam, { top: 0.03, bottom: bot, ...(cfg.safe || {}) }); }
+  // Animation bank (src/anim.js): every character without its own o.anim gets a seeded idle/walk variant. S.world3d.autoAnim = false turns it off.
+  if (window.ANIM && cfg.autoAnim !== false) window.ANIM.autoOn = true;
   const mod = await import(`./sets/${cfg.set}.js`);
   const set = mod.build(scene, { W, H, ...(cfg.opts || {}) });
   // Anti z-fighting (user rule 2026-12-03, "lantai ngeglitch"): every big flat ground plane of the set is pushed back in
@@ -47,6 +52,10 @@ export async function init(S) {
   api.light = (o) => { lightReq = o; };   // { sun: k, sunCol, hemi: k } — warm, high-contrast key for the 'rame' look
   api.fx = (cb) => { fxReq.push(cb); };   // cb(fx, tg): custom particles (fire, confetti, steam) from a story
   api.lib = lib;
+  // ---- collision hitboxes (user rule 2026-12-04, "minimalisir clipping"): story actors are queued here and placed after
+  // the scene's world() ran, once every W.prop of the frame exists. See resolveHits() below.
+  const pend = [];
+  if (set.api.actor) api.actor = (id, look, x, z, o = {}, opt = {}) => { pend.push({ id, look, x, z, o, opt }); };
   // o.prop = key of a W.prop (call W.prop first) → x/z/y/h come from that prop's bounding box, so the frame is aimed at the
   // object itself and not at its pivot (many props are modelled off-centre).
   const sb = new THREE.Box3(), sc3 = new THREE.Vector3();
@@ -78,6 +87,7 @@ export async function init(S) {
       x0 = Math.min(x0, cv.x); x1 = Math.max(x1, cv.x); y0 = Math.min(y0, cv.y); y1 = Math.max(y1, cv.y); }
     return Math.max(0, Math.min(1, x1) - Math.max(-1, x0)) * Math.max(0, Math.min(1, y1) - Math.max(-1, y0)) / 4;
   }
+  const lensHidden = [];   // parts hidden for one frame only: restored before the next frame (keeps every worker deterministic)
   function lensClear() {
     const lk = cam.userData.look; if (!lk) return; lookV.copy(lk); const dist = cam.position.distanceTo(lookV);
     ray.origin.copy(cam.position); ray.direction.copy(lookV).sub(cam.position).normalize();
@@ -88,17 +98,99 @@ export async function init(S) {
       if (near > 2.2) return;
       let far = 0; for (let i = 0; i < 8; i++) far = Math.max(far, cv.set(i & 1 ? bx.max.x : bx.min.x, i & 2 ? bx.max.y : bx.min.y, i & 4 ? bx.max.z : bx.min.z).distanceTo(cam.position));
       if (far > dist - 0.5 && !bx.containsPoint(cam.position)) { if (depth < 3) for (const c of o.children) test(c, depth + 1); return; }   // reaches back to the subject (table under the hands, cloth): keep it, test its parts (chairs)
-      if (near < 0.9 || bx.containsPoint(cam.position) || (ray.intersectBox(bx, hit) && cam.position.distanceTo(hit) < dist - 0.6 && near < 1.6) || cover(bx) > 0.18) o.visible = false;
+      if (near < 0.9 || bx.containsPoint(cam.position) || (ray.intersectBox(bx, hit) && cam.position.distanceTo(hit) < dist - 0.6 && near < 1.6) || cover(bx) > 0.18) { o.visible = false; lensHidden.push(o); }
     };
     for (const [k, o] of props) if (touched.has(k)) test(o, 0);
   }
+  // Hitboxes. Character cards are flat, so "clipping" = a card slicing through a table/crate/cart/wall, or two cards in
+  // the same spot. Per story actor, each frame (deterministic: pure geometry of this frame):
+  //  1. body: 8 horizontal rays at knee and chest height against nearby solid meshes (story props + static set meshes),
+  //     radius ≈ 0.13·h + 0.04 m; the actor is pushed out of whatever it touches;
+  //  2. inside a small prop (feet inside a crate/table box): pushed out to the nearest side — or, for a sitting pose
+  //     (sit / sitTalk / … or o.sit), seated ON it: y = box top − seat height, card moved to the box's camera side;
+  //  3. card plane: if a small prop crosses the card plane within the body width, the actor steps in front of or behind
+  //     it along the view axis (whichever side it was already on);
+  //  4. actors closer than their two radii are pushed apart.
+  // Moves are capped at 0.6 m (larger overlaps are left as authored). opt.collide = false / o.collide = false skips an
+  // actor; riders (o.noLegs) and actors on raised floors keep their y. S.world3d.collide = false turns it all off.
+  // QA: ?guides=1 logs every correction (W3D.hits).
+  const RC = new THREE.Raycaster(), rv = new THREE.Vector3(), rd = new THREE.Vector3(), hb = new THREE.Box3(), fw = new THREE.Vector3(), rt = new THREE.Vector3();
+  let staticMeshes = null;
+  const solid = (m) => (m.isMesh || m.isInstancedMesh) && !m.userData.billboard && !m.isPoints && !m.isSprite && m.visible !== false
+    && !(m.material && (Array.isArray(m.material) ? false : (m.material.transparent && !m.material.depthWrite)));
+  const visibleUp = (m) => { for (let p = m; p; p = p.parent) if (p.visible === false) return false; return true; };
+  function statics() {
+    if (staticMeshes) return staticMeshes; scene.updateMatrixWorld(true); staticMeshes = [];
+    const story = new Set([...props.values()]);
+    scene.traverse((m) => { if (!solid(m)) return; for (let p = m; p; p = p.parent) if (story.has(p)) return;
+      if (!m.geometry || m.isInstancedMesh) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();   // instanced town filler is far from actors
+      const g = m.geometry.boundingBox; if (g.max.y - g.min.y < 0.25 && m.scale.y <= 1.5) return; staticMeshes.push({ m, g, b: new THREE.Box3() }); });
+    return staticMeshes;
+  }
+  // world boxes from the CURRENT transforms (never cached across frames: every export worker starts at another time,
+  // so a cache would make the result depend on the worker)
+  const worldBoxes = (list) => { for (const s of list) s.b.copy(s.g).applyMatrix4(s.m.matrixWorld); return list; };
+  const SITS = /^sit/;
+  function resolveHits(tg) {
+    const hits = [], acts = pend.map((p) => ({ ...p, x0: p.x, z0: p.z }));
+    if (cfg.collide === false || NOCOL || !acts.length) return { acts, hits };
+    cam.updateMatrixWorld(); cam.getWorldDirection(fw); fw.y = 0; fw.normalize(); rt.set(-fw.z, 0, fw.x);
+    scene.updateMatrixWorld(); const st = worldBoxes(statics()), propList = [];
+    for (const [k, o] of props) if (touched.has(k) && o.visible) { hb.setFromObject(o); if (!hb.isEmpty()) propList.push({ k, o, b: hb.clone() }); }
+    for (const a of acts) {
+      const { o, opt } = a; if (o.collide === false || opt.collide === false || o.noLegs || opt.y > 0.3) continue;
+      const h = opt.h || 1.64, y0 = opt.y ?? 0.03, r = 0.13 * h + 0.04, seated = o.sit === true || (typeof o.anim === 'string' && SITS.test(o.anim));
+      // 2. feet inside a small story prop
+      for (const p of propList) { const b = p.b, sx = b.max.x - b.min.x, sz = b.max.z - b.min.z, top = b.max.y;
+        if (sx > 3.5 || sz > 3.5 || top - y0 < 0.2 || b.min.y > y0 + 0.6) continue;
+        if (a.x < b.min.x - 0.02 || a.x > b.max.x + 0.02 || a.z < b.min.z - 0.02 || a.z > b.max.z + 0.02) continue;
+        const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, half = Math.abs(fw.x) * sx / 2 + Math.abs(fw.z) * sz / 2;
+        if (seated && top - y0 < 1.0) { const seat = h * 0.14; a.y = top - seat; const d = -half - 0.02; a.x = cx + fw.x * d; a.z = cz + fw.z * d; hits.push(`${a.id}: seated on ${p.k}`); continue; }
+        const opts = [[b.min.x - r, a.z], [b.max.x + r, a.z], [a.x, b.min.z - r], [a.x, b.max.z + r]].map(([x, z]) => [x, z, Math.hypot(x - a.x, z - a.z)]).sort((u, v) => u[2] - v[2]);
+        if (opts[0][2] <= 0.6) { a.x = opts[0][0]; a.z = opts[0][1]; hits.push(`${a.id}: out of ${p.k}`); }
+      }
+      if (a.y !== undefined) continue;   // seated: done
+      // 1. body rays
+      const near = (b) => b.distanceToPoint(rv.set(a.x, y0 + 0.6, a.z)) < r + 0.5;
+      const cands = [...propList.filter((p) => near(p.b)).map((p) => p.o), ...st.filter((s) => near(s.b) && visibleUp(s.m)).map((s) => s.m)];
+      if (cands.length) for (let it = 0; it < 2; it++) {
+        let px = 0, pz = 0, n = 0;
+        for (const hy of [0.32, 0.95]) for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4; rd.set(Math.cos(an), 0, Math.sin(an)); RC.set(rv.set(a.x, y0 + hy * h / 1.64, a.z), rd); RC.far = r;
+          const hit = RC.intersectObjects(cands, true).find((q) => solid(q.object)); if (hit) { px -= rd.x * (r - hit.distance); pz -= rd.z * (r - hit.distance); n++; } }
+        if (!n) break; const L = Math.hypot(px, pz); if (L < 0.005) break; const kk = Math.min(1, 0.3 / L); a.x += px * kk; a.z += pz * kk; if (it === 0) hits.push(`${a.id}: pushed ${Math.min(L, 0.3).toFixed(2)} m`);
+      }
+      // 3. card plane through a small prop
+      const w = 0.17 * h, depth = (x, z) => x * fw.x + z * fw.z, lat = (x, z) => x * rt.x + z * rt.z;
+      for (const p of propList) { const b = p.b; if (b.max.x - b.min.x > 3 || b.max.z - b.min.z > 3 || b.min.y > y0 + h * 0.8 || b.max.y < y0 + 0.15) continue;
+        let d0 = 1e9, d1 = -1e9, l0 = 1e9, l1 = -1e9; for (const [x, z] of [[b.min.x, b.min.z], [b.max.x, b.min.z], [b.min.x, b.max.z], [b.max.x, b.max.z]]) { const d = depth(x, z), l = lat(x, z); d0 = Math.min(d0, d); d1 = Math.max(d1, d); l0 = Math.min(l0, l); l1 = Math.max(l1, l); }
+        const da = depth(a.x, a.z), la = lat(a.x, a.z); if (da <= d0 || da >= d1 || la + w < l0 || la - w > l1) continue;
+        const toFront = d0 - 0.05 - da, toBack = d1 + 0.05 - da, mv = da - d0 < d1 - da ? toFront : toBack;
+        if (Math.abs(mv) <= 0.6) { a.x += fw.x * mv; a.z += fw.z * mv; hits.push(`${a.id}: card off ${p.k} (${mv.toFixed(2)} m)`); }
+      }
+    }
+    // 4. actor vs actor
+    for (let i = 0; i < acts.length; i++) for (let j = i + 1; j < acts.length; j++) { const A = acts[i], B = acts[j];
+      if ([A, B].some((q) => q.o.collide === false || q.opt.collide === false || q.o.noLegs)) continue;
+      if (Math.abs((A.y ?? A.opt.y ?? 0) - (B.y ?? B.opt.y ?? 0)) > 0.5) continue;
+      const ra = 0.13 * (A.opt.h || 1.64) + 0.04, rb = 0.13 * (B.opt.h || 1.64) + 0.04; let dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
+      if (d >= ra + rb - 0.02) continue; if (d < 1e-3) { dx = rt.x; dz = rt.z; d = 1; } const m = Math.min(0.3, (ra + rb - d) / 2);
+      A.x -= dx / d * m; A.z -= dz / d * m; B.x += dx / d * m; B.z += dz / d * m; hits.push(`${A.id}↔${B.id}: apart ${(2 * m).toFixed(2)} m`); }
+    return { acts, hits };
+  }
+  function flushActors(tg, base) {
+    if (!pend.length) return; const { acts, hits } = resolveHits(tg); pend.length = 0; W3D.hits = hits;
+    if (hits.length && GUIDES) console.log(`[hitbox t=${tg.toFixed(2)}] ` + hits.join(' · '));
+    for (const a of acts) set.api.actor.call(api, a.id, a.look, a.x, a.z, a.o.anim !== undefined && a.o.animBase === undefined ? { ...a.o, animBase: base } : a.o, a.y !== undefined ? { ...a.opt, y: a.y } : a.opt);
+  }
+  const GUIDES = typeof location !== 'undefined' && /[?&]guides=/.test(location.search), NOCOL = typeof location !== 'undefined' && /[?&]nocollide/.test(location.search);
   const W3D = {
     set, mod, scene, cam, lib,
     /** render scene `sc` at local time lt into the 2D context (story units; ctx already scaled) */
     draw(ctx, sc, lt) {
       const tg = (sc.start || 0) + lt;
       set.begin(); touched.clear(); motesReq = null; gradeReq = null; lightReq = null; fxReq = [];
-      sc.world(api, lt, tg, sc, cam);
+      for (const o of lensHidden) o.visible = true; lensHidden.length = 0;
+      pend.length = 0; sc.world(api, lt, tg, sc, cam); flushActors(tg, tg - lt);
       set.end(tg, cam);
       extras(tg);
       if (cfg.lensClear !== false) lensClear();

@@ -259,11 +259,11 @@ export function charBillboard(scene, { height = 1.7, res = 640, pos = [0, 0, 0],
   const geo = new THREE.PlaneGeometry(Wm, Hm); geo.translate(0, Hm / 2 - 14 / ch * Hm, 0); // feet at the plane's local origin
   const mesh = new THREE.Mesh(geo, mat); mesh.position.set(...pos); mesh.castShadow = true;
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
-  scene.add(mesh);
+  mesh.userData.billboard = true; scene.add(mesh);
   // soft contact shadow blob (sun shadows from a flat card are thin when side-lit)
   const bc = canvas(128, 128), bg = bc.getContext('2d'), gr = bg.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(20,12,30,.55)'); gr.addColorStop(1, 'rgba(20,12,30,0)'); bg.fillStyle = gr; bg.fillRect(0, 0, 128, 128);
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(height * 0.42, height * 0.18), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false }));
-  blob.rotation.x = -Math.PI / 2; blob.position.set(pos[0], pos[1] + 0.012, pos[2]); scene.add(blob);
+  blob.rotation.x = -Math.PI / 2; blob.position.set(pos[0], pos[1] + 0.012, pos[2]); blob.userData.billboard = true; scene.add(blob);
   let lastKey = '';
   const bubble = (text, left) => { // speech balloon beside the head (upper right, or upper left with sayLeft), in rig units
     // sayLeft 'topR': above the head but extending to the right (for a speaker near the left frame edge); '|' breaks lines
@@ -317,6 +317,27 @@ export function camPath(cam, keys, t) {
   };
   const v3 = (sel) => [0, 1, 2].map((c) => comp(keys.map((k) => sel(k)[c])));
   camSet(cam, v3((k) => k.pos), v3((k) => k.look), comp(keys.map(f)));
+}
+/**
+ * Safe frame (user rule 2026-12-04, "objek utama harus di frame merah"): the bottom of a 9:16 Short belongs to the
+ * captions and the platform UI, so the main subject must live in the band [top, bottom] of the frame height
+ * (default 0.03 … 0.74). Applied as a lens shift + zoom-out on the camera's projection: whatever a camera key or
+ * W.shot() frames in the classic full frame lands inside the band, the area under it shows only ground/foreground.
+ * Every camera path, W.shot, lensBlock and frustum test sees the same projection, so nothing else has to know.
+ */
+export function safeFrame(cam, safe) {
+  cam.userData.safe = safe || null;
+  if (!cam.userData._upm) {
+    const base = cam.updateProjectionMatrix.bind(cam); cam.userData._upm = base;
+    cam.updateProjectionMatrix = function () {
+      base(); const s = this.userData.safe; if (!s) return;
+      const k = 1 / (s.bottom - s.top), T = this.near * Math.tan(this.fov * Math.PI / 360) / (this.zoom || 1);
+      const top = T * (1 + 2 * s.top * k), hw = this.aspect * T * k;
+      this.projectionMatrix.makePerspective(-hw, hw, top, top - 2 * T * k, this.near, this.far);
+      this.projectionMatrixInverse.copy(this.projectionMatrix).invert();
+    };
+  }
+  cam.updateProjectionMatrix();
 }
 function camSet(cam, pos, look, fov) {
   cam.position.set(...pos); cam.lookAt(...look); (cam.userData.look ||= new THREE.Vector3()).set(...look);

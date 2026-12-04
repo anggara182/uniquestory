@@ -36,6 +36,7 @@
 <script src="src/engine.js"></script>
 <script src="src/draw.js"></script>
 <script src="src/style.js"></script>
+<script src="src/anim.js"></script>
 <script>
 // Load stories/<id>.vo.js (optional, VO timings) then stories/<id>.js, then start.
 const STORY_ID = new URLSearchParams(location.search).get('story') || 'jar-id';
@@ -74,6 +75,8 @@ function start() {
         ctx.strokeStyle = 'rgba(255,0,200,.5)'; ctx.setLineDash([12 * scale, 10 * scale]);
         ctx.strokeRect(W * 0.25, H * 0.33, W * 0.5, H * 0.34); // subject should sit inside this zone
         ctx.setLineDash([]); ctx.fillStyle = 'rgba(0,200,255,.18)'; ctx.fillRect(0, cy - 55 * scale, W, 110 * scale);
+        const sf = (window.W3D && W3D.cam.userData.safe) || { top: 0.03, bottom: Math.min(0.74, (S.caption && S.caption.y || 0.76) - 0.035) };
+        ctx.strokeStyle = 'rgba(255,30,30,.95)'; ctx.lineWidth = Math.max(2, 5 * scale); ctx.strokeRect(4 * scale, H * sf.top, W - 8 * scale, H * (sf.bottom - sf.top)); // safe frame: main subject stays inside
         ctx.restore();
       }
       const data = cv.toDataURL(type, q).split(',')[1];
