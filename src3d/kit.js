@@ -259,7 +259,7 @@ export function charBillboard(scene, { height = 1.7, res = 640, pos = [0, 0, 0],
   const geo = new THREE.PlaneGeometry(Wm, Hm); geo.translate(0, Hm / 2 - 14 / ch * Hm, 0); // feet at the plane's local origin
   const mesh = new THREE.Mesh(geo, mat); mesh.position.set(...pos); mesh.castShadow = true;
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
-  mesh.userData.billboard = true; scene.add(mesh);
+  mesh.userData.billboard = true; mesh.userData.bbRes = res; scene.add(mesh);
   // soft contact shadow blob (sun shadows from a flat card are thin when side-lit)
   const bc = canvas(128, 128), bg = bc.getContext('2d'), gr = bg.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(20,12,30,.55)'); gr.addColorStop(1, 'rgba(20,12,30,0)'); bg.fillStyle = gr; bg.fillRect(0, 0, 128, 128);
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(height * 0.42, height * 0.18), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false }));
@@ -279,8 +279,8 @@ export function charBillboard(scene, { height = 1.7, res = 640, pos = [0, 0, 0],
     g.fillStyle = '#fff'; g.fill(); g.lineWidth = 9; g.strokeStyle = '#2b2233'; g.stroke(); g.fillStyle = '#c8202a'; g.textBaseline = 'middle';
     lines.forEach((l, i) => g.fillText(l, bx + 25, by + 46 + i * lh + 3)); g.restore();
   };
-  return {
-    mesh, blob, height,
+  const bbApi = {
+    mesh, blob, height, mat,
     update(t, o = {}) {
       const tq = step ? Math.floor(t * step) / step : t, key = step ? tq + JSON.stringify(o) : '';
       if (step && key === lastKey) return; lastKey = key;               // background extras animate "on twos"
@@ -288,11 +288,16 @@ export function charBillboard(scene, { height = 1.7, res = 640, pos = [0, 0, 0],
       window.D.char(g, { x: 0, y: 0, s: 1, t: tq, shadow: false, ...o }); if (o.say) bubble(o.say, o.sayLeft); g.restore(); tex.needsUpdate = true;
     },
     place(x, y, z) { mesh.position.set(x, y, z); blob.position.set(x, y + 0.012, z); },
+    // smooth fade (corridor / path ends) instead of popping: 1 = opaque card (alpha-tested), < 1 = blended
+    fade(a) { a = Math.max(0, Math.min(1, a)); mesh.userData.alpha = a;
+      if (a >= 0.999) { if (mat.transparent) { mat.transparent = false; mat.opacity = 1; mat.alphaTest = 0.5; mat.needsUpdate = true; } blob.material.opacity = 1; mesh.castShadow = true; return; }
+      if (!mat.transparent) { mat.transparent = true; mat.alphaTest = 0.02; mat.needsUpdate = true; } mat.opacity = a; blob.material.opacity = a; mesh.castShadow = a > 0.5; },
     show(v) { mesh.visible = v; blob.visible = v; },
     // Parallel to the image plane (camera yaw), not toward the camera point: neighbouring cards never swing into each
     // other or into a table beside them, and a card at the frame edge is not foreshortened.
     face(cam) { cam.getWorldDirection(_fw); mesh.rotation.set(0, Math.atan2(-_fw.x, -_fw.z), 0); },
   };
+  mesh.userData.fade = bbApi.fade; return bbApi;
 }
 
 /**
@@ -302,10 +307,12 @@ export function charBillboard(scene, { height = 1.7, res = 640, pos = [0, 0, 0],
  * multi-key paths stutter). Monotone = no overshoot, so a key where a coordinate turns around still stops cleanly.
  * The look target is kept on cam.userData.look for the lens-occlusion pass and QA.
  */
-export function camPath(cam, keys, t) {
+export function camPath(cam, keys, t) { const e = camEval(keys, t); camSet(cam, e.pos, e.look, e.fov); }
+/** the camera of a W.cam key list at time t, without touching a camera: { pos, look, fov } (used by the corridor) */
+export function camEval(keys, t) {
   const n = keys.length, f = (k) => k.fov || 38;
-  if (n === 1 || t <= keys[0].t) return camSet(cam, keys[0].pos, keys[0].look, f(keys[0]));
-  if (t >= keys[n - 1].t) return camSet(cam, keys[n - 1].pos, keys[n - 1].look, f(keys[n - 1]));
+  if (n === 1 || t <= keys[0].t) return { pos: keys[0].pos, look: keys[0].look, fov: f(keys[0]) };
+  if (t >= keys[n - 1].t) return { pos: keys[n - 1].pos, look: keys[n - 1].look, fov: f(keys[n - 1]) };
   let i = 0; while (i < n - 2 && t > keys[i + 1].t) i++;
   const ts = keys.map((k) => k.t), h = Math.max(1e-6, ts[i + 1] - ts[i]), u = (t - ts[i]) / h;
   const h00 = 2 * u ** 3 - 3 * u * u + 1, h10 = u ** 3 - 2 * u * u + u, h01 = -2 * u ** 3 + 3 * u * u, h11 = u ** 3 - u * u;
@@ -316,7 +323,7 @@ export function camPath(cam, keys, t) {
     return h00 * vals[i] + h10 * h * tan(i) + h01 * vals[i + 1] + h11 * h * tan(i + 1);
   };
   const v3 = (sel) => [0, 1, 2].map((c) => comp(keys.map((k) => sel(k)[c])));
-  camSet(cam, v3((k) => k.pos), v3((k) => k.look), comp(keys.map(f)));
+  return { pos: v3((k) => k.pos), look: v3((k) => k.look), fov: comp(keys.map(f)) };
 }
 /**
  * Safe frame (user rule 2026-12-04, "objek utama harus di frame merah"): the bottom of a 9:16 Short belongs to the
@@ -366,6 +373,7 @@ export function shot(s) {
 /** true when an extra at (x, y, z) would block the lens: very close to the camera, or between camera and subject (anywhere in frame) */
 const _lb = new THREE.Vector3();
 export function lensBlock(cam, x, y, z) {
+  if (cam.userData.corridor) return blockNow(cam, x, z, 0.3, CORR.LENS_PEOPLE) > 0.98;   // corridor mode: only fully blocking extras are skipped; the runtime fades the rest (no popping)
   const dxz = Math.hypot(x - cam.position.x, z - cam.position.z);
   if (dxz < 3.0 && Math.abs(y - cam.position.y) < 2.5) return true;
   const lk = cam.userData.look; if (!lk) return false;
@@ -468,4 +476,44 @@ export function bake(group) {
   for (const o of dead) o.parent.remove(o);
   for (const b of buckets.values()) { const merged = mergeGeos(b.geos, false); if (!merged) continue; const m = new THREE.Mesh(merged, b.mat); m.castShadow = b.cast; m.receiveShadow = b.recv; group.add(m); }
   return group;
+}
+
+// ------------------------------------------------------------------ camera corridor (user rule 2026-12-04: "jangan
+// nutupin kamera / subjek" + "reduce popping"). The runtime samples the scene's W.cam path (pure camEval, 32 samples
+// over the whole scene) into cam.userData.corridor. block(sample, x, z, r) is a SMOOTH 0…1 measure of how much a
+// thing of radius r at (x, z) gets in the way at that moment:
+//   lens:    closer than LENS m to the lens (cards and props there are huge / sliced by the near plane);
+//   subject: between the lens and the subject (0.7 m short of it) AND inside the subject's zone, the middle ZONE
+//            of the frame width at that depth. Things in front but at the frame sides are allowed (foreground depth).
+// Because it is continuous in position and time, an extra that drifts into the corridor FADES instead of popping, and
+// anything that would block at ANY sample of the scene (dress props, crowd slots, vehicles) is simply never spawned
+// for that scene (stable for the whole shot).
+export const CORR = { LENS: 2.6, LENS_PEOPLE: 4.5, ZONE: 0.5, N: 32 };   // people cards closer than LENS_PEOPLE are huge and cut by the frame edge
+function corrSample(pos, look, fov, aspect, safeK, t) {
+  let fx = look[0] - pos[0], fz = look[2] - pos[2]; const ds = Math.hypot(fx, fz) || 1; fx /= ds; fz /= ds;
+  return { t, px: pos[0], pz: pos[2], fx, fz, rx: -fz, rz: fx, ds, tanH: Math.tan(fov * Math.PI / 360) * aspect * safeK };
+}
+/** samples of a key list over [0, dur] (scene-local), tagged with story time tg = base + t */
+export function corridor(keys, dur, base, aspect, safeK = 1, n = CORR.N) {
+  const out = [];
+  for (let i = 0; i <= n; i++) { const t = dur * i / n, e = camEval(keys, t); const s = corrSample(e.pos, e.look, e.fov, aspect, safeK, t); s.tg = base + t; out.push(s); }
+  return out;
+}
+const cl01 = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+export function block(s, x, z, r = 0.3, lensR = CORR.LENS) {
+  const dx = x - s.px, dz = z - s.pz, D = dx * s.fx + dz * s.fz, X = dx * s.rx + dz * s.rz, dist = Math.hypot(dx, dz);
+  const lens = D > -1.5 ? cl01((lensR - (dist - r)) / 0.8) : 0;
+  if (D <= 0) return lens;
+  const depth = cl01((s.ds - 0.7 - D) / 0.8), lat = cl01((CORR.ZONE * D * s.tanH + r - Math.abs(X)) / 0.6);
+  return Math.max(lens, depth * lat);
+}
+/** worst block over the whole scene for a thing whose position may move: posAt(tg) → [x, z] (or a fixed [x, z]) */
+export function blockAny(corr, posAt, r = 0.3, lensR) {
+  let m = 0; for (const s of corr) { const p = typeof posAt === 'function' ? posAt(s.tg) : posAt; if (!p) continue; const b = block(s, p[0], p[1], r, lensR); if (b > m) { m = b; if (m >= 1) break; } } return m;
+}
+/** block against the camera as it is right now (the runtime stores the current sample on cam.userData.corrNow) */
+export function blockNow(cam, x, z, r = 0.3, lensR) { const s = cam.userData.corrNow; return s ? block(s, x, z, r, lensR) : 0; }
+export function corrNow(cam, aspect, safeK) {
+  const lk = cam.userData.look; if (!lk) return null; const p = cam.position;
+  return corrSample([p.x, p.y, p.z], [lk.x, lk.y, lk.z], cam.fov, aspect, safeK, 0);
 }

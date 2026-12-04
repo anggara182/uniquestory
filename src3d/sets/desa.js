@@ -323,7 +323,7 @@ export function build(scene, { style = 'bugis', kebun = false, pinang = false, k
       for (const c of chickens) { c.visible = st.time !== 'night'; c.userData.peck(tg + c.position.x); }
       for (const o of anim) { o.visible = st.time !== 'night' || o.position.x < -60; o.userData.tick && o.userData.tick(tg + o.position.z); }
       { const bx = pitch[0] + Math.sin(tg * 1.7) * 2.2, bz = pitch[1] + Math.cos(tg * 1.3) * 1.8; ball.position.set(bx, groundY(bx, bz) + 0.12 + Math.abs(Math.sin(tg * 5)) * 0.5, bz); ball.rotation.set(tg * 6, tg * 4, 0); st.ball = [pitch[0], pitch[1]]; }
-      const past = st.time === 'sepia'; for (const t of townParts) t.visible = !past; for (const l of lamps) l.visible = !past; if (!past) traf.tick(tg, st.acts); traf.setVisible && traf.setVisible(!past);
+      const past = st.time === 'sepia'; for (const t of townParts) t.visible = !past; for (const l of lamps) l.visible = !past; if (!past) traf.tick(tg, st.acts, cam); traf.setVisible && traf.setVisible(!past);
       for (const l of luwaks) l.userData.tick(tg + l.position.z);
       if (tempe) { tempeNow.visible = !past; tempeOld.visible = past; carrySacks.forEach((m, i) => { const c = (st.carry || [])[i]; m.visible = !past && !!c; if (c) m.position.set(c[0] - 0.3, c[1], c[2]); }); }
       if (pinang) { lombaNow.visible = !past; lombaOld.visible = past; for (const o of lombaAnim) if (o.parent.visible) o.userData.tick(tg + o.position.z); }

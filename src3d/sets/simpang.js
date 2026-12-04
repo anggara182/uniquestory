@@ -11,13 +11,14 @@
 // Presets: jalan (London pavements alive), nyebrang (pedestrians dodging carriages), rel (platform), jkt (bikers waiting
 // at the red light, vendors, pak ogah). Api: time('day'|'night'), era('1868'|'1914'), traffic(on), halt(on), speed(k).
 import * as THREE from 'three';
-import { rng, MAT, box, cyl, mbox, sky, skyNight, daylight, charBillboard, camPath, lensBlock, particles, bake, tint } from '../kit.js';
+import { rng, MAT, box, cyl, mbox, sky, skyNight, daylight, charBillboard, camPath, lensBlock, particles, bake, tint, blockAny } from '../kit.js';
 import * as P from '../props.js';
 import * as Q from '../props2.js';
 import * as KOTA from '../kota.js';
 import * as H from '../hidup.js';
 import * as R from '../rame.js';
 import * as S from '../simpang.js';
+import * as RAMAI from '../ramai.js';
 
 const h1 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -98,6 +99,15 @@ export function build(scene) {
   const pigeons = P.burung(16, [0, 18, -12], 26, 7); scene.add(pigeons);
   const dogs = []; for (let k = 0; k < 3; k++) { const c = H.kucing(['#8a6a4a', '#2a2a30', '#f2ebe0'][k]); c.position.set(-14 + k * 13, 0.04, (k % 2 ? -1 : 1) * 7.0); c.rotation.y = k * 1.3; scene.add(c); dogs.push(c); }
 
+  // ---- density system (src3d/ramai.js): every pavement of the set gets dress props, activities and walkers from the
+  // bank (kit london1868). Keep-clear spots: gas lamps, the baked street life, the preset extras' fixed spots, trees.
+  const pt = (x, z, r = 0.6) => [x - r, z - r, x + r, z + r];
+  const keepL = [...gasLamps.map((L) => pt(L.position.x, L.position.z, 0.45)), ...dress.map(([x, z]) => pt(x, z, 1.1)), ...[-30, -52, 30, 52].map((x) => pt(x, -7.6, 1.2)),
+    ...[0, 1, 2, 3, 4, 5].map((k) => pt(-26 + k * 10.5, (k % 2 ? 1 : -1) * 7.4, 1.0)), pt(12.5, 6.3), pt(-17.6, 7.0), pt(-14, 7.0, 0.5), pt(-1, -7.0, 0.5), pt(12, 7.0, 0.5)];
+  RAMAI.area(scene, { x0: -104, x1: 104, z0: 5.15, z1: 8.45, front: '-z', kit: 'london1868', seed: 101, walk: [0.28, 0.62], avoid: keepL, looks: [...looks.GENT, ...looks.LADY, ...looks.KERJA], kids: looks.ANAK });
+  for (const sx of [-1, 1]) RAMAI.area(scene, { x0: sx < 0 ? -104 : 7.3, x1: sx < 0 ? -7.3 : 104, z0: -8.45, z1: -5.15, front: '+z', kit: 'london1868', seed: 102 + sx, walk: [0.28, 0.62], avoid: keepL, looks: [...looks.GENT, ...looks.LADY, ...looks.KERJA], kids: looks.ANAK });
+  for (const sx of [-1, 1]) RAMAI.area(scene, { x0: sx < 0 ? -10.4 : 7.15, x1: sx < 0 ? -7.15 : 10.4, z0: -68, z1: -10.6, front: sx < 0 ? '+x' : '-x', kit: 'london1868', seed: 105 + sx, walk: [0.3, 0.65], avoid: keepL, looks: [...looks.GENT, ...looks.LADY, ...looks.KERJA], kids: looks.ANAK });
+
   // carriage traffic (own lanes) — hansoms + omnibuses (1868) or motor cars (1914)
   const veh = [];
   const mk = (kind, k) => kind === 'bus' ? S.omnibus(['#2a6a3a', '#7a2a2a', '#2a3a6a'][k % 3], ['PEARS SOAP', 'BOVRIL', 'COLMAN\'S MUSTARD'][k % 3], k) : kind === 'oto' ? S.oto(['#1a1a1e', '#2a3a2a', '#5a1a1a', '#1a2a4a'][k % 4], k) : S.hansom(['#1e1e24', '#2a2a20', '#3a1e1a', '#1e2430'][k % 4], k);
@@ -147,6 +157,12 @@ export function build(scene) {
     for (const [x, z, txt, c] of [[-24, -13, 'PROMO GAJIAN 50%', '#e8323a'], [34, 13, 'KREDIT MOTOR DP 0', '#2a6ae8'], [-60, 14, 'SEDOT WC 24 JAM', '#f2d24a']]) { const bb = new THREE.Group(); cyl(0.2, 0.2, 9, MAT.color('#8a8a92', 0.4, 0.6), 0, 0, 0, bb, 8); const pl = S.sign(txt, { w: 7, h: 2.6, bg: c, fg: c === '#f2d24a' ? '#1a1a20' : '#ffffff', font: 'bold 64px Arial' }); pl.position.y = 10; bb.add(pl); bb.position.set(JKT.x + x, 0, z); bb.rotation.y = z > 0 ? Math.PI : 0; scene.add(bb); }
     jl.children.forEach((o) => bake(o));
     H.ground(scene, { x0: JKT.x - 90, x1: JKT.x + 90, z0: -9.8, z1: 9.8, groundY: () => 0.18, ok: (x, z) => Math.abs(z) > 6.2 && Math.abs(x - JKT.x) > 6.5 && h1(x * 3 + z) < 0.35, n: 700, seed: 13 }); }
+  { const keepR = [...gasLamps.filter((L) => L.position.z > 250).map((L) => pt(L.position.x, L.position.z, 0.45)), ...Array.from({ length: 10 }, (_, k) => pt(REL.x - 24 + k * 4.4 + (Math.abs(k - 6) < 1 ? 3 : 0), REL.z + 4.9, 1.0))];
+    RAMAI.area(scene, { x0: REL.x - 27, x1: REL.x + 15, z0: REL.z + 2.5, z1: REL.z + 5.5, y: 0.93, front: '-z', kit: 'stasiun1868', seed: 120, walk: [0.2, 0.5], avoid: keepR, looks: [...looks.GENT, ...looks.LADY, ...looks.KERJA], kids: looks.ANAK });
+    const keepJ = [...Array.from({ length: 12 }, (_, k) => pt(JKT.x - 80 + k * 14, -6.6, 0.5)), ...Array.from({ length: 16 }, (_, q) => pt(JKT.x - 80 + q * 10.5 + h1(q) * 2, (q % 2 ? 1 : -1) * 7.6, 1.2)),
+      pt(JKT.x - 7.2, 6.4, 0.8), pt(JKT.x - 6.2, 7.4, 0.8), ...[[-30, -7.4], [26, 7.6], [-58, 7.6], [52, -7.4]].map(([x, z]) => pt(JKT.x + x, z, 1.2))];
+    for (const s of [-1, 1]) for (const e of [-1, 1]) RAMAI.area(scene, { x0: e < 0 ? JKT.x - 94 : JKT.x + 8.2, x1: e < 0 ? JKT.x - 8.2 : JKT.x + 94, z0: s > 0 ? 6.2 : -9.8, z1: s > 0 ? 9.8 : -6.2, y: 0.19, front: s > 0 ? '-z' : '+z', kit: 'jalanKota', seed: 130 + s * 2 + e, walk: [0.3, 0.62], avoid: keepJ, looks: looks.JKT });
+    for (const s of [-1, 1]) for (const e of [-1, 1]) RAMAI.area(scene, { x0: s > 0 ? JKT.x + 6.2 : JKT.x - 9.8, x1: s > 0 ? JKT.x + 9.8 : JKT.x - 6.2, z0: e < 0 ? -94 : 10.2, z1: e < 0 ? -10.2 : 94, y: 0.19, front: s > 0 ? '-x' : '+x', kit: 'jalanKota', seed: 140 + s * 2 + e, walk: [0.3, 0.62], avoid: keepJ, looks: looks.JKT }); }
   const lampu = S.lampuModern(); lampu.rotation.y = -Math.PI / 2; lampu.position.set(JKT.x - 7.2, 0.18, 6.4); scene.add(lampu);
   // waiting vehicles at the stop line (eastbound), cross traffic moving along z
   const waitBikes = []; for (let k = 0; k < 14; k++) { const row = Math.floor(k / 4), col = k % 4, m = P.motor(['#c8323a', '#2a5ab8', '#2a2a30', '#e8e8ea', '#2fa86a'][k % 5]); m.rotation.y = Math.PI / 2 + (h1(k) - 0.5) * 0.2; m.position.set(JKT.x - 9.2 - row * 2.3 - h1(k * 3) * 0.4, 0.02, 0.9 + col * 1.25); scene.add(m); waitBikes.push(m); }
@@ -225,10 +241,12 @@ export function build(scene) {
       // carriages / cars
       const sp = st.speed;
       for (const v of veh) { const on = st.traffic && v.era === st.era && !(v.cross && (st.halt || e14)) && (v.cross || st.lanes[v.dir > 0 ? 0 : 1]); v.o.visible = on; if (!on) continue;
-        let pos, moving = true;
-        if (v.cross) { pos = wrap(v.dir * tg * 3.2 * sp + v.k * 32 + (v.dir > 0 ? 0 : 16), -72, -9); v.o.position.set(v.lane, 0.02, pos); v.o.rotation.y = v.dir > 0 ? -Math.PI / 2 : Math.PI / 2; }
-        else { if (st.halt) { moving = false; pos = v.dir > 0 ? -6 - v.k * 7.5 : 6 + v.k * 7.5; } else pos = wrap(v.dir * tg * (v.kind === 'oto' ? 5.5 : v.kind === 'bus' ? 3.6 : 4.6) * sp + v.k * 34 + (v.dir > 0 ? 0 : 17), -100, 100);
-          v.o.position.set(pos, 0.02, v.lane); v.o.rotation.y = v.dir > 0 ? 0 : Math.PI; }
+        // position as a pure function of time, so the corridor can test the whole scene: a carriage that would cross
+        // between the lens and the subject at ANY moment of the shot stays off for the whole shot (no surprise crossing, no pop)
+        const vp = (t) => v.cross ? [v.lane, wrap(v.dir * t * 3.2 * sp + v.k * 32 + (v.dir > 0 ? 0 : 16), -72, -9)] : st.halt ? [v.dir > 0 ? -6 - v.k * 7.5 : 6 + v.k * 7.5, v.lane] : [wrap(v.dir * t * (v.kind === 'oto' ? 5.5 : v.kind === 'bus' ? 3.6 : 4.6) * sp + v.k * 34 + (v.dir > 0 ? 0 : 17), -100, 100), v.lane];
+        const corr = cam.userData.corridor; if (corr && blockAny(corr, vp, v.kind === 'bus' ? 2.2 : 1.6) > 0.25) { v.o.visible = false; continue; }
+        const moving = !(st.halt && !v.cross), [px, pz] = vp(tg);
+        v.o.position.set(px, 0.02, pz); v.o.rotation.y = v.cross ? (v.dir > 0 ? -Math.PI / 2 : Math.PI / 2) : v.dir > 0 ? 0 : Math.PI;
         v.o.userData.tick(tg * sp, moving);
         const c = Math.cos(v.o.rotation.y), s = -Math.sin(v.o.rotation.y), dx = c, dz = s;
         const seat = (lx, ly, lz, look, id, o = {}) => st.acts.push({ id, look, x: v.o.position.x + lx * c - lz * s, z: v.o.position.z + lx * s + lz * c, y: ly - 0.85, h: 1.5, o: { noLegs: true, expr: 'calm', armL: 0.9, armR: 0.9, ...o }, dir: [dx, dz], res: 288, step: 12 });
@@ -238,7 +256,7 @@ export function build(scene) {
         else seat(-0.1, 1.45, 0.3, KIDS14[v.k % 3], v.id + 'd', { expr: 'smile' });
       }
       // Jakarta traffic
-      crossT.setVisible(true); crossT.tick(tg, st.acts); westT.setVisible(true); westT.tick(tg, st.acts);
+      crossT.setVisible(true); crossT.tick(tg, st.acts, cam); westT.setVisible(true); westT.tick(tg, st.acts, cam);
       loco.userData.tick(tg, !!(st.loco && st.loco[3]));
       fx.begin();
       if (!night) for (const [x, y, z] of smokeAt) for (let q = 0; q < 6; q++) { const a2 = (tg * 0.12 + q / 6 + h1(x)) % 1; fx.put(x + a2 * 3, y + a2 * 6, z + a2 * 1.5, 1.2 + a2 * 3, 0.32 * (1 - a2), '#8a8478'); }

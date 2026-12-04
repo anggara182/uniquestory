@@ -211,7 +211,7 @@ export function build(scene, opts = {}) {
       const [fcx, fcz, fs] = st.focus; sun.target.position.set(fcx, 0, fcz); sun.position.set(fcx + (night ? 12 : -14), 20, fcz + 8); Object.assign(sun.shadow.camera, { left: -fs, right: fs, top: fs, bottom: -fs }); sun.shadow.camera.updateProjectionMatrix();
       for (const b of buckets) b.visible = st.buckets; markers.visible = st.markers;
       birds.visible = !night; birds.userData.tick(tg); cats.forEach((c, k) => c.userData.tick && c.userData.tick(tg + k)); hens.forEach((h, k) => { h.visible = !night; h.userData.peck && h.userData.peck(tg + k); });
-      traf.tick(tg, st.acts);
+      traf.tick(tg, st.acts, cam);
       // mosquitoes
       let n = 0; const wingOpen = (k) => Math.abs(Math.sin(tg * 60 + k)) * 0.9 + 0.1;
       for (const s of st.swarms) for (let k = 0; k < s.n && n < NM; k++, n++) { const a = tg * (1.6 + h1(k) * 1.4) + k * 2.399, rr = s.r * (0.3 + h1(k * 3) * 0.7), x = s.x + Math.cos(a) * rr + Math.sin(tg * 3.1 + k) * 0.08, y = s.y + Math.sin(a * 1.3 + k) * s.r * 0.5 + Math.sin(tg * 5 + k) * 0.04, z = s.z + Math.sin(a) * rr;

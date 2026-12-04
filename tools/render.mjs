@@ -36,13 +36,14 @@ const launchOpts = is3D ? { args: ['--use-gl=angle', '--use-angle=swiftshader', 
 const browser = await chromium.launch(launchOpts);
 const page = await browser.newPage();
 page.on('pageerror', (e) => { console.error('page error:', e.message); process.exitCode = 1; });
-if (process.argv.includes('--guides')) page.on('console', (m) => { if (/^\[hitbox/.test(m.text())) console.log(m.text()); });   // collision QA: what the hitboxes moved
-const url = base + `?export=1&scale=${scale}&story=${encodeURIComponent(story)}` + (process.argv.includes('--guides') ? '&guides=1' : '') + (process.argv.includes('--nocollide') ? '&nocollide=1' : '') + (process.argv.includes('--nosafe') ? '&nosafe=1' : '');
+if (process.argv.includes('--guides')) page.on('console', (m) => { if (/^\[(hitbox|ramai)/.test(m.text())) console.log(m.text()); });   // collision QA: what the hitboxes moved
+const url = base + `?export=1&scale=${scale}&story=${encodeURIComponent(story)}` + (process.argv.includes('--guides') ? '&guides=1' : '') + (process.argv.includes('--nocollide') ? '&nocollide=1' : '') + (process.argv.includes('--noramai') ? '&noramai=1' : '') + (process.argv.includes('--nosafe') ? '&nosafe=1' : '');
 await page.goto(url);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 300000 });
 await page.evaluate(() => document.fonts.ready);
 const { duration, fps } = await page.evaluate(() => ({ duration: APP.duration, fps: APP.fps }));
 
+if (process.argv.includes('--scenes')) { console.log(await page.evaluate(() => STORY.scenes.map((s) => `${s.id}\t${(s.start || 0).toFixed(2)}\t${(s.dur || 0).toFixed(2)}`).join('\n'))); await browser.close(); process.exit(); }   // scene start/length table
 const stills = arg('stills');
 if (stills) {
   for (const t of stills.split(',').map(Number)) {

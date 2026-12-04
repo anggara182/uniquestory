@@ -165,7 +165,7 @@ export function build(scene) {
       st.grade = night ? { sat: 1.25, warm: 0.0, vig: 0.4, grain: 0.02, lift: 0.04 } : { sat: 1.2, warm: 0.08, vig: 0.28, grain: 0.015, lift: 0.01 };
       const [fcx, fcz, fs] = st.focus; sun.target.position.set(fcx, 0, fcz); sun.position.set(fcx - 14, 20, fcz + 10); Object.assign(sun.shadow.camera, { left: -fs, right: fs, top: fs, bottom: -fs }); sun.shadow.camera.updateProjectionMatrix();
       birds.visible = !night; birds.userData.tick(tg); cats.forEach((c, k) => c.userData.tick && c.userData.tick(tg + k)); hens.forEach((h, k) => h.userData.peck && h.userData.peck(tg + k)); goats.forEach((g, k) => g.userData.tick && g.userData.tick(tg + k));
-      const tv = !night && st.traffic; traf.setVisible(tv); if (tv) traf.tick(tg, st.acts);
+      const tv = !night && st.traffic; traf.setVisible(tv); if (tv) traf.tick(tg, st.acts, cam);
       fx.begin();
       for (const [x, z, k] of st.dust) for (let q = 0; q < 90; q++) { const age = (tg * 0.8 + q / 90) % 1; fx.put(x - age * 5 * k + (h1(q) - 0.5) * 2, 0.2 + age * 1.4, z + (h1(q * 3) - 0.5) * 2.2, 0.4 + age * 1.6, 0.35 * (1 - age), '#d8c8a8'); }
       if (!night) for (let q = 0; q < 70; q++) { const w = (tg * 0.12 + q / 70) % 1; fx.put((h1(q) - 0.5) * 40, 0.2 + w * 1.2, (h1(q * 3) - 0.5) * 12, 0.3 + w * 0.6, 0.1 * (1 - w), '#d8ccb0'); }

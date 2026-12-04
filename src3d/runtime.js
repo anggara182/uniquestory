@@ -17,6 +17,7 @@ import * as O from './odol.js';
 import * as KR from './keriput.js';
 import * as N from './naskah.js';
 import * as SP from './simpang.js';
+import * as RAMAI from './ramai.js';
 
 export async function init(S) {
   const cfg = S.world3d, res = cfg.res || 0.667, W = Math.round(S.width * res), H = Math.round(S.height * res);
@@ -34,11 +35,14 @@ export async function init(S) {
   scene.traverse((m) => { const gp = m.isMesh && m.geometry && m.geometry.type === 'PlaneGeometry' && m.geometry.parameters;
     if (gp && gp.width * gp.height >= 10000 && Math.abs(m.rotation.x + Math.PI / 2) < 1e-3 && !Array.isArray(m.material)) {
       m.material = m.material.clone(); Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 }); } });
+  // Density system (src3d/ramai.js + bank.js): areas the set registered with RAMAI.area() are filled with props,
+  // activities and walkers; stories add areas / change the density with W.ramai().
+  const ram = RAMAI.runtime(scene), DENS = RAMAI.DENSITY;
   const post = makePost(renderer, scene, cam, W, H, { ao: 0, bloom: cfg.bloom ?? 0.26 });
   // ---- story-side extras available in every set: W.prop() (spawn any prop by key), W.motes() (dust in front of the
   // camera; disabled unless S.world3d.motes === true), W.grade() (override the set's colour grade). Props not requested in a frame are hidden.
   const hashN = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-  const lib = { THREE, KIT, P, Q, H: HD, L5, R, GAG, T, O, KR, N, S: SP }, props = new Map(), touched = new Set(), fx2 = KIT.particles(scene, 2000);
+  const lib = { THREE, KIT, P, Q, H: HD, L5, R, GAG, T, O, KR, N, S: SP, RAMAI }, props = new Map(), touched = new Set(), fx2 = KIT.particles(scene, 2000);
   let motesReq = null, gradeReq = null, lightReq = null, fxReq = []; const sunL = scene.children.find((o) => o.isDirectionalLight), hemiL = scene.children.find((o) => o.isHemisphereLight), base = {};
   const api = Object.create(set.api);
   api.prop = (key, make, { pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, visible = true } = {}) => {
@@ -52,6 +56,15 @@ export async function init(S) {
   api.light = (o) => { lightReq = o; };   // { sun: k, sunCol, hemi: k } — warm, high-contrast key for the 'rame' look
   api.fx = (cb) => { fxReq.push(cb); };   // cb(fx, tg): custom particles (fire, confetti, steam) from a story
   api.lib = lib;
+  // ---- camera corridor (kit.js corridor/block): every W.cam call samples the scene's whole camera path, so extras,
+  // dress props and traffic can stay out of the lens–subject corridor for the WHOLE shot (no popping) and fade if close.
+  let curSc = null, curBase = 0, corr = null, densReq = null; const storyAreas = new Set();
+  const safeK = () => { const sf = cam.userData.safe; return sf ? 1 / (sf.bottom - sf.top) : 1; };
+  if (set.api.cam) api.cam = (c, keys, lt) => { set.api.cam.call(api, c, keys, lt); if (curSc && Array.isArray(keys) && keys.length) corr = KIT.corridor(keys, curSc.dur || 0, curBase, c.aspect, safeK()); };
+  // W.ramai('padat'|'rame'|'normal'|'sepi'|'kosong'|0…1|false) = density for this frame (default S.world3d.ramai ?? 'rame');
+  // W.ramai(key, { x0, x1, z0, z1, front, kit, … }) = an extra story area (built once, shown in frames that call it).
+  api.ramai = (a, b) => { if (a === false) densReq = 0; else if (typeof a === 'number') densReq = a; else if (typeof a === 'string' && !b && a in DENS) densReq = DENS[a];
+    else if (typeof a === 'string' && b) { if (!ram.areas.some((x) => x.key === a)) ram.build({ ...b, key: a }, true); storyAreas.add(a); } };
   // ---- collision hitboxes (user rule 2026-12-04, "minimalisir clipping"): story actors are queued here and placed after
   // the scene's world() ran, once every W.prop of the frame exists. See resolveHits() below.
   const pend = [];
@@ -178,11 +191,12 @@ export async function init(S) {
     return { acts, hits };
   }
   function flushActors(tg, base) {
-    if (!pend.length) return; const { acts, hits } = resolveHits(tg); pend.length = 0; W3D.hits = hits;
+    if (!pend.length) return; const { acts, hits } = resolveHits(tg); pend.length = 0; W3D.hits = hits; lastActs = acts;
     if (hits.length && GUIDES) console.log(`[hitbox t=${tg.toFixed(2)}] ` + hits.join(' · '));
     for (const a of acts) set.api.actor.call(api, a.id, a.look, a.x, a.z, a.o.anim !== undefined && a.o.animBase === undefined ? { ...a.o, animBase: base } : a.o, a.y !== undefined ? { ...a.opt, y: a.y } : a.opt);
   }
-  const GUIDES = typeof location !== 'undefined' && /[?&]guides=/.test(location.search), NOCOL = typeof location !== 'undefined' && /[?&]nocollide/.test(location.search);
+  let lastActs = [];
+  const GUIDES = typeof location !== 'undefined' && /[?&]guides=/.test(location.search), NOCOL = typeof location !== 'undefined' && /[?&]nocollide/.test(location.search), NORAMAI = typeof location !== 'undefined' && /[?&]noramai/.test(location.search);
   const W3D = {
     set, mod, scene, cam, lib,
     /** render scene `sc` at local time lt into the 2D context (story units; ctx already scaled) */
@@ -190,8 +204,18 @@ export async function init(S) {
       const tg = (sc.start || 0) + lt;
       set.begin(); touched.clear(); motesReq = null; gradeReq = null; lightReq = null; fxReq = [];
       for (const o of lensHidden) o.visible = true; lensHidden.length = 0;
-      pend.length = 0; sc.world(api, lt, tg, sc, cam); flushActors(tg, tg - lt);
+      pend.length = 0; lastActs = []; curSc = sc; curBase = tg - lt; corr = null; densReq = null; storyAreas.clear();
+      sc.world(api, lt, tg, sc, cam);
+      cam.userData.corridor = corr; cam.userData.corrNow = corr ? KIT.corrNow(cam, cam.aspect, safeK()) : null;
+      flushActors(tg, tg - lt);
       set.end(tg, cam);
+      { const boxes = []; for (const [k, o] of props) if (touched.has(k) && o.visible) { const b = new THREE.Box3().setFromObject(o); if (!b.isEmpty() && b.max.x - b.min.x < 12 && b.max.z - b.min.z < 12) boxes.push(b); }
+        const dn = NORAMAI ? 0 : densReq ?? (cfg.ramai === false ? 0 : typeof cfg.ramai === 'number' ? cfg.ramai : DENS[cfg.ramai || 'rame']);
+        W3D.ramai = ram.update({ cam, corr, tg, density: dn, touched: storyAreas, actors: lastActs.map((a) => [a.x, a.z]), boxes });
+        if (GUIDES) console.log(`[ramai t=${tg.toFixed(2)}] props ${W3D.ramai.props} · people ${W3D.ramai.people} · out: corridor ${W3D.ramai.corridorOut} story ${W3D.ramai.storyOut} groups ${W3D.ramai.groupsOut} · density ${dn}`); }
+      // set extras (presets): fade smoothly by the corridor instead of popping (kit lensBlock only skips fully blocking ones)
+      for (const m of scene.children) { if (!m.userData.billboard || !m.userData.fade || m.userData.ramai || !(m.userData.bbRes < 600)) continue;
+        const a = m.visible && cam.userData.corrNow ? 1 - KIT.blockNow(cam, m.position.x, m.position.z, 0.3, KIT.CORR.LENS_PEOPLE) : 1; if (a < 0.999 || (m.userData.alpha ?? 1) < 0.999) m.userData.fade(a); }
       extras(tg);
       if (cfg.lensClear !== false) lensClear();
       if (sunL && !('k' in base)) { base.k = sunL.intensity; base.c = sunL.color.clone(); base.h = hemiL ? hemiL.intensity : 0; }

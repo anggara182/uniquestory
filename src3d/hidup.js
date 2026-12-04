@@ -4,7 +4,7 @@
 //   traffic(scene, routes, groundY)  → { tick(t, acts) }  motorbikes (+ riders), cars, horse carts along polylines;
 //        riders are pushed into `acts` as seated billboards (noLegs).
 import * as THREE from 'three';
-import { rng, MAT, texSet, tint } from './kit.js';
+import { rng, MAT, texSet, tint, blockAny } from './kit.js';
 import * as P from './props.js';
 import * as Q from './props2.js';
 
@@ -67,12 +67,19 @@ export function traffic(scene, routes, groundY, riderLooks) {
   routes.forEach((rt, ri) => { const segs = []; let L = 0; for (let i = 0; i < rt.pts.length - 1; i++) { const [ax, az] = rt.pts[i], [bx, bz] = rt.pts[i + 1], l = Math.hypot(bx - ax, bz - az); segs.push({ ax, az, bx, bz, l, L0: L }); L += l; }
     for (let k = 0; k < (rt.n || 3); k++) { const col = rt.col || ['#c8323a', '#2a5ab8', '#2a2a30', '#e8e8ea', '#2fa86a', '#e8c03a'][(ri * 3 + k) % 6]; const obj = rt.kind === 'mobil' ? Q.mobil(col) : rt.kind === 'delman' ? delman(col) : rt.kind === 'sepeda' ? sepeda(col) : P.motor(col); obj.rotation.z = 0; scene.add(obj); items.push({ obj, segs, L, off: k / (rt.n || 3), dir: k % 2 ? 1 : -1, speed: rt.speed || (rt.kind === 'mobil' ? 6 : rt.kind === 'delman' ? 2.2 : rt.kind === 'sepeda' ? 2.8 : 7), kind: rt.kind, id: `tr${ri}_${k}`, look: riderLooks[(ri * 5 + k) % riderLooks.length], lane: (k % 2 ? 1 : -1) * (rt.kind === 'mobil' ? 1.3 : 0.9) }); } });
   return {
-    setVisible(v) { for (const it of items) it.obj.visible = v; },
-    tick(t, acts) {
+    setVisible(v) { for (const it of items) { it.on = v; it.obj.visible = v; } },
+    // cam (optional): with a scene corridor (kit.corridor), a vehicle that would pass between the lens and the subject at
+    // any moment of the shot is kept off for the whole shot — no surprise crossing in front of the camera, no popping.
+    tick(t, acts, cam) {
+      const corr = cam && cam.userData.corridor;
       for (const it of items) {
-        let s = ((t * it.speed / it.L + it.off) % 1) * it.L; if (it.dir < 0) s = it.L - s;
-        const sg = it.segs.find((q) => s >= q.L0 && s <= q.L0 + q.l) || it.segs[it.segs.length - 1], u = (s - sg.L0) / sg.l, dx = (sg.bx - sg.ax) / sg.l * it.dir, dz = (sg.bz - sg.az) / sg.l * it.dir;
-        const x = sg.ax + (sg.bx - sg.ax) * u - dz * it.lane, z = sg.az + (sg.bz - sg.az) * u + dx * it.lane, y = groundY(x, z);
+        if (it.on === false) continue;
+        const at = (tt) => { let s = ((tt * it.speed / it.L + it.off) % 1) * it.L; if (it.dir < 0) s = it.L - s;
+          const sg = it.segs.find((q) => s >= q.L0 && s <= q.L0 + q.l) || it.segs[it.segs.length - 1], u = (s - sg.L0) / sg.l, dx = (sg.bx - sg.ax) / sg.l * it.dir, dz = (sg.bz - sg.az) / sg.l * it.dir;
+          return [sg.ax + (sg.bx - sg.ax) * u - dz * it.lane, sg.az + (sg.bz - sg.az) * u + dx * it.lane, dx, dz]; };
+        if (corr && blockAny(corr, at, it.kind === 'mobil' ? 1.6 : 0.9) > 0.25) { it.obj.visible = false; continue; }
+        it.obj.visible = true;
+        const [x, z, dx, dz] = at(t), y = groundY(x, z);
         it.obj.position.set(x, y, z); it.obj.rotation.y = it.kind === 'motor' ? Math.atan2(dx, dz) : Math.atan2(-dz, dx); if (it.obj.userData.tick) it.obj.userData.tick(t, true);
         if (it.kind !== 'mobil') acts.push({ id: it.id, look: it.look, x: x - (it.kind === 'delman' ? dx * 0.9 : dx * 0.25), z: z - (it.kind === 'delman' ? dz * 0.9 : dz * 0.25), y: y + (it.kind === 'delman' ? 1.05 : it.kind === 'sepeda' ? 0.45 : 0.55), h: 1.5, o: { noLegs: true, expr: 'smile', armL: 0.9, armR: 0.9 }, dir: [dx, dz] });
       }
