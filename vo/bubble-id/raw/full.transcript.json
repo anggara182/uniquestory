@@ -1,0 +1,1913 @@
+[
+  {
+    "language_code": "",
+    "language_probability": 1,
+    "text": "Plastik yang kamu pencet-pencet tiap Paket datang, awalnya dibikin buat ditempel di tembok. Paket datang. Isinya nggak penting. Yang penting Plop, plop, Ngaku. New Jersey, Amerika, sembilan belas lima puluh tujuh. Dua insinyur Al Fielding dan Marc Chavannes pengin bikin wallpaper kekinian. Bahannya dua lembar tirai kamar mandi. Dipres panas, udaranya kejebak, jadinya gelembang. Ditempel di tembok, kamar kamu jadi kayak dibungkus buat pindahan. Nggak laku, Zonk. Rencana dua, jadi penghangat rumah kaca, biar tanaman anget. Hasilnya Zonk lagi. Udah, nyerah aja. Tamat. Eh, belum. Sembilan belas lima puluh sembilan, IBM ngeluarin komputer baru. IBM empat belas nol satu. Gede. Mahal. Gampang rusak pas dikirim. Tim mereka kepikiran, gimana kalau komputernya dibungkus pakai gelembang dan berhasil. Pelanggan besar pertamanya, IBM. Wallpaper gagal, jadi bodoh giget bareng. Sekarang, dari HP sampai gelas kaca, semua dibungkus dia. Dan kamu, bonus mainan gratis. Jadi lain kali kamu meccahin gelembangnya satu satu, kamu lagi ngerusak wallpaper paling gagal dalam sejarah. Lanjutin aja. Plop.",
+    "words": [
+      {
+        "text": "Plastik",
+        "start": 0.28,
+        "end": 0.728,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 0.728,
+        "end": 0.76,
+        "type": "spacing"
+      },
+      {
+        "text": "yang",
+        "start": 0.76,
+        "end": 0.876,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 0.876,
+        "end": 0.876,
+        "type": "spacing"
+      },
+      {
+        "text": "kamu",
+        "start": 0.876,
+        "end": 1.069,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 1.069,
+        "end": 1.08,
+        "type": "spacing"
+      },
+      {
+        "text": "pencet-pencet",
+        "start": 1.08,
+        "end": 1.662,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 1.662,
+        "end": 1.67,
+        "type": "spacing"
+      },
+      {
+        "text": "tiap",
+        "start": 1.67,
+        "end": 1.88,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 1.88,
+        "end": 1.88,
+        "type": "spacing"
+      },
+      {
+        "text": "Paket",
+        "start": 1.88,
+        "end": 2.131,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 2.131,
+        "end": 2.15,
+        "type": "spacing"
+      },
+      {
+        "text": "datang,",
+        "start": 2.15,
+        "end": 2.686,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 2.686,
+        "end": 3.01,
+        "type": "spacing"
+      },
+      {
+        "text": "awalnya",
+        "start": 3.01,
+        "end": 3.389,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 3.389,
+        "end": 3.4,
+        "type": "spacing"
+      },
+      {
+        "text": "dibikin",
+        "start": 3.4,
+        "end": 3.716,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 3.716,
+        "end": 3.73,
+        "type": "spacing"
+      },
+      {
+        "text": "buat",
+        "start": 3.73,
+        "end": 3.927,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 3.927,
+        "end": 3.93,
+        "type": "spacing"
+      },
+      {
+        "text": "ditempel",
+        "start": 3.93,
+        "end": 4.349,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 4.349,
+        "end": 4.36,
+        "type": "spacing"
+      },
+      {
+        "text": "di",
+        "start": 4.36,
+        "end": 4.509,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 4.509,
+        "end": 4.52,
+        "type": "spacing"
+      },
+      {
+        "text": "tembok.",
+        "start": 4.52,
+        "end": 4.889,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 4.889,
+        "end": 5.24,
+        "type": "spacing"
+      },
+      {
+        "text": "Paket",
+        "start": 5.24,
+        "end": 5.608,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 5.608,
+        "end": 5.64,
+        "type": "spacing"
+      },
+      {
+        "text": "datang.",
+        "start": 5.64,
+        "end": 6.031,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 6.031,
+        "end": 6.36,
+        "type": "spacing"
+      },
+      {
+        "text": "Isinya",
+        "start": 6.36,
+        "end": 6.771,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 6.771,
+        "end": 7.16,
+        "type": "spacing"
+      },
+      {
+        "text": "nggak",
+        "start": 7.16,
+        "end": 7.359,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 7.359,
+        "end": 7.36,
+        "type": "spacing"
+      },
+      {
+        "text": "penting.",
+        "start": 7.36,
+        "end": 7.885,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 7.885,
+        "end": 8.2,
+        "type": "spacing"
+      },
+      {
+        "text": "Yang",
+        "start": 8.2,
+        "end": 8.374,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 8.374,
+        "end": 8.38,
+        "type": "spacing"
+      },
+      {
+        "text": "penting",
+        "start": 8.38,
+        "end": 8.797,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 8.797,
+        "end": 8.84,
+        "type": "spacing"
+      },
+      {
+        "text": "Plop,",
+        "start": 8.84,
+        "end": 9.199,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 9.199,
+        "end": 9.315,
+        "type": "spacing"
+      },
+      {
+        "text": "plop,",
+        "start": 9.315,
+        "end": 9.893,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 9.893,
+        "end": 9.93,
+        "type": "spacing"
+      },
+      {
+        "text": "Ngaku.",
+        "start": 9.93,
+        "end": 10.393,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 10.393,
+        "end": 10.73,
+        "type": "spacing"
+      },
+      {
+        "text": "New",
+        "start": 10.73,
+        "end": 10.947,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 10.947,
+        "end": 10.96,
+        "type": "spacing"
+      },
+      {
+        "text": "Jersey,",
+        "start": 10.96,
+        "end": 11.473,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 11.473,
+        "end": 11.474,
+        "type": "spacing"
+      },
+      {
+        "text": "Amerika,",
+        "start": 11.474,
+        "end": 12.112,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 12.112,
+        "end": 12.113,
+        "type": "spacing"
+      },
+      {
+        "text": "sembilan",
+        "start": 12.113,
+        "end": 12.514,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 12.514,
+        "end": 12.53,
+        "type": "spacing"
+      },
+      {
+        "text": "belas",
+        "start": 12.53,
+        "end": 12.801,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 12.801,
+        "end": 12.833,
+        "type": "spacing"
+      },
+      {
+        "text": "lima",
+        "start": 12.833,
+        "end": 13.015,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 13.015,
+        "end": 13.015,
+        "type": "spacing"
+      },
+      {
+        "text": "puluh",
+        "start": 13.015,
+        "end": 13.234,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 13.234,
+        "end": 13.25,
+        "type": "spacing"
+      },
+      {
+        "text": "tujuh.",
+        "start": 13.25,
+        "end": 13.636,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 13.636,
+        "end": 13.952,
+        "type": "spacing"
+      },
+      {
+        "text": "Dua",
+        "start": 13.952,
+        "end": 14.194,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 14.194,
+        "end": 14.21,
+        "type": "spacing"
+      },
+      {
+        "text": "insinyur",
+        "start": 14.21,
+        "end": 14.715,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 14.715,
+        "end": 14.76,
+        "type": "spacing"
+      },
+      {
+        "text": "Al",
+        "start": 14.76,
+        "end": 14.96,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 14.96,
+        "end": 14.992,
+        "type": "spacing"
+      },
+      {
+        "text": "Fielding",
+        "start": 14.992,
+        "end": 15.373,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 15.373,
+        "end": 15.41,
+        "type": "spacing"
+      },
+      {
+        "text": "dan",
+        "start": 15.41,
+        "end": 15.554,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 15.554,
+        "end": 15.57,
+        "type": "spacing"
+      },
+      {
+        "text": "Marc",
+        "start": 15.57,
+        "end": 15.85,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 15.85,
+        "end": 15.871,
+        "type": "spacing"
+      },
+      {
+        "text": "Chavannes",
+        "start": 15.871,
+        "end": 16.509,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 16.509,
+        "end": 16.831,
+        "type": "spacing"
+      },
+      {
+        "text": "pengin",
+        "start": 16.831,
+        "end": 17.06,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 17.06,
+        "end": 17.071,
+        "type": "spacing"
+      },
+      {
+        "text": "bikin",
+        "start": 17.071,
+        "end": 17.322,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 17.322,
+        "end": 17.34,
+        "type": "spacing"
+      },
+      {
+        "text": "wallpaper",
+        "start": 17.34,
+        "end": 17.794,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 17.794,
+        "end": 17.81,
+        "type": "spacing"
+      },
+      {
+        "text": "kekinian.",
+        "start": 17.81,
+        "end": 18.424,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 18.424,
+        "end": 18.91,
+        "type": "spacing"
+      },
+      {
+        "text": "Bahannya",
+        "start": 18.91,
+        "end": 19.474,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 19.474,
+        "end": 19.87,
+        "type": "spacing"
+      },
+      {
+        "text": "dua",
+        "start": 19.87,
+        "end": 20.078,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 20.078,
+        "end": 20.11,
+        "type": "spacing"
+      },
+      {
+        "text": "lembar",
+        "start": 20.11,
+        "end": 20.427,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 20.427,
+        "end": 20.44,
+        "type": "spacing"
+      },
+      {
+        "text": "tirai",
+        "start": 20.44,
+        "end": 20.718,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 20.718,
+        "end": 20.75,
+        "type": "spacing"
+      },
+      {
+        "text": "kamar",
+        "start": 20.75,
+        "end": 20.987,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 20.987,
+        "end": 21,
+        "type": "spacing"
+      },
+      {
+        "text": "mandi.",
+        "start": 21,
+        "end": 21.595,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 21.595,
+        "end": 21.64,
+        "type": "spacing"
+      },
+      {
+        "text": "Dipres",
+        "start": 21.64,
+        "end": 22.057,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 22.057,
+        "end": 22.11,
+        "type": "spacing"
+      },
+      {
+        "text": "panas,",
+        "start": 22.11,
+        "end": 22.662,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 22.662,
+        "end": 22.99,
+        "type": "spacing"
+      },
+      {
+        "text": "udaranya",
+        "start": 22.99,
+        "end": 23.474,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 23.474,
+        "end": 23.49,
+        "type": "spacing"
+      },
+      {
+        "text": "kejebak,",
+        "start": 23.49,
+        "end": 24.028,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 24.028,
+        "end": 24.33,
+        "type": "spacing"
+      },
+      {
+        "text": "jadinya",
+        "start": 24.33,
+        "end": 24.849,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 24.849,
+        "end": 25.14,
+        "type": "spacing"
+      },
+      {
+        "text": "gelembang.",
+        "start": 25.14,
+        "end": 25.78,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 25.78,
+        "end": 26.19,
+        "type": "spacing"
+      },
+      {
+        "text": "Ditempel",
+        "start": 26.19,
+        "end": 26.666,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 26.666,
+        "end": 26.68,
+        "type": "spacing"
+      },
+      {
+        "text": "di",
+        "start": 26.68,
+        "end": 26.796,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 26.796,
+        "end": 26.8,
+        "type": "spacing"
+      },
+      {
+        "text": "tembok,",
+        "start": 26.8,
+        "end": 27.264,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 27.264,
+        "end": 27.53,
+        "type": "spacing"
+      },
+      {
+        "text": "kamar",
+        "start": 27.53,
+        "end": 27.773,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 27.773,
+        "end": 27.785,
+        "type": "spacing"
+      },
+      {
+        "text": "kamu",
+        "start": 27.785,
+        "end": 28.013,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 28.013,
+        "end": 28.025,
+        "type": "spacing"
+      },
+      {
+        "text": "jadi",
+        "start": 28.025,
+        "end": 28.213,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 28.213,
+        "end": 28.213,
+        "type": "spacing"
+      },
+      {
+        "text": "kayak",
+        "start": 28.213,
+        "end": 28.365,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 28.365,
+        "end": 28.365,
+        "type": "spacing"
+      },
+      {
+        "text": "dibungkus",
+        "start": 28.365,
+        "end": 28.813,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 28.813,
+        "end": 28.824,
+        "type": "spacing"
+      },
+      {
+        "text": "buat",
+        "start": 28.824,
+        "end": 29.052,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 29.052,
+        "end": 29.064,
+        "type": "spacing"
+      },
+      {
+        "text": "pindahan.",
+        "start": 29.064,
+        "end": 29.589,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 29.589,
+        "end": 29.88,
+        "type": "spacing"
+      },
+      {
+        "text": "Nggak",
+        "start": 29.88,
+        "end": 30.119,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 30.119,
+        "end": 30.14,
+        "type": "spacing"
+      },
+      {
+        "text": "laku,",
+        "start": 30.14,
+        "end": 30.499,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 30.499,
+        "end": 30.823,
+        "type": "spacing"
+      },
+      {
+        "text": "Zonk.",
+        "start": 30.823,
+        "end": 31.168,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 31.168,
+        "end": 31.61,
+        "type": "spacing"
+      },
+      {
+        "text": "Rencana",
+        "start": 31.61,
+        "end": 32.011,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 32.011,
+        "end": 32.022,
+        "type": "spacing"
+      },
+      {
+        "text": "dua,",
+        "start": 32.022,
+        "end": 32.367,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 32.367,
+        "end": 32.662,
+        "type": "spacing"
+      },
+      {
+        "text": "jadi",
+        "start": 32.662,
+        "end": 32.925,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 32.925,
+        "end": 32.925,
+        "type": "spacing"
+      },
+      {
+        "text": "penghangat",
+        "start": 32.925,
+        "end": 33.35,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 33.35,
+        "end": 33.382,
+        "type": "spacing"
+      },
+      {
+        "text": "rumah",
+        "start": 33.382,
+        "end": 33.624,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 33.624,
+        "end": 33.64,
+        "type": "spacing"
+      },
+      {
+        "text": "kaca,",
+        "start": 33.64,
+        "end": 34.034,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 34.034,
+        "end": 34.341,
+        "type": "spacing"
+      },
+      {
+        "text": "biar",
+        "start": 34.341,
+        "end": 34.577,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 34.577,
+        "end": 34.59,
+        "type": "spacing"
+      },
+      {
+        "text": "tanaman",
+        "start": 34.59,
+        "end": 34.949,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 34.949,
+        "end": 34.981,
+        "type": "spacing"
+      },
+      {
+        "text": "anget.",
+        "start": 34.981,
+        "end": 35.321,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 35.321,
+        "end": 35.62,
+        "type": "spacing"
+      },
+      {
+        "text": "Hasilnya",
+        "start": 35.62,
+        "end": 36.422,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 36.422,
+        "end": 36.55,
+        "type": "spacing"
+      },
+      {
+        "text": "Zonk",
+        "start": 36.55,
+        "end": 36.889,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 36.889,
+        "end": 36.9,
+        "type": "spacing"
+      },
+      {
+        "text": "lagi.",
+        "start": 36.9,
+        "end": 37.336,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 37.336,
+        "end": 37.7,
+        "type": "spacing"
+      },
+      {
+        "text": "Udah,",
+        "start": 37.7,
+        "end": 38.047,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 38.047,
+        "end": 38.34,
+        "type": "spacing"
+      },
+      {
+        "text": "nyerah",
+        "start": 38.34,
+        "end": 38.708,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 38.708,
+        "end": 38.74,
+        "type": "spacing"
+      },
+      {
+        "text": "aja.",
+        "start": 38.74,
+        "end": 39.036,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 39.036,
+        "end": 39.54,
+        "type": "spacing"
+      },
+      {
+        "text": "Tamat.",
+        "start": 39.54,
+        "end": 40.138,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 40.138,
+        "end": 40.18,
+        "type": "spacing"
+      },
+      {
+        "text": "Eh,",
+        "start": 40.18,
+        "end": 40.698,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 40.698,
+        "end": 40.74,
+        "type": "spacing"
+      },
+      {
+        "text": "belum.",
+        "start": 40.74,
+        "end": 41.536,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 41.536,
+        "end": 41.62,
+        "type": "spacing"
+      },
+      {
+        "text": "Sembilan",
+        "start": 41.62,
+        "end": 42.023,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 42.023,
+        "end": 42.04,
+        "type": "spacing"
+      },
+      {
+        "text": "belas",
+        "start": 42.04,
+        "end": 42.249,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 42.249,
+        "end": 42.26,
+        "type": "spacing"
+      },
+      {
+        "text": "lima",
+        "start": 42.26,
+        "end": 42.496,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 42.496,
+        "end": 42.51,
+        "type": "spacing"
+      },
+      {
+        "text": "puluh",
+        "start": 42.51,
+        "end": 42.677,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 42.677,
+        "end": 42.677,
+        "type": "spacing"
+      },
+      {
+        "text": "sembilan,",
+        "start": 42.677,
+        "end": 43.255,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 43.255,
+        "end": 43.53,
+        "type": "spacing"
+      },
+      {
+        "text": "IBM",
+        "start": 43.53,
+        "end": 43.928,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 43.928,
+        "end": 43.94,
+        "type": "spacing"
+      },
+      {
+        "text": "ngeluarin",
+        "start": 43.94,
+        "end": 44.387,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 44.387,
+        "end": 44.42,
+        "type": "spacing"
+      },
+      {
+        "text": "komputer",
+        "start": 44.42,
+        "end": 44.787,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 44.787,
+        "end": 44.82,
+        "type": "spacing"
+      },
+      {
+        "text": "baru.",
+        "start": 44.82,
+        "end": 45.232,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 45.232,
+        "end": 45.52,
+        "type": "spacing"
+      },
+      {
+        "text": "IBM",
+        "start": 45.52,
+        "end": 45.986,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 45.986,
+        "end": 46.02,
+        "type": "spacing"
+      },
+      {
+        "text": "empat",
+        "start": 46.02,
+        "end": 46.302,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 46.302,
+        "end": 46.335,
+        "type": "spacing"
+      },
+      {
+        "text": "belas",
+        "start": 46.335,
+        "end": 46.622,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 46.622,
+        "end": 46.654,
+        "type": "spacing"
+      },
+      {
+        "text": "nol",
+        "start": 46.654,
+        "end": 46.862,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 46.862,
+        "end": 46.894,
+        "type": "spacing"
+      },
+      {
+        "text": "satu.",
+        "start": 46.894,
+        "end": 47.333,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 47.333,
+        "end": 47.614,
+        "type": "spacing"
+      },
+      {
+        "text": "Gede.",
+        "start": 47.614,
+        "end": 48.369,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 48.369,
+        "end": 48.44,
+        "type": "spacing"
+      },
+      {
+        "text": "Mahal.",
+        "start": 48.44,
+        "end": 49.071,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 49.071,
+        "end": 49.373,
+        "type": "spacing"
+      },
+      {
+        "text": "Gampang",
+        "start": 49.373,
+        "end": 49.751,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 49.751,
+        "end": 49.773,
+        "type": "spacing"
+      },
+      {
+        "text": "rusak",
+        "start": 49.773,
+        "end": 50.06,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 50.06,
+        "end": 50.092,
+        "type": "spacing"
+      },
+      {
+        "text": "pas",
+        "start": 50.092,
+        "end": 50.247,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 50.247,
+        "end": 50.26,
+        "type": "spacing"
+      },
+      {
+        "text": "dikirim.",
+        "start": 50.26,
+        "end": 50.816,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 50.816,
+        "end": 51.132,
+        "type": "spacing"
+      },
+      {
+        "text": "Tim",
+        "start": 51.132,
+        "end": 51.327,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 51.327,
+        "end": 51.34,
+        "type": "spacing"
+      },
+      {
+        "text": "mereka",
+        "start": 51.34,
+        "end": 51.635,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 51.635,
+        "end": 51.635,
+        "type": "spacing"
+      },
+      {
+        "text": "kepikiran,",
+        "start": 51.635,
+        "end": 52.336,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 52.336,
+        "end": 52.62,
+        "type": "spacing"
+      },
+      {
+        "text": "gimana",
+        "start": 52.62,
+        "end": 52.939,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 52.939,
+        "end": 52.971,
+        "type": "spacing"
+      },
+      {
+        "text": "kalau",
+        "start": 52.971,
+        "end": 53.246,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 53.246,
+        "end": 53.246,
+        "type": "spacing"
+      },
+      {
+        "text": "komputernya",
+        "start": 53.246,
+        "end": 53.723,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 53.723,
+        "end": 53.723,
+        "type": "spacing"
+      },
+      {
+        "text": "dibungkus",
+        "start": 53.723,
+        "end": 54.139,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 54.139,
+        "end": 54.17,
+        "type": "spacing"
+      },
+      {
+        "text": "pakai",
+        "start": 54.17,
+        "end": 54.547,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 54.547,
+        "end": 54.81,
+        "type": "spacing"
+      },
+      {
+        "text": "gelembang",
+        "start": 54.81,
+        "end": 55.634,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 55.634,
+        "end": 55.77,
+        "type": "spacing"
+      },
+      {
+        "text": "dan",
+        "start": 55.77,
+        "end": 55.934,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 55.934,
+        "end": 55.95,
+        "type": "spacing"
+      },
+      {
+        "text": "berhasil.",
+        "start": 55.95,
+        "end": 56.656,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 56.656,
+        "end": 56.89,
+        "type": "spacing"
+      },
+      {
+        "text": "Pelanggan",
+        "start": 56.89,
+        "end": 57.338,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 57.338,
+        "end": 57.37,
+        "type": "spacing"
+      },
+      {
+        "text": "besar",
+        "start": 57.37,
+        "end": 57.614,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 57.614,
+        "end": 57.63,
+        "type": "spacing"
+      },
+      {
+        "text": "pertamanya,",
+        "start": 57.63,
+        "end": 58.307,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 58.307,
+        "end": 58.57,
+        "type": "spacing"
+      },
+      {
+        "text": "IBM.",
+        "start": 58.57,
+        "end": 59.585,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 59.585,
+        "end": 59.69,
+        "type": "spacing"
+      },
+      {
+        "text": "Wallpaper",
+        "start": 59.69,
+        "end": 60.298,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 60.298,
+        "end": 60.33,
+        "type": "spacing"
+      },
+      {
+        "text": "gagal,",
+        "start": 60.33,
+        "end": 61.028,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 61.028,
+        "end": 61.05,
+        "type": "spacing"
+      },
+      {
+        "text": "jadi",
+        "start": 61.05,
+        "end": 61.418,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 61.418,
+        "end": 61.45,
+        "type": "spacing"
+      },
+      {
+        "text": "bodoh",
+        "start": 61.45,
+        "end": 61.652,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 61.652,
+        "end": 61.652,
+        "type": "spacing"
+      },
+      {
+        "text": "giget",
+        "start": 61.652,
+        "end": 61.918,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 61.918,
+        "end": 61.93,
+        "type": "spacing"
+      },
+      {
+        "text": "bareng.",
+        "start": 61.93,
+        "end": 62.43,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 62.43,
+        "end": 62.77,
+        "type": "spacing"
+      },
+      {
+        "text": "Sekarang,",
+        "start": 62.77,
+        "end": 63.484,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 63.484,
+        "end": 63.8,
+        "type": "spacing"
+      },
+      {
+        "text": "dari",
+        "start": 63.8,
+        "end": 64.073,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 64.073,
+        "end": 64.085,
+        "type": "spacing"
+      },
+      {
+        "text": "HP",
+        "start": 64.085,
+        "end": 64.351,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 64.351,
+        "end": 64.405,
+        "type": "spacing"
+      },
+      {
+        "text": "sampai",
+        "start": 64.405,
+        "end": 64.633,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 64.633,
+        "end": 64.644,
+        "type": "spacing"
+      },
+      {
+        "text": "gelas",
+        "start": 64.644,
+        "end": 64.936,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 64.936,
+        "end": 64.97,
+        "type": "spacing"
+      },
+      {
+        "text": "kaca,",
+        "start": 64.97,
+        "end": 65.513,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 65.513,
+        "end": 65.77,
+        "type": "spacing"
+      },
+      {
+        "text": "semua",
+        "start": 65.77,
+        "end": 66.098,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 66.098,
+        "end": 66.098,
+        "type": "spacing"
+      },
+      {
+        "text": "dibungkus",
+        "start": 66.098,
+        "end": 66.531,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 66.531,
+        "end": 66.563,
+        "type": "spacing"
+      },
+      {
+        "text": "dia.",
+        "start": 66.563,
+        "end": 67.01,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 67.01,
+        "end": 67.283,
+        "type": "spacing"
+      },
+      {
+        "text": "Dan",
+        "start": 67.283,
+        "end": 67.55,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 67.55,
+        "end": 67.603,
+        "type": "spacing"
+      },
+      {
+        "text": "kamu,",
+        "start": 67.603,
+        "end": 68.065,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 68.065,
+        "end": 68.38,
+        "type": "spacing"
+      },
+      {
+        "text": "bonus",
+        "start": 68.38,
+        "end": 68.696,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 68.696,
+        "end": 68.73,
+        "type": "spacing"
+      },
+      {
+        "text": "mainan",
+        "start": 68.73,
+        "end": 69.09,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 69.09,
+        "end": 69.122,
+        "type": "spacing"
+      },
+      {
+        "text": "gratis.",
+        "start": 69.122,
+        "end": 69.818,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 69.818,
+        "end": 70.081,
+        "type": "spacing"
+      },
+      {
+        "text": "Jadi",
+        "start": 70.081,
+        "end": 70.397,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 70.397,
+        "end": 70.41,
+        "type": "spacing"
+      },
+      {
+        "text": "lain",
+        "start": 70.41,
+        "end": 70.63,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 70.63,
+        "end": 70.641,
+        "type": "spacing"
+      },
+      {
+        "text": "kali",
+        "start": 70.641,
+        "end": 70.929,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 70.929,
+        "end": 70.961,
+        "type": "spacing"
+      },
+      {
+        "text": "kamu",
+        "start": 70.961,
+        "end": 71.19,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 71.19,
+        "end": 71.201,
+        "type": "spacing"
+      },
+      {
+        "text": "meccahin",
+        "start": 71.201,
+        "end": 71.569,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 71.569,
+        "end": 71.601,
+        "type": "spacing"
+      },
+      {
+        "text": "gelembangnya",
+        "start": 71.601,
+        "end": 72.129,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 72.129,
+        "end": 72.16,
+        "type": "spacing"
+      },
+      {
+        "text": "satu",
+        "start": 72.16,
+        "end": 72.412,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 72.412,
+        "end": 72.43,
+        "type": "spacing"
+      },
+      {
+        "text": "satu,",
+        "start": 72.43,
+        "end": 72.916,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 72.916,
+        "end": 73.18,
+        "type": "spacing"
+      },
+      {
+        "text": "kamu",
+        "start": 73.18,
+        "end": 73.429,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 73.429,
+        "end": 73.44,
+        "type": "spacing"
+      },
+      {
+        "text": "lagi",
+        "start": 73.44,
+        "end": 73.647,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 73.647,
+        "end": 73.65,
+        "type": "spacing"
+      },
+      {
+        "text": "ngerusak",
+        "start": 73.65,
+        "end": 74.012,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 74.012,
+        "end": 74.03,
+        "type": "spacing"
+      },
+      {
+        "text": "wallpaper",
+        "start": 74.03,
+        "end": 74.469,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 74.469,
+        "end": 74.48,
+        "type": "spacing"
+      },
+      {
+        "text": "paling",
+        "start": 74.48,
+        "end": 74.804,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 74.804,
+        "end": 74.82,
+        "type": "spacing"
+      },
+      {
+        "text": "gagal",
+        "start": 74.82,
+        "end": 75.168,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 75.168,
+        "end": 75.2,
+        "type": "spacing"
+      },
+      {
+        "text": "dalam",
+        "start": 75.2,
+        "end": 75.429,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 75.429,
+        "end": 75.44,
+        "type": "spacing"
+      },
+      {
+        "text": "sejarah.",
+        "start": 75.44,
+        "end": 76.123,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 76.123,
+        "end": 76.48,
+        "type": "spacing"
+      },
+      {
+        "text": "Lanjutin",
+        "start": 76.48,
+        "end": 76.928,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 76.928,
+        "end": 76.96,
+        "type": "spacing"
+      },
+      {
+        "text": "aja.",
+        "start": 76.96,
+        "end": 77.366,
+        "type": "word"
+      },
+      {
+        "text": " ",
+        "start": 77.366,
+        "end": 77.68,
+        "type": "spacing"
+      },
+      {
+        "text": "Plop.",
+        "start": 77.68,
+        "end": 78.277,
+        "type": "word"
+      }
+    ],
+    "transcription_id": "c8704a93721d573235df",
+    "audio_duration_secs": 78.277
+  }
+]
