@@ -150,9 +150,14 @@
 
   // 5 · test 1: NS1 antigen (in the lab)
   sc3({ id: 'ns1', text: 'Pertama, tes NS satu. Ini nyari jejak protein si virus. Bisa ketauan dari hari pertama, sampai sekitar hari kelima *demam*.',
-    world(W, lt, tg, sc, cam) { W.preset('lab', lt, tg, {}); W.actor('lbx', { robe: '#f4f4f0', outfit: 'robe', hat: 'kerudung', hatColor: '#c83a6a' }, 70.6, 0.4, { expr: lt > sc.wt('protein') ? 'smile' : 'calm', hold: 'paper', armR: 1.3 }, { y: 0.02, dir: [-0.3, 1], res: 640 });
+    world(W, lt, tg, sc, cam) { W.preset('lab', lt, tg, {});
+      // the room floor sits at the terrain height and z-fights with the yard ground: lay a tiled floor just above it
+      W.prop('labFloor', (L) => { const T = L.THREE, cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = '#d6dad6'; c.fillRect(0, 0, 256, 256); c.strokeStyle = '#b4bab6'; c.lineWidth = 4; c.strokeRect(2, 2, 252, 252);
+        for (let i = 0; i < 260; i++) { const h = ((i * 9301 + 49297) % 233280) / 233280, q = ((i * 4093 + 7919) % 1000) / 1000; c.fillStyle = q > 0.5 ? 'rgba(120,128,124,.35)' : 'rgba(255,255,255,.4)'; c.fillRect(h * 256, q * 256, 2, 2); }
+        const tx = new T.CanvasTexture(cv); tx.wrapS = tx.wrapT = T.RepeatWrapping; tx.repeat.set(10, 14); tx.colorSpace = T.SRGBColorSpace;
+        const m = new T.Mesh(new T.PlaneGeometry(10.2, 14), new T.MeshStandardMaterial({ map: tx, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; const g = new T.Group(); g.add(m); return g; }, { pos: [70, 0.012, 3] }); W.actor('lbx', { robe: '#f4f4f0', outfit: 'robe', hat: 'kerudung', hatColor: '#c83a6a' }, 70.6, 0.4, { expr: lt > sc.wt('protein') ? 'smile' : 'calm', hold: 'paper', armR: 1.3 }, { y: 0.02, dir: [-0.3, 1], res: 640 });
       virusP(W, 'vlab', [69.6, 0.95 + Math.sin(tg * 3) * 0.05, 0.2], 0.55);
-      W.focus(70, 0, 8); W.cam(cam, [k(0, [70.0, 1.5, 3.6], [70.1, 1.25, 0.2], 54), k(sc.dur, [70.1, 1.5, 3.2], [70.1, 1.3, 0.2], 50)], lt); },
+      W.focus(70, 0, 8); W.cam(cam, [k(0, [70.0, 1.2, 3.6], [70.1, 1.32, 0.2], 54), k(sc.dur, [70.1, 1.2, 3.2], [70.1, 1.36, 0.2], 50)], lt); },
     ov(ctx, lt, p, sc) { const a = fade(lt, sc.wt('NS')); if (a <= 0) return; ctx.save(); ctx.translate(0, (1 - a) * 20); panel(ctx, a, 100, 240, 880, 400); ctx.globalAlpha = a; root.C3D.kicker(ctx, 140, 295, 'TES 1 · NS1', 'gold');
       const b = fade(lt, sc.wt('Ini')); ctx.globalAlpha = a * b; ctx.font = '800 40px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('Nyari protein si virus', 140, 370);
       const c = fade(lt, sc.wt('ketauan')); ctx.globalAlpha = a * c; for (let i = 0; i < 7; i++) { const x = 140 + i * 114, on = i < 5 && lt > sc.wt('pertama', 1) + (i / 4) * Math.max(0.2, sc.wt('kelima') - sc.wt('pertama', 1)) - 0.1;
