@@ -52,7 +52,7 @@ WORLD = {
  'satuan': "base(W, lt, tg); const GD = { x: X, z: Z - 1.2 };"
    "for (let i = 0; i < 2; i++) W.actor('s' + i, LK.SCI[i], X - 0.9 + i * 1.8, Z - 0.4, { expr: lt > sc.wt('bercanda') ? 'laugh' : 'calm', anim: [{ t: 0, a: i ? 'write' : 'thinking' }, { t: sc.wt('bercanda'), a: 'laughBig' }, { t: sc.wt('pisang'), a: i ? 'clap' : 'pointUp' }] }, { h: 1.62, dir: [i ? -0.4 : 0.4, 1] });"
    "pis(W, 'pS', [X, 0.02, GD.z - 0.4], 3.0, { look: 0.3, brow: 0.6, eyes: 0 }, 0);"
-   "board(W, 'bed', 'BANANA EQUIVALENT DOSE', [X, 3.0, GD.z], pop(sc, lt, 'banana'), { ...YEL, w: 2.1, font: 'bold 40px Arial' });"
+   "board(W, 'bed', 'BANANA EQUIVALENT DOSE', [X, 3.0, GD.z], pop(sc, lt, 'banana'), { ...YEL, w: 1.75, font: 'bold 31px Arial' });"
    "board(W, 'sp', '1 SATUAN = 1 🍌', [X, 2.45, GD.z], pop(sc, lt, 'pisang'), { ...WHT, w: 1.7, font: 'bold 50px Arial' });"
    "const A = { x: X, z: Z - 0.6, y: 0, h: 2.6, size: 3.8, az: 2, el: 10, mm: 45 }; hold(W, cam, lt, sc, A, 3.4);",
  'angka': "base(W, lt, tg);"

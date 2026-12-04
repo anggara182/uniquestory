@@ -17,10 +17,10 @@ HELPERS = open('/home/user/uniquestory/gen/minggu_helpers.txt').read() + r"""
     TUK: [{ robe: '#3a5a8a', outfit: 'shirt', hat: 'worker', bottom: '#2a2a30' }, { robe: '#c86a2a', outfit: 'tee', hat: 'worker', bottom: '#2a2a30' }],
     WARGA: [{ robe: '#f2f0e8', outfit: 'tee', hair: 'side', hairColor: '#2a2022', bottom: '#3a3a42' }, { robe: '#c83a6a', outfit: 'dress', hat: 'kerudung', hatColor: '#f2e8d8' }, { robe: '#3a6ab8', outfit: 'shirt', hat: 'peci', bottom: '#2a2a30' }, { robe: '#2fa86a', outfit: 'tee', hair: 'mop', bottom: '#2f2f38' }, { robe: '#e8b84a', outfit: 'dress', hair: 'bun', hairColor: '#2a2022' }],
   };
-  const MZ = 345, FZ = 60, FX = 3.2;
-  const city = (W, lt, tg) => { W.era('now'); W.clearEast(); W.preset('jalan', lt, tg); rame(W, { sun: 4.4 }); const m = W.prop('monas', (L) => L.MG.monas(), { pos: [0, 0, MZ] }); if (m.userData.set) m.userData.set({ glow: 0.9 }); };
+  const MZ = 300, FZ = 60, FX = 3.2;
+  const city = (W, lt, tg) => { W.era('now'); W.clearEast(); W.preset('jalan', lt, tg); rame(W, { sun: 4.4 }); const m = W.prop('monas', (L) => L.MG.monas(), { pos: [0, 0, MZ] }); if (m.userData.set) m.userData.set({ glow: 0.9 }); W.prop('flame', (L) => L.MG.monas(), { pos: [FX, -400, FZ], scale: 0.001 }); };
   // the gold flame "landed" on the east lane: the whole monument sunk 117 m so only the flame sticks out of the road
-  const api = (W, lt, tg, glow = 0.35) => { W.era('now'); W.clearEast(); W.preset('jalan', lt, tg); rame(W, { sun: 4.4 }); const f = W.prop('flame', (L) => L.MG.monas(), { pos: [FX, -116.9, FZ], scale: 1 }); if (f.userData.set) f.userData.set({ glow }); W.focus(FX + 2, FZ - 4, 16); };
+  const api = (W, lt, tg, glow = 0.35) => { W.era('now'); W.clearEast(); W.preset('jalan', lt, tg); rame(W, { sun: 4.4 }); W.prop('monas', (L) => L.MG.monas(), { pos: [0, -400, MZ], scale: 0.001 }); const f = W.prop('flame', (L) => L.MG.monas(), { pos: [FX, -116.9, FZ], scale: 1 }); if (f.userData.set) f.userData.set({ glow }); W.focus(FX + 2, FZ - 4, 16); };
   const gold = (W, key, n, pos, s, ry = 0) => W.prop(key, (L) => L.MG.emas(n), { pos, rot: [0, ry, 0], scale: s });
   const kamu = (W, x, z, o, dir = [0, 1]) => W.actor('kamu', LK.KAMU, x, z, o, { h: 1.5, dir });
 """
@@ -29,14 +29,14 @@ WORLD = {
    "kamu(W, X, Z, { expr: lt > sc.wt('nyolong') ? 'shock' : lt > sc.wt('kilo') ? 'shock' : 'sleepy', anim: [{ t: 0, a: 'tapFoot' }, { t: sc.wt('kilo'), a: 'startle' }, { t: sc.wt('satpam'), a: 'lookAround' }, { t: sc.wt('nyolong'), a: 'pointUp' }], sweat: 0.6 }, [0, -1]);"
    "board(W, 'kg', '50 KG EMAS 🪙', [0, 104, MZ - 8], pop(sc, lt, 'kilo') * 12, { ...YEL, w: 1.7, ry: Math.PI });"
    "board(W, 'sp', 'SATPAM: 0', [X, 2.6, Z + 1.4], pop(sc, lt, 'satpam'), { ...RED, w: 1.4, ry: Math.PI });"
-   "W.focus(X, Z + 4, 16); const A = { x: 0, z: MZ, y: 98, h: 32, size: 42, az: 180, el: 2, mm: 50 }, B = { x: X, z: Z + 0.4, y: 0, h: 2.2, size: 3.2, az: 186, el: 6, mm: 40 };"
+   "W.focus(X, Z + 4, 16); const A = { x: 0, z: MZ, y: 98, h: 32, size: 42, az: 168, el: 4, mm: 50 }, B = { x: X, z: Z + 0.4, y: 0, h: 2.2, size: 3.2, az: 186, el: 6, mm: 40 };"
    "holdMove(W, cam, lt, sc, A, B, sc.wt('satpam'), null, 3.6);",
  'tugu': "city(W, lt, tg); const X = 5.0, Z = 30;"
    "kamu(W, X, Z, { expr: 'smile', anim: [{ t: 0, a: 'phone' }, { t: sc.wt('foto'), a: 'wave' }, { t: sc.wt('pucuknya'), a: 'thinking' }] }, [0.1, -1]);"
    "board(W, 'tg', 'MONAS · 132 M', [X, 2.8, Z + 1.4], pop(sc, lt, 'Monas') * out(sc, lt, 'Kamu'), { ...NAVY, w: 1.8, ry: Math.PI });"
    "board(W, 'pc', 'PUCUKNYA? 👆', [X, 2.8, Z + 1.4], pop(sc, lt, 'pucuknya'), { ...YEL, w: 1.6, ry: Math.PI });"
-   "W.focus(X, Z + 4, 16); const A = { x: X, z: Z, y: 0, h: 2.0, size: 3.0, az: 184, el: 7, mm: 40 }, B = { x: 0, z: MZ, y: 80, h: 50, size: 60, az: 180, el: 2, mm: 50 };"
-   "holdMove(W, cam, lt, sc, A, B, sc.wt('pucuknya'), null, 60);",
+   "W.focus(X, Z + 4, 16); const A = { x: X, z: Z, y: 0, h: 2.0, size: 3.0, az: 184, el: 7, mm: 40 }, B = { x: 0, z: MZ, y: 96, h: 36, size: 46, az: 180, el: 2, mm: 50 };"
+   "W.cam(cam, [W.shot({ t: 0, ...A }), W.shot({ t: sc.wt('pucuknya') - 0.8, ...A, size: 2.8 }), W.shot({ t: sc.wt('pucuknya') + 0.8, ...A, size: 4.2, lift: 0.6 }), W.shot({ t: sc.dur, ...A, size: 4.4, lift: 0.6 })], lt);",
  'api': "api(W, lt, tg, 0.3); const X = FX, Z = FZ - 4.8;"
    "kamu(W, X, Z, { expr: 'shock', anim: [{ t: 0, a: 'lookAround' }, { t: sc.wt('perunggu'), a: 'point' }, { t: sc.wt('ton'), a: 'recoil' }] }, [0, -1]);"
    "for (let i = 0; i < 3; i++) W.actor('w' + i, LK.WARGA[i], X + [-1.3, 1.2, -0.6][i], Z + [0.5, 0.7, 1.3][i], { expr: 'shock', anim: ['phone', 'pointUp', 'startle'][i] }, { h: 1.6, dir: [0, -1] });"
@@ -76,12 +76,10 @@ WORLD = {
    "board(W, 'kg50', '≈ 50 KG', [X, 2.7, Z + 0.3], pop(sc, lt, 'ditambahin'), { ...YEL, w: 1.3, ry: Math.PI });"
    "W.focus(X, Z, 14); const A = { x: X + 0.4, z: Z + 0.3, y: 0, h: 2.4, size: 3.8, az: 178, el: 9, mm: 45 }, B = { x: FX + 1.0, z: FZ - 1.0, y: 0, h: 15, size: 16, az: 178, el: 6, mm: 35 };"
    "holdMove(W, cam, lt, sc, A, B, sc.wt('ditambahin'), null, 17);",
- 'nyolong': "city(W, lt, tg); const X = 5.0, Z = 30;"
-   "kamu(W, X, Z, { expr: lt > sc.wt('lagi') ? 'shock' : 'thinking', anim: [{ t: 0, a: 'thinking' }, { t: sc.wt('Pelataran'), a: 'pointUp' }, { t: sc.wt('lagi'), a: 'facepalm' }] }, [0.1, -1]);"
-   "board(W, 'pl', 'PELATARAN: 115 M', [X, 2.8, Z + 1.4], pop(sc, lt, 'Pelataran') * out(sc, lt, 'atasnya'), { ...NAVY, w: 2.0, ry: Math.PI, font: 'bold 50px Georgia, serif' });"
-   "board(W, 'at', 'EMAS: DI ATASNYA LAGI', [X, 2.8, Z + 1.4], pop(sc, lt, 'atasnya'), { ...YEL, w: 2.1, ry: Math.PI, font: 'bold 44px Arial' });"
-   "W.focus(X, Z + 4, 16); const A = { x: 0, z: MZ, y: 60, h: 72, size: 90, az: 180, el: 2, mm: 50 }, B = { x: X, z: Z, y: 0, h: 2.0, size: 3.2, az: 184, el: 7, mm: 40 };"
-   "holdMove(W, cam, lt, sc, A, B, sc.wt('Pelataran') + 1.0, 70, 3.4);",
+ 'nyolong': "city(W, lt, tg);"
+   "board(W, 'pl', 'PELATARAN: 115 M', [0, 106, MZ - 8], pop(sc, lt, 'Pelataran') * out(sc, lt, 'atasnya') * 10, { ...NAVY, w: 2.0, ry: Math.PI, font: 'bold 50px Georgia, serif' });"
+   "board(W, 'at', 'EMASNYA DI ATAS LAGI 👆', [0, 106, MZ - 8], pop(sc, lt, 'atasnya') * 10, { ...YEL, w: 2.1, ry: Math.PI, font: 'bold 42px Arial' });"
+   "const A = { x: 0, z: MZ, y: 96, h: 36, size: 50, az: 168, el: 4, mm: 50 }; W.cam(cam, [W.shot({ t: 0, ...A }), W.shot({ t: sc.dur, ...A, size: 42 })], lt);",
  'rencana': "city(W, lt, tg); const X = 5.0, Z = 30;"
    "kamu(W, X, Z, { expr: lt > sc.wt('polisi') ? 'nervous' : 'determined', anim: [{ t: 0, a: 'count' }, { t: sc.wt('nyali'), a: 'proud' }, { t: sc.wt('polisi'), a: 'nervous' }], hold: lt < sc.wt('polisi') ? 'ember' : undefined, sweat: lt > sc.wt('polisi') ? 1 : 0 }, [0.1, -1]);"
    "const pc = clamp((lt - sc.wt('polisi') + 0.6) / 0.6); W.actor('pol', LK.POL, X + 1.0, Z + 1.2 + (1 - ease(pc)) * 2.5, { expr: 'frown', walk: pc > 0 && pc < 1, anim: pc >= 1 ? 'armsCrossed' : undefined }, { h: 1.74, dir: [-0.5, -1] });"
@@ -100,7 +98,7 @@ WORLD = {
    "kamu(W, X, Z, { expr: lt > sc.wt('dongak') ? (lt > sc.wt('ngeliatin') ? 'laugh' : 'shock') : 'frown', anim: [{ t: 0, a: 'tapFoot' }, { t: sc.wt('dompet'), a: 'shrug' }, { t: sc.wt('dongak'), a: 'pointUp' }, { t: sc.wt('ngeliatin'), a: 'wave' }] }, [0, -1]);"
    "board(W, 'dp', 'DOMPET: TIPIS', [X, 2.6, Z + 1.4], pop(sc, lt, 'dompet') * out(sc, lt, 'dongak'), { ...WHT, w: 1.7, ry: Math.PI });"
    "board(W, 'dg', 'DONGAK ☝️', [X, 2.6, Z + 1.4], pop(sc, lt, 'dongak'), { ...YEL, w: 1.4, ry: Math.PI });"
-   "W.focus(X, Z + 4, 16); const A = { x: X, z: Z + 0.4, y: 0, h: 2.2, size: 3.2, az: 186, el: 6, mm: 40 }, B = { x: 0, z: MZ, y: 100, h: 30, size: 40, az: 180, el: 2, mm: 50 };"
+   "W.focus(X, Z + 4, 16); const A = { x: X, z: Z + 0.4, y: 0, h: 2.2, size: 3.2, az: 186, el: 6, mm: 40 }, B = { x: 0, z: MZ, y: 100, h: 30, size: 40, az: 168, el: 4, mm: 50 };"
    "holdMove(W, cam, lt, sc, A, B, sc.wt('dongak') + 0.4, null, 36);",
 }
 SFX = """[{ scene: 'hook', at: 0, type: 'swell', dur: 1.5, gain: 0.3 }, { scene: 'hook', word: 'kilo', type: 'chime', gain: 0.5 }, { scene: 'hook', word: 'satpam', type: 'boing', gain: 0.45 }, { scene: 'hook', word: 'nyolong', type: 'scratch', gain: 0.5 },
