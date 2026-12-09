@@ -24,3 +24,4 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | 2026-12-03 | dbd2-id (seri Kamu Yang Milih, Ep2) | quick-count reveal (election genre switch) | Hasil hitung cepat episode kemarin. A: 54 persen. B: 46. Tipis banget. Dan pemenangnya… salah. |
 | dbd3-id | "Hasil hitung cepat… Dan kali ini… kalian bener." (vote reveal, the twist is they were RIGHT) |
 | perawan1-id | "Katanya, badan cewek ada segelnya. Kayak tutup botol kecap. Sekali dibuka... ketauan." (myth stated as a gross everyday object) |
+| perawan2-id | "Hasil hitung cepat. A: 29 persen. B: 71. Dan yang menang... bener." (vote reveal; Ep2 of Kamu vs Mitos Perawan, pays off with the fiancé chat cliffhanger) |
