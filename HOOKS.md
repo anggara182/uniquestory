@@ -34,3 +34,7 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | 2026-12-04 | bawang-id (minggu batch, brainrot + rame) | viewer's tears reframed as a chemical attack | Kamu nangis tiap motong bawang. Itu bukan baper. Itu serangan kimia. |
 | 2026-12-04 | jeans-id (minggu batch, brainrot + rame) | object on the viewer's body, wrong guesses debunked | Kantong mini di jeans kamu… bukan buat koin. Bukan buat flashdisk. |
 | 2026-12-04 | pisang-id (minggu batch, brainrot + rame) | viewer's breakfast is radioactive, "bukan prank" | Pisang yang kamu makan tadi pagi… radioaktif. Serius. Ini bukan prank. |
+| 2026-12-03 | dbd1-id (seri Kamu Yang Milih, Ep1) | 'you were chosen' accusation | Satu rumah ada lima orang. Yang digigit nyamuk? Kamu. Terus. Itu bukan sial. Kamu dipilih. |
+| 2026-12-03 | dbd2-id (seri Kamu Yang Milih, Ep2) | quick-count reveal (election genre switch) | Hasil hitung cepat episode kemarin. A: 54 persen. B: 46. Tipis banget. Dan pemenangnya… salah. |
+| dbd3-id | "Hasil hitung cepat… Dan kali ini… kalian bener." (vote reveal, the twist is they were RIGHT) |
+| perawan1-id | "Katanya, badan cewek ada segelnya. Kayak tutup botol kecap. Sekali dibuka... ketauan." (myth stated as a gross everyday object) |

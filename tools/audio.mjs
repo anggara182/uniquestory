@@ -66,6 +66,9 @@ const SFX = {
   whoosh: (c) => noise(c.t, 0.7, 0.5, { lp: (x) => 0.02 + 0.25 * Math.sin(Math.PI * x), env: (x) => Math.sin(Math.PI * x) ** 2 }),
   chime: (c) => [1, 1.5, 2].forEach((m, i) => tone(c.t + i * 0.07, 880 * m, 1.6, 0.08, { decay: 3, partials: [[1, 1], [2.76, 0.3]], pan: (i - 1) * 0.4 })),
   pop: (c) => tone(c.t, 520, 0.18, 0.25, { decay: 20, bend: 4 }),
+  // UI popups (infographic tags / cards appearing): airy swoosh + bright blip(s), clearly audible over VO + music
+  infoPop: (c) => { noise(c.t - 0.06, 0.16, 0.35, { lp: (x) => 0.08 + 0.4 * x, env: (x) => Math.sin(Math.PI * x) }); tone(c.t, 880, 0.14, 0.32, { decay: 22, bend: 1.5 }); tone(c.t + 0.06, 1320, 0.16, 0.26, { decay: 20 }); },
+  infoCard: (c) => { noise(c.t - 0.14, 0.34, 0.5, { lp: (x) => 0.03 + 0.35 * Math.sin(Math.PI * x), env: (x) => Math.sin(Math.PI * x) ** 1.5 }); tone(c.t, 1046, 0.5, 0.22, { decay: 9, partials: [[1, 1], [2.76, 0.25]] }); tone(c.t + 0.09, 1568, 0.6, 0.2, { decay: 8, partials: [[1, 1], [2.76, 0.25]] }); },
   thump: (c) => kick(c.t, 0.7),
   boom: (c) => { kick(c.t, 0.9); noise(c.t, 1.2, 0.35, { lp: 0.02, env: (x) => Math.exp(-x * 4) }); },
   tick: (c) => { noise(c.t, 0.04, 0.6, { lp: 0.6, env: (x) => 1 - x }); tone(c.t, 1800, 0.08, 0.1, { decay: 60 }); },

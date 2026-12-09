@@ -13,5 +13,8 @@
   "dependencies": {
     "three": "0.170.0"
   },
-  "devNotes": "playwright comes from the preinstalled global copy (/opt/node-tools, 1.63.0) that matches /opt/pw-browsers; do not add it here."
+  "devNotes": "playwright comes from the preinstalled global copy (/opt/node-tools, 1.63.0) that matches /opt/pw-browsers; do not add it here.",
+  "devDependencies": {
+    "hyperframes": "0.10.10"
+  }
 }

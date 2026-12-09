@@ -515,7 +515,8 @@
       if (!next && t > c.lastEnd + 0.6) return null; // after the punchline
       if (next && t > c.lastEnd + 1.2) return null; // long silence
       const sc = story.scenes.find((s) => s.id === c.scene);
-      return { idx: c.idx, w: c, sc, pop: 1 };
+      let hi = 0; if ((story.caption || {}).karaoke) c.words.forEach((w, j) => { if (w.start <= t + 0.03) hi = j; });
+      return { idx: c.idx, w: c, sc, pop: 1, hi };
     }
     const words = story.words;
     let idx = -1;
@@ -532,6 +533,7 @@
     if (!cap) return;
     const { w, sc, pop } = cap;
     const cfg = story.caption || {};
+    if (cfg.mode === 'swap' && cfg.karaoke) return drawCaptionKaraoke(ctx, story, w, sc, cfg, cap.hi || 0);
     if (cfg.mode === 'swap') return drawCaptionSwap(ctx, story, w, sc, cfg);
     const size = cfg.size || 84;
     const y = story.height * (sc.captionY ?? cfg.y ?? 0.7);
@@ -555,6 +557,25 @@
     ctx.strokeText(w.text, 0, 0);
     ctx.fillStyle = w.emph ? cfg.emphColor || '#ffd23f' : '#ffffff';
     ctx.fillText(w.text, 0, 0);
+    ctx.restore();
+  }
+
+  /** karaoke caption: the whole chunk in white, the spoken word on a rounded yellow box (dark text) */
+  function drawCaptionKaraoke(ctx, story, c, sc, cfg, hi) {
+    const size = cfg.size || 64, y = story.height * (sc.captionY ?? cfg.y ?? 0.7), gap = size * 0.32, padX = size * 0.2, padY = size * 0.14;
+    ctx.save();
+    ctx.translate(story.width / 2, y);
+    ctx.font = `${cfg.weight || 800} ${size}px ${cfg.font || 'Montserrat, Inter, "Arial Black", sans-serif'}`;
+    const ws = c.words.map((w) => w.text), wid = ws.map((t) => ctx.measureText(t).width), tot = wid.reduce((a, b) => a + b, 0) + gap * (ws.length - 1) + padX * 2;
+    const maxW = story.width * (cfg.maxWidth || 0.88); if (tot > maxW) ctx.scale(maxW / tot, maxW / tot);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+    let x = -tot / 2 + padX;
+    ws.forEach((t, j) => {
+      if (j === hi) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = size * 0.2; ctx.fillStyle = cfg.boxColor || '#ffd23f'; ctx.beginPath(); ctx.roundRect(x - padX, -size * 0.5 - padY, wid[j] + padX * 2, size + padY * 2, size * 0.22); ctx.fill(); ctx.restore();
+        ctx.lineWidth = size * 0.06; ctx.strokeStyle = '#0d0d12'; ctx.stroke(); ctx.fillStyle = '#16161c'; ctx.fillText(t, x, size * 0.04); }
+      else { ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = size * 0.25; ctx.lineWidth = size * (cfg.stroke ?? 0.14); ctx.strokeStyle = '#0d0d12'; ctx.strokeText(t, x, size * 0.04); ctx.shadowColor = 'transparent'; ctx.fillStyle = '#ffffff'; ctx.fillText(t, x, size * 0.04); }
+      x += wid[j] + gap;
+    });
     ctx.restore();
   }
 
@@ -610,7 +631,7 @@
     const f = frameState(story, t, scale);
     if (f.inTrans || !f.sc.fps) return null;
     return [f.i, sceneTime(story, f.sc, f.t), scale, f.grainAmt > 0.001 ? `${f.grainAmt}@${f.grainF}` : '-', f.fade,
-      f.cap ? `${f.cap.idx}:${f.cap.pop}` : '-'].join('|');
+      f.cap ? `${f.cap.idx}:${f.cap.pop}:${f.cap.hi ?? ''}` : '-'].join('|');
   }
 
   // vignette is static → rendered once per size and blitted (saves a full-frame gradient per frame)

@@ -171,7 +171,7 @@ export function build(scene, opts = {}) {
       for (let k = 0; k < n; k++) { const x = (k < 4 ? -3.2 : 3.2) - 1.0 + (k % 4) * 0.66; a.push(ext('pt' + k, k % 2 ? Wn[k % 4] : M[k % 5], x, bz, { noLegs: true, expr: o.happy ? ['smile', 'laugh', 'calm'][k % 3] : ['sleepy', 'worried', 'frown', 'dizzy'][k % 4], sweat: o.happy ? 0 : 0.6 }, 1.45, [0, -1], 0.48)); }
       if (!o.happy) { a.push({ ...ext('kid', K[0], -0.5, bz + 0.3, { expr: 'sleepy', sweat: 1, flush: 0.6 }, 1.0, [0, -1], 0.02), res: 512, step: 0 }); a.push({ ...ext('mom', Wn[2], 0.3, bz - 0.2, { expr: 'cry', armR: 2.4, armL: 2.2, say: o.say, talk: !!o.say }, 1.56, [0, -1]), res: 512, step: 0 }); }
       a.push(ext('dr', DOKTER, 1.6, bz - 0.4, { expr: o.happy ? 'smile' : 'worried', hold: 'paper', armR: 1.2 }, 1.6, [-0.4, -1]));
-      return a;
+      return o.skip ? a.filter((q) => !o.skip.includes(q.id)) : a;
     },
     lab(lt, tg, o = {}) { // researchers at the cages and microscopes; Prof. Utarini when o.prof
       const a = [], X = LAB.x, Z = LAB.z;
