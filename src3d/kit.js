@@ -387,7 +387,8 @@ export function shot(s) {
  * Overrides: third (−1 … 1, 1 = subject exactly on the right third line), lead (0 = no gaze room), head (headroom
  * fraction), lift (m), el, mm. COMPOSE.off (?compose=0) falls back to the v2 centred framing for before/after QA.
  */
-export const COMPOSE = { off: typeof location !== 'undefined' && /[?&]compose=0/.test(location.search), k: 1 / 0.71 };
+export const COMPOSE = { off: typeof location !== 'undefined' && /[?&]compose=0/.test(location.search), k: 1 / 0.71,
+  thumb: typeof location !== 'undefined' && /[?&]thumb=1/.test(location.search) };   // thumb: covers drop the subject to the lower half (the title owns the top)
 const SIZE3 = { ws: 3.2, fs: 1.4, ms: 1.05, mcu: 0.8, cu: 0.6 }, EL3 = { ws: 12, fs: 7, ms: 4, mcu: 2, cu: 1 }, EYE = 0.81;
 function compose(s) {
   const { t = 0, subj, size = 'ms', az = 0, mm = 50, lift = 0, low = false } = s;
@@ -402,7 +403,7 @@ function compose(s) {
   let off = 0;                                                                                    // screen offset of the group centre (m, + = right)
   if (subj.length > 1) {
     const sep = Math.max(...us) - Math.min(...us), wHalf = Math.max(...subj.map((q) => q.w || 0.25 * q.h));
-    fH = Math.max(fH, (3 * sep) / aspW, (sep + 2.4 * wHalf) / aspW);                               // each subject on (or inside) its third line
+    fH = Math.max(fH, Math.min((3 * sep) / aspW, fH * 1.5), (sep + 2.4 * wHalf) / aspW);            // each subject toward its third line, but never more than 1.5x the asked size
   } else {
     const dl = main.dir ? Math.hypot(main.dir[0], main.dir[1]) || 1 : 1, side = main.dir ? (main.dir[0] * rx + main.dir[1] * rz) / dl : 0;
     let g = s.lead === 0 ? 0 : Math.max(-1, Math.min(1, side * 1.4));                           // the sets turn the face by the same amount
@@ -421,7 +422,7 @@ function compose(s) {
     top = Math.min(top, tall + 0.22 * fH + Math.max(0, fH - 1.6 * h) * 0.5);                      // no ballooning headroom on tight shots
     if (fH >= 1.2 * h && top - fH > y - 0.04 * fH) top = y + fH * 0.96;                            // feet in, with foot room
   }
-  const cy = top - fH / 2 + lift, el = (s.el != null ? s.el : low ? -6 : (EL3[size] ?? 6)) * Math.PI / 180;
+  const cy = top - fH / 2 + lift + (COMPOSE.thumb ? fH * 0.36 : 0), el = (s.el != null ? s.el : low ? -6 : (EL3[size] ?? 6)) * Math.PI / 180;
   const dist = fH / 2 / Math.tan(fov * Math.PI / 360);
   const look = [cx - rx * off, cy, cz - rz * off];
   return { t, fov, pos: [look[0] + dx * dist * Math.cos(el), cy + dist * Math.sin(el), look[2] + dz * dist * Math.cos(el)], look };

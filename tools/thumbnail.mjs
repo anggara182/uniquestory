@@ -30,7 +30,7 @@ for (const id of ids) {
   const page = await browser.newPage();
   page.on('pageerror', (e) => console.error(id, 'page error:', e.message));
   const { base } = await pageBase(root, id);
-  await page.goto(base + `?export=1&scale=1&story=${id}`);
+  await page.goto(base + `?export=1&scale=1&thumb=1&story=${id}`);   // thumb=1: composition puts the subject under the title
   await page.waitForFunction(() => window.READY === true, null, { timeout: 300000 });
   await page.evaluate(() => document.fonts.ready);
   const b64 = await page.evaluate(async (cfg) => {

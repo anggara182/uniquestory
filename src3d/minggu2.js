@@ -43,6 +43,10 @@ const ART = {
   emoji(c, W, H) { const r = W / 2 - 8; c.fillStyle = '#ffd23a'; c.beginPath(); c.arc(W / 2, H / 2, r, 0, 7); c.fill(); c.lineWidth = 10; c.strokeStyle = '#c88a1a'; c.stroke(); c.fillStyle = '#3a2412';
     c.beginPath(); c.ellipse(W * 0.36, H * 0.4, r * 0.09, r * 0.15, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(W * 0.64, H * 0.4, r * 0.09, r * 0.15, 0, 0, 7); c.fill();
     c.lineWidth = r * 0.09; c.lineCap = 'round'; c.strokeStyle = '#3a2412'; c.beginPath(); c.arc(W / 2, H * 0.52, r * 0.5, 0.2 * Math.PI, 0.8 * Math.PI); c.stroke(); },
+  gigi(c, W, H) { c.fillStyle = 'rgba(0,0,0,0)'; c.clearRect(0, 0, W, H); c.fillStyle = '#9ec8ff'; c.strokeStyle = '#1a3a7a'; c.lineWidth = 14; c.beginPath();
+    c.moveTo(W * 0.18, H * 0.25); c.bezierCurveTo(W * 0.18, H * 0.05, W * 0.45, H * 0.08, W * 0.5, H * 0.16); c.bezierCurveTo(W * 0.55, H * 0.08, W * 0.82, H * 0.05, W * 0.82, H * 0.25);
+    c.bezierCurveTo(W * 0.84, H * 0.5, W * 0.72, H * 0.6, W * 0.7, H * 0.92); c.bezierCurveTo(W * 0.62, H * 0.95, W * 0.58, H * 0.6, W * 0.5, H * 0.6); c.bezierCurveTo(W * 0.42, H * 0.6, W * 0.38, H * 0.95, W * 0.3, H * 0.92);
+    c.bezierCurveTo(W * 0.28, H * 0.6, W * 0.16, H * 0.5, W * 0.18, H * 0.25); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.ellipse(W * 0.34, H * 0.24, W * 0.06, H * 0.05, -0.5, 0, 7); c.fill(); },
   wifi(c, W, H) { c.fillStyle = '#1a2a4a'; c.beginPath(); c.roundRect(8, 8, W - 16, H - 16, 40); c.fill(); c.strokeStyle = '#ffffff'; c.lineCap = 'round'; c.lineWidth = W * 0.07;
     for (let i = 1; i <= 3; i++) { c.beginPath(); c.arc(W / 2, H * 0.78, W * 0.13 * i, -Math.PI * 0.78, -Math.PI * 0.22); c.stroke(); } c.fillStyle = '#fff'; c.beginPath(); c.arc(W / 2, H * 0.78, W * 0.05, 0, 7); c.fill(); },
   walk(c, W, H) { c.fillStyle = '#1a1a1e'; c.fillRect(0, 0, W, H); c.fillStyle = '#3aff6a'; c.beginPath(); c.arc(W / 2, H * 0.22, W * 0.09, 0, 7); c.fill(); c.strokeStyle = '#3aff6a'; c.lineWidth = W * 0.08; c.lineCap = 'round';
@@ -51,8 +55,8 @@ const ART = {
 /** flat painted panel (art key from ART), standing on two thin legs if legs > 0, optional googly eyes on top */
 export function art(kind = 'barcode', { w = 1.6, h = 1.0, legs = 0, face = false, frame = '#2a2622' } = {}) {
   const g = G(), t = ctex(512, Math.round(512 * h / w), ART[kind]), y0 = legs;
-  const fm = MAT.color(frame, 0.5); box(w + 0.08, h + 0.08, 0.05, fm, 0, y0 - 0.04, -0.03, g);
-  const p = mesh(new THREE.PlaneGeometry(w, h), std({ map: t, roughness: 0.5, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.12 })); p.position.set(0, y0 + h / 2, 0.001); g.add(p);
+  const cut = kind === 'gigi', fm = MAT.color(frame, 0.5); if (!cut) box(w + 0.08, h + 0.08, 0.05, fm, 0, y0 - 0.04, -0.03, g);
+  const p = mesh(new THREE.PlaneGeometry(w, h), std({ map: t, roughness: 0.5, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.12, ...(cut ? { alphaTest: 0.5, side: THREE.DoubleSide } : {}) })); p.position.set(0, y0 + h / 2, 0.001); g.add(p);
   if (legs > 0) for (const s of [-1, 1]) box(0.05, legs, 0.05, fm, s * w * 0.35, 0, -0.03, g);
   if (face) g.userData.set = eyes(g, [0, y0 + h + 0.12, 0.03], Math.min(0.16, w * 0.1), Math.min(0.44, w * 0.28));
   return g;
@@ -149,5 +153,31 @@ export function pintuKereta({ label = 'MRT' } = {}) {
   const lb = mesh(new THREE.PlaneGeometry(0.7, 0.18), std({ map: lt })); lb.position.set(1.4, 1.5, 0.02); g.add(lb);
   const gum = gumpal(); gum.position.set(0.0, 1.9, 0.08); gum.scale.setScalar(1.3); g.add(gum);
   g.userData.set = ({ open = 0, jam = 0 } = {}) => { dL.position.x = -0.35 - open * 0.68; dR.position.x = 0.35 + open * 0.68; gum.visible = jam > 0.02; gum.scale.setScalar(1.3 * Math.max(0.05, jam)); };
+  return g;
+}
+/** big cartoon hen, side view along +x (head at +x), facing the camera on +z: comb, wattle, the EARLOBE patch
+ *  (lobe: '#f4f4f0' white or '#d8302a' red) on the cheek, googly eye; userData.set({ peck, lobe, look, brow }) —
+ *  lobe 0…1 makes the earlobe pulse (highlight) */
+export function ayam({ col = '#f4f0e6', lobe = '#f4f4f0', tail = null } = {}) {
+  const g = G(), bm = std({ color: col, roughness: 0.8 }), red = MAT.color('#d8302a', 0.5), yel = MAT.color('#f2b12a', 0.5);
+  const body = mesh(new THREE.SphereGeometry(0.42, 24, 18), bm); body.scale.set(1.25, 0.95, 0.85); body.position.set(0, 0.62, 0); g.add(body);
+  const tl = G(); tl.position.set(-0.45, 0.8, 0); g.add(tl); const tm = std({ color: tail || tint(col, -0.25), roughness: 0.7 });
+  for (let i = 0; i < 4; i++) { const f = mesh(new THREE.SphereGeometry(0.16, 12, 8), tm); f.scale.set(0.5, 1.4, 0.5); f.position.set(-0.04 * i, 0.12 + i * 0.03, 0); f.rotation.z = 0.5 + i * 0.22; tl.add(f); }
+  for (const s of [-1, 1]) { const w = mesh(new THREE.SphereGeometry(0.22, 14, 10), std({ color: tint(col, -0.12), roughness: 0.8 })); w.scale.set(1.3, 0.8, 0.35); w.position.set(-0.04, 0.62, s * 0.33); g.add(w); }
+  for (const z of [-0.12, 0.12]) { cyl(0.025, 0.025, 0.36, yel, 0.05, 0.05, z, g, 6); box(0.16, 0.03, 0.06, yel, 0.1, 0.03, z, g); }
+  const hd = G(); hd.position.set(0.48, 0.98, 0); g.add(hd);
+  const head = mesh(new THREE.SphereGeometry(0.2, 20, 14), bm); head.scale.set(1.0, 1.05, 0.9); hd.add(head);
+  const neck = mesh(new THREE.CylinderGeometry(0.13, 0.2, 0.32, 14), bm); neck.position.set(-0.1, -0.18, 0); neck.rotation.z = 0.5; hd.add(neck);
+  const beak = mesh(new THREE.ConeGeometry(0.06, 0.16, 10), yel); beak.rotation.z = -Math.PI / 2; beak.position.set(0.24, -0.02, 0); hd.add(beak);
+  for (let i = 0; i < 3; i++) { const c = mesh(new THREE.SphereGeometry(0.06 + (i === 1 ? 0.015 : 0), 10, 8), red); c.position.set(-0.06 + i * 0.07, 0.2 + (i === 1 ? 0.03 : 0), 0); c.scale.z = 0.5; hd.add(c); }
+  const wat = mesh(new THREE.SphereGeometry(0.05, 10, 8), red); wat.scale.set(0.8, 1.5, 0.5); wat.position.set(0.15, -0.14, 0); hd.add(wat);
+  const lm = std({ color: lobe, roughness: 0.4 }); lm.emissive = new THREE.Color(lobe); lm.emissiveIntensity = 0;
+  const lb = mesh(new THREE.SphereGeometry(0.075, 12, 8), lm); lb.scale.set(0.8, 1.1, 0.35); lb.position.set(-0.06, -0.06, 0.18); hd.add(lb);
+  const wm = MAT.color('#ffffff', 0.3), pm = MAT.color('#141418', 0.3);
+  const eye = mesh(new THREE.SphereGeometry(0.06, 14, 10), wm); eye.scale.z = 0.5; eye.position.set(0.07, 0.05, 0.17); hd.add(eye);
+  const pup = mesh(new THREE.SphereGeometry(0.03, 10, 8), pm); pup.scale.z = 0.4; pup.position.set(0.08, 0.05, 0.2); hd.add(pup);
+  const br = box(0.09, 0.016, 0.02, pm, 0.07, 0.12, 0.18, hd);
+  g.userData.set = ({ peck = 0, lobe: lp = 0, look = 0, brow = 0 } = {}) => { hd.rotation.z = -peck * 0.9; hd.position.y = 0.98 - peck * 0.3; lm.emissiveIntensity = lp * 0.9; lb.scale.set(0.8 * (1 + lp * 0.5), 1.1 * (1 + lp * 0.5), 0.35);
+    pup.position.x = 0.08 + look * 0.02; br.rotation.z = brow * 0.4; };
   return g;
 }

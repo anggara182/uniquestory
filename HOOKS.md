@@ -3,6 +3,13 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 
 | Date | Story | Type | Hook |
 |---|---|---|---|
+| 2026-12-09 | barcode-id (minggu-2, komposisi v3) | viewer's everyday beep traced back to fingers in beach sand | Tiap kamu belanja, kasir nembak garis-garis item pake laser. Tit. Garis itu… awalnya digambar pake jari. Di pasir pantai. |
+| 2026-12-09 | tombol-id (minggu-2, komposisi v3) | viewer is being pranked by the city | Tombol yang kamu pencet biar cepet nyebrang… bisa jadi nggak nyambung ke mana-mana. Kamu lagi di-prank. Sama kota. |
+| 2026-12-09 | bluetooth-id (minggu-2, komposisi v3) | viewer unknowingly summons a Viking king | Tiap kamu nyambungin earphone, kamu lagi manggil nama raja Viking. Yang giginya biru. |
+| 2026-12-09 | senyum-id (minggu-2, komposisi v3) | viewer's passive-aggressive emoji born from a panic joke | Senyum :-) yang kamu kirim pas lagi kesel… lahir gara-gara satu lelucon yang bikin orang panik. |
+| 2026-12-09 | permen-id (minggu-2, komposisi v3) | a whole country vs one tiny thing, caused by a door | Ada negara yang ngelarang jualan permen karet. Dan yang bikin gara-gara… pintu kereta. |
+| 2026-12-09 | wifi-id (minggu-2, komposisi v3) | quiz the viewer, then 'salah', answer is nothing | Wi-Fi itu singkatan apa? Wireless Fidelity? Salah. Wi-Fi itu singkatan… nggak ada. Kosong. |
+| 2026-12-09 | telur-id (minggu-2, komposisi v3) | useful trick with an absurd tell (look at the ear) | Mau tau ayam bakal bertelur putih atau cokelat? Jangan liat bulunya. Liat… kupingnya. |
 | 2026-11-28 | luwak-id | mystery object / gross | Kopi yang kamu minum tiap pagi… ada versi yang asalnya dari kotoran hewan. |
 | 2026-11-28 | moken-id | physical instruction | Coba kamu buka mata di dalam laut. Burem. Perih. |
 | 2026-11-28 | marege-id | "Kamu kira…? Salah." | Kamu kira orang kita ke Australia cuma buat kerja metik buah? Salah. |

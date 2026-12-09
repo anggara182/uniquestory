@@ -37,7 +37,7 @@ const browser = await chromium.launch(launchOpts);
 const page = await browser.newPage();
 page.on('pageerror', (e) => { console.error('page error:', e.message); process.exitCode = 1; });
 if (process.argv.includes('--guides')) page.on('console', (m) => { if (/^\[(hitbox|ramai)/.test(m.text())) console.log(m.text()); });   // collision QA: what the hitboxes moved
-const url = base + `?export=1&scale=${scale}&story=${encodeURIComponent(story)}` + (process.argv.includes('--guides') ? '&guides=1' : '') + (process.argv.includes('--nocollide') ? '&nocollide=1' : '') + (process.argv.includes('--noramai') ? '&noramai=1' : '') + (process.argv.includes('--nosafe') ? '&nosafe=1' : '');
+const url = base + `?export=1&scale=${scale}&story=${encodeURIComponent(story)}` + (process.argv.includes('--guides') ? '&guides=1' : '') + (process.argv.includes('--nocollide') ? '&nocollide=1' : '') + (process.argv.includes('--noramai') ? '&noramai=1' : '') + (process.argv.includes('--nosafe') ? '&nosafe=1' : '') + (process.argv.includes('--compose0') ? '&compose=0' : '');   // --compose0: old centred framing (before/after)
 await page.goto(url);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 300000 });
 await page.evaluate(() => document.fonts.ready);

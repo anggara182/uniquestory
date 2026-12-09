@@ -126,7 +126,7 @@ Use when the characters are the main attraction. Rules:
 - **Cartoon SFX**: `slideUp`, `slideDown`, `boing`, `scamper`, `zip`, `gunburst` (toy-like, never realistic). Keep any violence off-screen and comic (muzzle flash, "DOR!" bursts; no one gets hit).
 
 
-## 9. Framing rule: the subject goes in the centre (from the emu review)
+## 9. Framing rule: the subject goes in the centre (from the emu review) — 2D stories only; 3D stories use §18 (composition v3)
 - Every shot aims at the **centre of the main subject**: use `ENG.focus(charOpts, 'face'|'bust'|'body')` (also `D.focus`) and `D.outback.focus(emuOpts)` as the shot's `x, y`. Groups/props: aim at the centre of the group's bounding box (head-top to feet, or prop + character together).
 - Don't compensate for captions by pushing subjects up or down. Captions sit at `y: 0.77`, below the centre zone.
 - Character-driven body shots: zoom ≥ 1.4 (the figure fills ~40% of the frame height); face takes 1.6–1.9.
@@ -244,3 +244,27 @@ Target look = the user's reference short (doctor/chicken/beri-beri): busy, warm,
   (`W.grade({ sat: 1.3, warm: 0.14, vig: 0.32, lift: 0 })`), NO floating dust motes (removed 2026-12-03, they distract; `W.motes()` is a no-op), bloom ≈ 0.45, steam/smoke near stoves and lamps, hanging lamps glowing in interiors.
 - **Interiors** count: labs, kitchens, wards, offices — ceiling beams, shelves of jars (`R.rakBotol`), arched windows.
 - Calibration scene: `stories/zzlook-id.js` (render a still next to the reference before a new set goes into production).
+
+## 18. Composition v3: headroom, thirds, lead room (3D, default from 2026-12-09)
+Studied from cinematography practice (headroom, rule of thirds, lead/looking room, the eye line on the upper third,
+standard crop points) and built into `KIT.shot` (`src3d/kit.js` `compose()`), used by `W.shot({ who, … })`.
+- **Name the subject, not coordinates**: `W.shot({ t, who: 'kamu', size: 'fs', az })`; `who` can be an array (two-shot),
+  `prop: key` adds a prop to the group, `toward: key | [x, z]` gives the subject something to look at.
+- **Eye line on the upper third** of the picture band (safe frame 3–74 %); headroom is clamped (≥ 5 %, never a big
+  empty sky over a close shot). Wide shots put the subject on the lower third instead, with room above.
+- **Crop points for the bean rig** (head = 37 % of the figure, so they are wider than live action): cu 0.6 h, mcu 0.8 h,
+  ms 1.05 h, fs 1.4 h, ws 3.2 h. Never cut at a joint: fs keeps the feet in.
+- **Lead room**: a subject facing sideways (actor `dir`, or `toward`) sits on the third BEHIND its gaze, so the empty
+  two-thirds is in front of the face; walkers get double. Facing the camera = centred.
+- **Two subjects**: each toward its own third line; the frame widens to fit but never past 1.5× the asked size (close
+  pairs stay tight instead of turning into a wide shot).
+- **Default elevation by size**: ws 12°, fs 7°, ms 4°, mcu 2°, cu 1° (looking down a little; `low: true` = −6° hero).
+- Camera helpers in the spec template (`gen/minggu2_helpers.txt`): `hm(W, cam, lt, sc, A, B, tm)` = hold A → one smooth
+  move around `tm` → hold B; `hd(W, cam, lt, sc, A, A1)` = slow drift.
+- Characters must face the camera's side (`dir` · camera direction > 0) or they show their back; for a dialogue, put
+  the two on a line across the view (profile), not one behind the other.
+- Boards: keep them small in tight shots (scale 0.6–0.8 or `font: 'bold 40–48px Arial'` for long text) and give every
+  board a key that is unique per scene (props are cached by key across scenes).
+- **QA**: `render.mjs --guides` draws the red safe frame and a yellow rule-of-thirds grid inside it; `--compose0`
+  renders the old centred framing for a before/after.
+
