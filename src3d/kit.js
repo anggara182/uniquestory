@@ -360,6 +360,7 @@ function camSet(cam, pos, look, fov) {
  */
 const SHOT = { ws: 3.2, fs: 1.7, ms: 1.15, mcu: 0.7, cu: 0.42 };
 export function shot(s) {
+  if (s.subj && !COMPOSE.off) return compose(s);
   const { t = 0, x = 0, z = 0, y = 0, h = 1.6, size = 'fs', az = 0, el = 8, mm = 50, third = 0, head = 0.24, lift = 0 } = s;
   const fov = 2 * Math.atan(18 / mm) * 180 / Math.PI, fH = typeof size === 'number' ? size : SHOT[size] * h;
   const dist = fH / 2 / Math.tan(fov * Math.PI / 360);
@@ -368,6 +369,62 @@ export function shot(s) {
   const side = third * fH * (9 / 16) / 3;                                                 // shift the look so the subject sits on a third
   const look = [x - dz * side, cy, z + dx * side];
   return { t, fov, pos: [look[0] + dx * dist * Math.cos(e), cy + dist * Math.sin(e), look[2] + dz * dist * Math.cos(e)], look };
+}
+
+/**
+ * Composition v3 (user ask 2026-12-09: "pelajari head room, framing, dll"). Used when a shot names its subject with
+ * W.shot({ who: 'actorId' | ['a', 'b'], prop?, toward?, size, az, … }); the runtime resolves the actors into s.subj.
+ * Rules (classic shot grammar, measured on the bean rig: eyes at 0.81 h, chin 0.63 h, shoulders 0.67 h, hem 0.31 h):
+ *  - HEADROOM / EYE LINE: the eyes sit on the upper third line of the picture band (the safe frame, above captions);
+ *    headroom never drops under 5 % of the frame (egg heads are never sliced) and never balloons (no "floating" heads).
+ *  - CROP POINTS between joints, never on them: (bean heads are 37 % of the figure, so sizes are wider than live action) cu = head + chest, mcu = to the hem, ms = mid-shin, fs = head to toe
+ *    with foot room, ws = the person small on the lower third with the place around them.
+ *  - RULE OF THIRDS + LEAD ROOM: a subject looking or walking sideways goes on the third BEHIND its gaze, so the
+ *    empty two thirds are in front of it (looking / walking room). Facing the lens = centred (direct address).
+ *    `toward` (prop key or [x, z]) aims the gaze room at a gag prop; walkers get the full third.
+ *  - TWO SUBJECTS (two actors, or an actor + a prop): each on its own third line; the frame widens until they fit.
+ *  - ANGLE: default elevation by size (ws 12°, fs 7°, ms 4°, mcu/cu ≈ eye level), `low: true` = heroic/gag low angle.
+ * Overrides: third (−1 … 1, 1 = subject exactly on the right third line), lead (0 = no gaze room), head (headroom
+ * fraction), lift (m), el, mm. COMPOSE.off (?compose=0) falls back to the v2 centred framing for before/after QA.
+ */
+export const COMPOSE = { off: typeof location !== 'undefined' && /[?&]compose=0/.test(location.search), k: 1 / 0.71 };
+const SIZE3 = { ws: 3.2, fs: 1.4, ms: 1.05, mcu: 0.8, cu: 0.6 }, EL3 = { ws: 12, fs: 7, ms: 4, mcu: 2, cu: 1 }, EYE = 0.81;
+function compose(s) {
+  const { t = 0, subj, size = 'ms', az = 0, mm = 50, lift = 0, low = false } = s;
+  const a = az * Math.PI / 180, dx = Math.sin(a), dz = Math.cos(a), rx = dz, rz = -dx;            // camera right = (cos az, −sin az)
+  const fov = 2 * Math.atan(18 / mm) * 180 / Math.PI, aspW = (9 / 16) * (s.k || COMPOSE.k);       // picture band width / height
+  const ppl = subj.filter((q) => !q.prop), main = ppl[0] || subj[0];
+  const h = Math.max(...(ppl.length ? ppl : subj).map((q) => q.h)), y = Math.min(...subj.map((q) => q.y));
+  let fH = typeof size === 'number' ? size : (SIZE3[size] || SIZE3.ms) * h;
+  // horizontal: centre of the subjects in camera space, widen for two
+  const cx = subj.reduce((v, q) => v + q.x, 0) / subj.length, cz = subj.reduce((v, q) => v + q.z, 0) / subj.length;
+  const us = subj.map((q) => (q.x - cx) * rx + (q.z - cz) * rz);
+  let off = 0;                                                                                    // screen offset of the group centre (m, + = right)
+  if (subj.length > 1) {
+    const sep = Math.max(...us) - Math.min(...us), wHalf = Math.max(...subj.map((q) => q.w || 0.25 * q.h));
+    fH = Math.max(fH, (3 * sep) / aspW, (sep + 2.4 * wHalf) / aspW);                               // each subject on (or inside) its third line
+  } else {
+    const dl = main.dir ? Math.hypot(main.dir[0], main.dir[1]) || 1 : 1, side = main.dir ? (main.dir[0] * rx + main.dir[1] * rz) / dl : 0;
+    let g = s.lead === 0 ? 0 : Math.max(-1, Math.min(1, side * 1.4));                           // the sets turn the face by the same amount
+    if (s.toward) g = Math.sign(((s.toward[0] - main.x) * rx + (s.toward[1] - main.z) * rz)) || 0;
+    const th = s.third != null ? s.third : Math.abs(g) < 0.2 ? 0 : -Math.max(-1, Math.min(1, g * (main.walk ? 2 : 1.6)));
+    off = th * fH * aspW / 6;                                                                      // third = ±1 → exactly on a third line
+  }
+  // vertical: eye line on the upper third, headroom clamped, feet in frame from fs up, lower third for ws
+  const tall = Math.max(...subj.map((q) => q.y + q.h)), eyeY = (main.prop ? main.y + main.h * 0.6 : y + EYE * h);
+  let top;
+  if (s.head != null) top = Math.max(tall, y + h) + s.head * fH;
+  else {
+    const eyeTop = eyeY + fH / 3, wsTop = y + fH * 0.85, r = Math.max(0, Math.min(1, (fH / h - 1.4) / 0.8));
+    top = eyeTop * (1 - r) + wsTop * r;
+    top = Math.max(top, tall + 0.05 * fH);                                                         // min headroom (nothing sliced)
+    top = Math.min(top, tall + 0.22 * fH + Math.max(0, fH - 1.6 * h) * 0.5);                      // no ballooning headroom on tight shots
+    if (fH >= 1.2 * h && top - fH > y - 0.04 * fH) top = y + fH * 0.96;                            // feet in, with foot room
+  }
+  const cy = top - fH / 2 + lift, el = (s.el != null ? s.el : low ? -6 : (EL3[size] ?? 6)) * Math.PI / 180;
+  const dist = fH / 2 / Math.tan(fov * Math.PI / 360);
+  const look = [cx - rx * off, cy, cz - rz * off];
+  return { t, fov, pos: [look[0] + dx * dist * Math.cos(el), cy + dist * Math.sin(el), look[2] + dz * dist * Math.cos(el)], look };
 }
 
 /** true when an extra at (x, y, z) would block the lens: very close to the camera, or between camera and subject (anywhere in frame) */

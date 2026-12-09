@@ -20,6 +20,7 @@ import * as SP from './simpang.js';
 import * as RAMAI from './ramai.js';
 import * as WK from './waktu.js';
 import * as MG from './minggu.js';
+import * as M2 from './minggu2.js';
 
 export async function init(S) {
   const cfg = S.world3d, res = cfg.res || 0.667, W = Math.round(S.width * res), H = Math.round(S.height * res);
@@ -44,7 +45,7 @@ export async function init(S) {
   // ---- story-side extras available in every set: W.prop() (spawn any prop by key), W.motes() (dust in front of the
   // camera; disabled unless S.world3d.motes === true), W.grade() (override the set's colour grade). Props not requested in a frame are hidden.
   const hashN = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-  const lib = { THREE, KIT, P, Q, H: HD, L5, R, GAG, T, O, KR, N, S: SP, RAMAI, WK, MG }, props = new Map(), touched = new Set(), fx2 = KIT.particles(scene, 2000);
+  const lib = { THREE, KIT, P, Q, H: HD, L5, R, GAG, T, O, KR, N, S: SP, RAMAI, WK, MG, M2 }, props = new Map(), touched = new Set(), fx2 = KIT.particles(scene, 2000);
   let motesReq = null, gradeReq = null, lightReq = null, fxReq = []; const sunL = scene.children.find((o) => o.isDirectionalLight), hemiL = scene.children.find((o) => o.isHemisphereLight), base = {};
   const api = Object.create(set.api);
   api.prop = (key, make, { pos = [0, 0, 0], rot = [0, 0, 0], scale = 1, visible = true } = {}) => {
@@ -74,7 +75,17 @@ export async function init(S) {
   // o.prop = key of a W.prop (call W.prop first) → x/z/y/h come from that prop's bounding box, so the frame is aimed at the
   // object itself and not at its pivot (many props are modelled off-centre).
   const sb = new THREE.Box3(), sc3 = new THREE.Vector3();
-  api.shot = (o) => { const p = o.prop && props.get(o.prop); if (p) { sb.setFromObject(p); sb.getCenter(sc3); o = { x: sc3.x, z: sc3.z, y: sb.min.y, h: sb.max.y - sb.min.y, ...o }; } return KIT.shot(o); };          // subject-based camera key: W.cam(cam, [W.shot({ t: 0, x, z, size: 'fs', az: 20 }), …], lt)
+  // o.who = actor id or [ids] (call W.actor first) → composition v3 (kit compose: eye line, headroom, thirds, lead room);
+  // with o.who, o.prop joins the frame as a second subject; o.toward = prop key or [x, z] the actor looks at (gaze room).
+  const pbox = (k) => { const p = props.get(k); if (!p) return null; sb.setFromObject(p); if (sb.isEmpty()) return null; sb.getCenter(sc3); return { prop: true, x: sc3.x, z: sc3.z, y: sb.min.y, h: sb.max.y - sb.min.y, w: Math.max(sb.max.x - sb.min.x, sb.max.z - sb.min.z) / 2 }; };
+  const subjOf = (o) => { const ids = Array.isArray(o.who) ? o.who : [o.who]; const out = [];
+    for (const id of ids) { const a = pend.find((q) => q.id === id); if (a) out.push({ x: a.x, z: a.z, y: o.y ?? a.opt.y ?? 0.02, h: a.opt.h || 1.6, dir: a.opt.dir, walk: !!(a.o && a.o.walk) }); }
+    if (o.prop) { const b = pbox(o.prop); if (b) out.push(b); } return out; };
+  const shot0 = (o) => { const p = o.prop && props.get(o.prop); if (p) { sb.setFromObject(p); sb.getCenter(sc3); o = { x: sc3.x, z: sc3.z, y: sb.min.y, h: sb.max.y - sb.min.y, ...o }; } return KIT.shot(o); };
+  api.shot = (o) => { if (!o.who) return shot0(o); const subj = subjOf(o); if (!subj.length) { console.warn('[shot] no actor ' + o.who + ' (call W.actor before W.cam)'); return shot0(o); }
+    let toward = o.toward; if (typeof toward === 'string') { const b = pbox(toward); toward = b ? [b.x, b.z] : null; }
+    if (KIT.COMPOSE.off) { const m = subj[0]; return KIT.shot({ ...o, x: m.x, z: m.z, y: m.y, h: Math.max(...subj.map((q) => q.y + q.h)) - m.y, size: typeof o.size === 'number' ? o.size : ({ ws: 3.2, fs: 1.7, ms: 1.15, mcu: 0.7, cu: 0.42 }[o.size || 'ms']) * (m.h) * (subj.length > 1 ? 1.3 : 1), third: 0, el: 8 }); }
+    return KIT.shot({ ...o, subj, toward, k: safeK() }); };          // subject-based camera key: W.cam(cam, [W.shot({ t: 0, x, z, size: 'fs', az: 20 }), …], lt)
   const tmpV = new THREE.Vector3(), camR = new THREE.Vector3(), camU = new THREE.Vector3(), camF = new THREE.Vector3();
   function extras(tg) {
     for (const [k, o] of props) { if (!touched.has(k)) o.visible = false; else if (o.userData.tick) o.userData.tick(tg); }

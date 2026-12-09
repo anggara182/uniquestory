@@ -1,0 +1,2090 @@
+[
+  {
+    "language_code": "ind",
+    "language_probability": 1,
+    "text": "WiFi itu singkatan apa? Wireless Fidelity? Salah. WiFi itu singkatan... enggak ada, kosong. Tiap nongkrong, pertanyaan pertama kamu bukan apa kabar, tapi password WiFi-nya apa? 1999. Teknologinya udah ada, tapi namanya bikin ngantuk. IEEE 802.11b. Coba kamu jualan pakai nama begitu. Pembeli udah kabur sebelum kamu selesai ngomong. Jadi mereka nyewa agensi branding, Interbrand. Agensi ini nyodorin 10 nama. Yang menang, WiFi. Kenapa WiFi? Plesetan dari Hi-Fi, istilah buat tape sama sound system zaman bapak kamu. Kedengarannya keren. Artinya? Enggak ada. Tapi bos-bosnya enggak tenang. Masa nama enggak ada artinya? Jadi ditempelin slogan, \"The Standard for Wireless Fidelity\". Nah, ini blundernya. Orang langsung nyimpulin, \"Oh, WiFi singkatan Wireless Fidelity.\" Padahal itu cuma tempelan. Mitos lahir. Tamat. Eh, belum. Salah satu pendirinya, Phil Belanger, sampai ngaku slogan itu kesalahan. WiFi enggak singkatan apa-apa. Jadi kalau teman kamu sok pinter jelasin WiFi itu Wireless Fidelity, bilang aja, \"Salah.\" Terus minta password-nya.",
+    "words": [
+      {
+        "text": "WiFi",
+        "start": 0.08,
+        "end": 0.4,
+        "type": "word",
+        "logprob": -0.58
+      },
+      {
+        "text": " ",
+        "start": 0.4,
+        "end": 0.44,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "itu",
+        "start": 0.44,
+        "end": 0.56,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 0.56,
+        "end": 0.6,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "singkatan",
+        "start": 0.6,
+        "end": 0.92,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 0.92,
+        "end": 1,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "apa?",
+        "start": 1,
+        "end": 1.22,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 1.22,
+        "end": 1.6,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Wireless",
+        "start": 1.6,
+        "end": 1.92,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 1.92,
+        "end": 1.96,
+        "type": "spacing",
+        "logprob": -0.25
+      },
+      {
+        "text": "Fidelity?",
+        "start": 1.96,
+        "end": 2.4,
+        "type": "word",
+        "logprob": -0.23
+      },
+      {
+        "text": " ",
+        "start": 2.4,
+        "end": 2.86,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Salah.",
+        "start": 2.86,
+        "end": 3.46,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 3.46,
+        "end": 3.92,
+        "type": "spacing",
+        "logprob": -0.02
+      },
+      {
+        "text": "WiFi",
+        "start": 3.92,
+        "end": 4.26,
+        "type": "word",
+        "logprob": -0.02
+      },
+      {
+        "text": " ",
+        "start": 4.26,
+        "end": 4.34,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "itu",
+        "start": 4.34,
+        "end": 4.58,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 4.58,
+        "end": 4.64,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "singkatan...",
+        "start": 4.64,
+        "end": 5.38,
+        "type": "word",
+        "logprob": -0.04
+      },
+      {
+        "text": " ",
+        "start": 5.38,
+        "end": 5.8,
+        "type": "spacing",
+        "logprob": -0.02
+      },
+      {
+        "text": "enggak",
+        "start": 5.8,
+        "end": 6,
+        "type": "word",
+        "logprob": -0.02
+      },
+      {
+        "text": " ",
+        "start": 6,
+        "end": 6.1,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ada,",
+        "start": 6.1,
+        "end": 6.34,
+        "type": "word",
+        "logprob": -0.06
+      },
+      {
+        "text": " ",
+        "start": 6.34,
+        "end": 6.72,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "kosong.",
+        "start": 6.72,
+        "end": 7.14,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 7.14,
+        "end": 7.66,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Tiap",
+        "start": 7.66,
+        "end": 7.84,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 7.84,
+        "end": 7.9,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "nongkrong,",
+        "start": 7.9,
+        "end": 8.34,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 8.34,
+        "end": 8.5,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "pertanyaan",
+        "start": 8.5,
+        "end": 8.86,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 8.86,
+        "end": 8.88,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "pertama",
+        "start": 8.88,
+        "end": 9.22,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 9.22,
+        "end": 9.26,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "kamu",
+        "start": 9.26,
+        "end": 9.5,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 9.5,
+        "end": 9.54,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "bukan",
+        "start": 9.54,
+        "end": 9.78,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 9.78,
+        "end": 9.82,
+        "type": "spacing",
+        "logprob": -0.11
+      },
+      {
+        "text": "apa",
+        "start": 9.82,
+        "end": 9.96,
+        "type": "word",
+        "logprob": -0.11
+      },
+      {
+        "text": " ",
+        "start": 9.96,
+        "end": 10,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "kabar,",
+        "start": 10,
+        "end": 10.4,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 10.4,
+        "end": 10.8,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "tapi",
+        "start": 10.8,
+        "end": 11.1,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 11.1,
+        "end": 11.44,
+        "type": "spacing",
+        "logprob": -0.03
+      },
+      {
+        "text": "password",
+        "start": 11.44,
+        "end": 11.72,
+        "type": "word",
+        "logprob": -0.03
+      },
+      {
+        "text": " ",
+        "start": 11.72,
+        "end": 11.76,
+        "type": "spacing",
+        "logprob": -0.23
+      },
+      {
+        "text": "WiFi-nya",
+        "start": 11.76,
+        "end": 12.14,
+        "type": "word",
+        "logprob": -0.11
+      },
+      {
+        "text": " ",
+        "start": 12.14,
+        "end": 12.2,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "apa?",
+        "start": 12.2,
+        "end": 12.38,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 12.38,
+        "end": 12.74,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "1999.",
+        "start": 12.74,
+        "end": 13.88,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 13.88,
+        "end": 14.28,
+        "type": "spacing",
+        "logprob": -0.02
+      },
+      {
+        "text": "Teknologinya",
+        "start": 14.28,
+        "end": 14.86,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 14.86,
+        "end": 14.9,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "udah",
+        "start": 14.9,
+        "end": 15.1,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 15.1,
+        "end": 15.18,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ada,",
+        "start": 15.18,
+        "end": 15.44,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 15.44,
+        "end": 15.7,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "tapi",
+        "start": 15.7,
+        "end": 16.02,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 16.02,
+        "end": 16.079,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "namanya",
+        "start": 16.079,
+        "end": 16.42,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 16.42,
+        "end": 16.44,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "bikin",
+        "start": 16.44,
+        "end": 16.64,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 16.64,
+        "end": 16.66,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ngantuk.",
+        "start": 16.66,
+        "end": 17.1,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 17.1,
+        "end": 17.66,
+        "type": "spacing",
+        "logprob": -0.01
+      },
+      {
+        "text": "IEEE",
+        "start": 17.66,
+        "end": 17.82,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 17.82,
+        "end": 17.86,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "802.11b.",
+        "start": 17.86,
+        "end": 20.5,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 20.5,
+        "end": 20.88,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Coba",
+        "start": 20.88,
+        "end": 21.1,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 21.1,
+        "end": 21.14,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "kamu",
+        "start": 21.14,
+        "end": 21.32,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 21.32,
+        "end": 21.36,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "jualan",
+        "start": 21.36,
+        "end": 21.62,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 21.62,
+        "end": 21.64,
+        "type": "spacing",
+        "logprob": -0.03
+      },
+      {
+        "text": "pakai",
+        "start": 21.64,
+        "end": 21.8,
+        "type": "word",
+        "logprob": -0.03
+      },
+      {
+        "text": " ",
+        "start": 21.8,
+        "end": 21.84,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "nama",
+        "start": 21.84,
+        "end": 22,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 22,
+        "end": 22.04,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "begitu.",
+        "start": 22.04,
+        "end": 22.4,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 22.4,
+        "end": 22.72,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Pembeli",
+        "start": 22.72,
+        "end": 23,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 23,
+        "end": 23.02,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "udah",
+        "start": 23.02,
+        "end": 23.2,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 23.2,
+        "end": 23.26,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "kabur",
+        "start": 23.26,
+        "end": 23.64,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 23.64,
+        "end": 23.68,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "sebelum",
+        "start": 23.68,
+        "end": 23.9,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 23.9,
+        "end": 23.94,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "kamu",
+        "start": 23.94,
+        "end": 24.1,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 24.1,
+        "end": 24.12,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "selesai",
+        "start": 24.12,
+        "end": 24.36,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 24.36,
+        "end": 24.38,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ngomong.",
+        "start": 24.38,
+        "end": 24.74,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 24.74,
+        "end": 25.3,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Jadi",
+        "start": 25.3,
+        "end": 25.64,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 25.64,
+        "end": 25.7,
+        "type": "spacing",
+        "logprob": -0.09
+      },
+      {
+        "text": "mereka",
+        "start": 25.7,
+        "end": 25.94,
+        "type": "word",
+        "logprob": -0.09
+      },
+      {
+        "text": " ",
+        "start": 25.94,
+        "end": 25.98,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "nyewa",
+        "start": 25.98,
+        "end": 26.18,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 26.18,
+        "end": 26.22,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "agensi",
+        "start": 26.22,
+        "end": 26.5,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 26.5,
+        "end": 26.54,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "branding,",
+        "start": 26.54,
+        "end": 26.9,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 26.9,
+        "end": 27.28,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Interbrand.",
+        "start": 27.28,
+        "end": 27.88,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 27.88,
+        "end": 28.34,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Agensi",
+        "start": 28.34,
+        "end": 28.68,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 28.68,
+        "end": 28.76,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ini",
+        "start": 28.76,
+        "end": 28.98,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 28.98,
+        "end": 29.04,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "nyodorin",
+        "start": 29.04,
+        "end": 29.46,
+        "type": "word",
+        "logprob": -0.03
+      },
+      {
+        "text": " ",
+        "start": 29.46,
+        "end": 29.5,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "10",
+        "start": 29.5,
+        "end": 29.84,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 29.84,
+        "end": 29.88,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "nama.",
+        "start": 29.88,
+        "end": 30.16,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 30.16,
+        "end": 30.5,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Yang",
+        "start": 30.5,
+        "end": 30.6,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 30.6,
+        "end": 30.64,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "menang,",
+        "start": 30.64,
+        "end": 30.9,
+        "type": "word",
+        "logprob": -0.09
+      },
+      {
+        "text": " ",
+        "start": 30.9,
+        "end": 31.26,
+        "type": "spacing",
+        "logprob": -0.01
+      },
+      {
+        "text": "WiFi.",
+        "start": 31.26,
+        "end": 31.7,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 31.7,
+        "end": 32.08,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Kenapa",
+        "start": 32.08,
+        "end": 32.42,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 32.42,
+        "end": 32.46,
+        "type": "spacing",
+        "logprob": -0.01
+      },
+      {
+        "text": "WiFi?",
+        "start": 32.46,
+        "end": 32.84,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 32.84,
+        "end": 33.08,
+        "type": "spacing",
+        "logprob": -0.43
+      },
+      {
+        "text": "Plesetan",
+        "start": 33.08,
+        "end": 33.6,
+        "type": "word",
+        "logprob": -0.22
+      },
+      {
+        "text": " ",
+        "start": 33.6,
+        "end": 33.64,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "dari",
+        "start": 33.64,
+        "end": 33.88,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 33.88,
+        "end": 33.96,
+        "type": "spacing",
+        "logprob": -0.07
+      },
+      {
+        "text": "Hi-Fi,",
+        "start": 33.96,
+        "end": 34.48,
+        "type": "word",
+        "logprob": -0.12
+      },
+      {
+        "text": " ",
+        "start": 34.48,
+        "end": 34.94,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "istilah",
+        "start": 34.94,
+        "end": 35.26,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 35.26,
+        "end": 35.3,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "buat",
+        "start": 35.3,
+        "end": 35.5,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 35.5,
+        "end": 35.58,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "tape",
+        "start": 35.58,
+        "end": 35.78,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 35.78,
+        "end": 35.82,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "sama",
+        "start": 35.84,
+        "end": 36,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 36,
+        "end": 36.04,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "sound",
+        "start": 36.04,
+        "end": 36.18,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 36.18,
+        "end": 36.24,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "system",
+        "start": 36.24,
+        "end": 36.5,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 36.5,
+        "end": 36.56,
+        "type": "spacing",
+        "logprob": -0.01
+      },
+      {
+        "text": "zaman",
+        "start": 36.56,
+        "end": 36.74,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 36.74,
+        "end": 36.76,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "bapak",
+        "start": 36.76,
+        "end": 36.96,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 36.96,
+        "end": 37,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "kamu.",
+        "start": 37,
+        "end": 37.28,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 37.28,
+        "end": 37.6,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Kedengarannya",
+        "start": 37.6,
+        "end": 38.06,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 38.06,
+        "end": 38.1,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "keren.",
+        "start": 38.1,
+        "end": 38.48,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 38.48,
+        "end": 38.84,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Artinya?",
+        "start": 38.84,
+        "end": 39.2,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 39.2,
+        "end": 39.48,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Enggak",
+        "start": 39.48,
+        "end": 39.7,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 39.7,
+        "end": 39.8,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ada.",
+        "start": 39.8,
+        "end": 40.06,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 40.06,
+        "end": 40.62,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Tapi",
+        "start": 40.62,
+        "end": 40.98,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 40.98,
+        "end": 41.02,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "bos-bosnya",
+        "start": 41.02,
+        "end": 41.44,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 41.44,
+        "end": 41.46,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "enggak",
+        "start": 41.46,
+        "end": 41.6,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 41.6,
+        "end": 41.64,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "tenang.",
+        "start": 41.64,
+        "end": 41.98,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 41.98,
+        "end": 42.36,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Masa",
+        "start": 42.36,
+        "end": 42.64,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 42.64,
+        "end": 42.68,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "nama",
+        "start": 42.68,
+        "end": 42.84,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 42.84,
+        "end": 42.88,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "enggak",
+        "start": 42.88,
+        "end": 42.96,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 42.96,
+        "end": 42.98,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ada",
+        "start": 42.98,
+        "end": 43.1,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 43.1,
+        "end": 43.14,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "artinya?",
+        "start": 43.14,
+        "end": 43.54,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 43.54,
+        "end": 44.08,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Jadi",
+        "start": 44.08,
+        "end": 44.32,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 44.32,
+        "end": 44.34,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ditempelin",
+        "start": 44.34,
+        "end": 44.76,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 44.76,
+        "end": 44.8,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "slogan,",
+        "start": 44.8,
+        "end": 45.18,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 45.18,
+        "end": 45.54,
+        "type": "spacing",
+        "logprob": -0.05
+      },
+      {
+        "text": "\"The",
+        "start": 45.54,
+        "end": 45.64,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 45.64,
+        "end": 45.72,
+        "type": "spacing",
+        "logprob": -0.03
+      },
+      {
+        "text": "Standard",
+        "start": 45.72,
+        "end": 46.16,
+        "type": "word",
+        "logprob": -0.03
+      },
+      {
+        "text": " ",
+        "start": 46.16,
+        "end": 46.24,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "for",
+        "start": 46.24,
+        "end": 46.36,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 46.36,
+        "end": 46.42,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Wireless",
+        "start": 46.44,
+        "end": 46.8,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 46.8,
+        "end": 46.86,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Fidelity\".",
+        "start": 46.86,
+        "end": 47.34,
+        "type": "word",
+        "logprob": -0.07
+      },
+      {
+        "text": " ",
+        "start": 47.34,
+        "end": 47.74,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Nah,",
+        "start": 47.74,
+        "end": 48.02,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 48.02,
+        "end": 48.24,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ini",
+        "start": 48.24,
+        "end": 48.46,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 48.46,
+        "end": 48.5,
+        "type": "spacing",
+        "logprob": -0.03
+      },
+      {
+        "text": "blundernya.",
+        "start": 48.5,
+        "end": 49.04,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 49.04,
+        "end": 49.52,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Orang",
+        "start": 49.52,
+        "end": 49.7,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 49.7,
+        "end": 49.74,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "langsung",
+        "start": 49.74,
+        "end": 49.96,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 49.96,
+        "end": 49.98,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "nyimpulin,",
+        "start": 49.98,
+        "end": 50.4,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 50.4,
+        "end": 50.66,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "\"Oh,",
+        "start": 50.66,
+        "end": 51.02,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 51.02,
+        "end": 51.14,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "WiFi",
+        "start": 51.14,
+        "end": 51.58,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 51.58,
+        "end": 51.62,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "singkatan",
+        "start": 51.64,
+        "end": 52.02,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 52.02,
+        "end": 52.08,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Wireless",
+        "start": 52.08,
+        "end": 52.38,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 52.38,
+        "end": 52.42,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Fidelity.\"",
+        "start": 52.42,
+        "end": 52.9,
+        "type": "word",
+        "logprob": -0.12
+      },
+      {
+        "text": " ",
+        "start": 52.9,
+        "end": 53.32,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Padahal",
+        "start": 53.32,
+        "end": 53.82,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 53.82,
+        "end": 53.94,
+        "type": "spacing",
+        "logprob": -0.01
+      },
+      {
+        "text": "itu",
+        "start": 53.94,
+        "end": 54.06,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 54.06,
+        "end": 54.1,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "cuma",
+        "start": 54.1,
+        "end": 54.26,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 54.26,
+        "end": 54.3,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "tempelan.",
+        "start": 54.3,
+        "end": 54.84,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 54.84,
+        "end": 55.22,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Mitos",
+        "start": 55.22,
+        "end": 55.54,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 55.54,
+        "end": 55.6,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "lahir.",
+        "start": 55.6,
+        "end": 55.92,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 55.92,
+        "end": 56.22,
+        "type": "spacing",
+        "logprob": -0.02
+      },
+      {
+        "text": "Tamat.",
+        "start": 56.22,
+        "end": 56.54,
+        "type": "word",
+        "logprob": -0.01
+      },
+      {
+        "text": " ",
+        "start": 56.54,
+        "end": 56.92,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Eh,",
+        "start": 56.92,
+        "end": 57,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 57,
+        "end": 57.24,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "belum.",
+        "start": 57.24,
+        "end": 57.68,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 57.68,
+        "end": 58.16,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Salah",
+        "start": 58.16,
+        "end": 58.32,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 58.32,
+        "end": 58.36,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "satu",
+        "start": 58.36,
+        "end": 58.52,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 58.52,
+        "end": 58.56,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "pendirinya,",
+        "start": 58.56,
+        "end": 59.08,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 59.08,
+        "end": 59.28,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Phil",
+        "start": 59.28,
+        "end": 59.44,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 59.44,
+        "end": 59.5,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Belanger,",
+        "start": 59.5,
+        "end": 59.92,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 59.92,
+        "end": 60.06,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "sampai",
+        "start": 60.06,
+        "end": 60.26,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 60.26,
+        "end": 60.28,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "ngaku",
+        "start": 60.28,
+        "end": 60.62,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 60.62,
+        "end": 60.9,
+        "type": "spacing",
+        "logprob": -0.58
+      },
+      {
+        "text": "slogan",
+        "start": 60.92,
+        "end": 61.22,
+        "type": "word",
+        "logprob": -0.58
+      },
+      {
+        "text": " ",
+        "start": 61.22,
+        "end": 61.28,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "itu",
+        "start": 61.28,
+        "end": 61.44,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 61.44,
+        "end": 61.46,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "kesalahan.",
+        "start": 61.46,
+        "end": 62.12,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 62.12,
+        "end": 62.52,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "WiFi",
+        "start": 62.52,
+        "end": 62.88,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 62.88,
+        "end": 62.92,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "enggak",
+        "start": 62.92,
+        "end": 63.08,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 63.08,
+        "end": 63.1,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "singkatan",
+        "start": 63.1,
+        "end": 63.4,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 63.4,
+        "end": 63.44,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "apa-apa.",
+        "start": 63.44,
+        "end": 63.94,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 63.94,
+        "end": 64.54,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Jadi",
+        "start": 64.54,
+        "end": 64.84,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 64.84,
+        "end": 64.879,
+        "type": "spacing",
+        "logprob": -0.11
+      },
+      {
+        "text": "kalau",
+        "start": 64.879,
+        "end": 65.04,
+        "type": "word",
+        "logprob": -0.11
+      },
+      {
+        "text": " ",
+        "start": 65.04,
+        "end": 65.06,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "teman",
+        "start": 65.06,
+        "end": 65.239,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 65.239,
+        "end": 65.28,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "kamu",
+        "start": 65.28,
+        "end": 65.48,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 65.48,
+        "end": 65.5,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "sok",
+        "start": 65.5,
+        "end": 65.64,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 65.64,
+        "end": 65.68,
+        "type": "spacing",
+        "logprob": -0.47
+      },
+      {
+        "text": "pinter",
+        "start": 65.68,
+        "end": 66,
+        "type": "word",
+        "logprob": -0.08
+      },
+      {
+        "text": " ",
+        "start": 66,
+        "end": 66.04,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "jelasin",
+        "start": 66.04,
+        "end": 66.4,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 66.4,
+        "end": 66.58,
+        "type": "spacing",
+        "logprob": -0.4
+      },
+      {
+        "text": "WiFi",
+        "start": 66.58,
+        "end": 66.94,
+        "type": "word",
+        "logprob": -0.4
+      },
+      {
+        "text": " ",
+        "start": 66.94,
+        "end": 67,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "itu",
+        "start": 67,
+        "end": 67.22,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 67.22,
+        "end": 67.28,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Wireless",
+        "start": 67.28,
+        "end": 67.6,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 67.6,
+        "end": 67.64,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Fidelity,",
+        "start": 67.64,
+        "end": 68.12,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 68.12,
+        "end": 68.48,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "bilang",
+        "start": 68.48,
+        "end": 68.66,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 68.66,
+        "end": 68.74,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "aja,",
+        "start": 68.74,
+        "end": 68.94,
+        "type": "word",
+        "logprob": -0.05
+      },
+      {
+        "text": " ",
+        "start": 68.94,
+        "end": 69.2,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "\"Salah.\"",
+        "start": 69.2,
+        "end": 69.64,
+        "type": "word",
+        "logprob": -0.2
+      },
+      {
+        "text": " ",
+        "start": 69.64,
+        "end": 70,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "Terus",
+        "start": 70,
+        "end": 70.16,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 70.16,
+        "end": 70.2,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "minta",
+        "start": 70.2,
+        "end": 70.42,
+        "type": "word",
+        "logprob": 0
+      },
+      {
+        "text": " ",
+        "start": 70.42,
+        "end": 70.46,
+        "type": "spacing",
+        "logprob": 0
+      },
+      {
+        "text": "password-nya.",
+        "start": 70.46,
+        "end": 70.92,
+        "type": "word",
+        "logprob": 0
+      }
+    ],
+    "transcription_id": "fkG3JHirF1nO2G839HBE",
+    "audio_duration_secs": 71.1285
+  }
+]

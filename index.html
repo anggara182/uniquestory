@@ -77,6 +77,7 @@ function start() {
         ctx.setLineDash([]); ctx.fillStyle = 'rgba(0,200,255,.18)'; ctx.fillRect(0, cy - 55 * scale, W, 110 * scale);
         const sf = (window.W3D && W3D.cam.userData.safe) || { top: 0.03, bottom: Math.min(0.74, (S.caption && S.caption.y || 0.76) - 0.035) };
         ctx.strokeStyle = 'rgba(255,30,30,.95)'; ctx.lineWidth = Math.max(2, 5 * scale); ctx.strokeRect(4 * scale, H * sf.top, W - 8 * scale, H * (sf.bottom - sf.top)); // safe frame: main subject stays inside
+        ctx.strokeStyle = 'rgba(255,240,0,.8)'; ctx.lineWidth = Math.max(1, 2 * scale); ctx.setLineDash([8 * scale, 8 * scale]); ctx.beginPath(); for (const f of [1 / 3, 2 / 3]) { const yy = H * (sf.top + (sf.bottom - sf.top) * f); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.moveTo(W * f, H * sf.top); ctx.lineTo(W * f, H * sf.bottom); } ctx.stroke(); ctx.setLineDash([]); // rule-of-thirds grid of the picture band (eyes on the upper line)
         ctx.restore();
       }
       const data = cv.toDataURL(type, q).split(',')[1];
