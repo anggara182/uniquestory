@@ -14,7 +14,22 @@ import * as Q from './props2.js';
 const G = () => new THREE.Group();
 const h1 = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const ctex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-export const board = (txt, { w = 512, h = 96, bg = '#f2ecd8', fg = '#2a2a30', font = 'bold 54px Georgia, serif', border = true } = {}) => ctex(w, h, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); if (border) { c.strokeStyle = fg; c.lineWidth = 5; c.strokeRect(6, 6, W - 12, H - 12); } c.fillStyle = fg; c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, H / 2 + 3); });
+// board texture: the text always FITS inside the frame with padding — '|' breaks lines; a line that would need to shrink
+// below ~70 % is wrapped onto two lines at the best space; then the font shrinks until every line fits (never clipped).
+export const fitText = (c, txt, font, W, H, padX, padY) => {
+  const px = +((font.match(/(\d+(?:\.\d+)?)px/) || [0, 54])[1]), fs = (n) => font.replace(/\d+(?:\.\d+)?px/, n.toFixed(1) + 'px');
+  const measure = (lines, n) => { c.font = fs(n); return Math.max(...lines.map((l) => c.measureText(l).width)); };
+  const fit = (lines) => { const k = Math.min(1, (W - 2 * padX) / Math.max(1, measure(lines, px)), (H - 2 * padY) / (lines.length * px * 1.12)); return k; };
+  let lines = String(txt).split('|'), k = fit(lines);
+  if (k < 0.7 && lines.length === 1 && lines[0].includes(' ')) {   // try every two-line split, keep the one that allows the biggest font
+    const ws = lines[0].split(' '); let best = null;
+    for (let i = 1; i < ws.length; i++) { const L = [ws.slice(0, i).join(' '), ws.slice(i).join(' ')], k2 = fit(L); if (!best || k2 > best[1]) best = [L, k2]; }
+    if (best[1] > k * 1.08) [lines, k] = best;
+  }
+  return { lines, font: fs(px * k), lh: px * k * 1.12 };
+};
+export const board = (txt, { w = 512, h = 96, bg = '#f2ecd8', fg = '#2a2a30', font = 'bold 54px Georgia, serif', border = true } = {}) => ctex(w, h, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); if (border) { c.strokeStyle = fg; c.lineWidth = 5; c.strokeRect(6, 6, W - 12, H - 12); } c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const f = fitText(c, txt, font, W, H, Math.max(18, W * 0.05), Math.max(10, H * 0.1)); c.font = f.font; f.lines.forEach((l, i) => c.fillText(l, W / 2, H / 2 + 3 + (i - (f.lines.length - 1) / 2) * f.lh)); });
 const plane = (w, h, mat) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
 const facing = (m, x, y, z) => { m.rotation.y = Math.PI / 2; m.position.set(x, y, z); return m; };   // plane facing +x
 

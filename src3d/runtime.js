@@ -113,6 +113,27 @@ export async function init(S) {
       x0 = Math.min(x0, cv.x); x1 = Math.max(x1, cv.x); y0 = Math.min(y0, cv.y); y1 = Math.max(y1, cv.y); }
     return Math.max(0, Math.min(1, x1) - Math.max(-1, x0)) * Math.max(0, Math.min(1, y1) - Math.max(-1, y0)) / 4;
   }
+  // Sign fit (user report 2026-12-10: "banyak yang kepotong ga rapi"): a floating story sign (L.R.papan without posts)
+  // whose centre is in the picture is pulled fully inside it: shrunk if wider/taller than the frame, then shifted along
+  // the camera's right/up axes so no edge is cut (6 % margin). Signs whose centre is off-screen are left alone (they are
+  // entering/leaving with a camera move). Position/scale are set again by W.prop every frame, so this stays deterministic.
+  const sfC = new THREE.Vector3(), sfR = new THREE.Vector3(), sfU = new THREE.Vector3(), sfP = new THREE.Vector3(), sfB = new THREE.Box3();
+  function signFit() {
+    const M = 0.88; cam.updateMatrixWorld(); sfR.setFromMatrixColumn(cam.matrixWorld, 0).normalize(); sfU.setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+    const ndcBox = (o) => { sfB.setFromObject(o); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (let i = 0; i < 8; i++) { sfP.set(i & 1 ? sfB.max.x : sfB.min.x, i & 2 ? sfB.max.y : sfB.min.y, i & 4 ? sfB.max.z : sfB.min.z).project(cam); if (sfP.z > 1 || sfP.z < -1) return null; x0 = Math.min(x0, sfP.x); x1 = Math.max(x1, sfP.x); y0 = Math.min(y0, sfP.y); y1 = Math.max(y1, sfP.y); }
+      return { x0, x1, y0, y1 }; };
+    for (const [k, o] of props) {
+      if (!touched.has(k) || !o.visible || !o.userData.sign || o.scale.x < 0.05) continue;
+      let b = ndcBox(o); if (!b) continue; const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; if (Math.abs(cx) > 1 || Math.abs(cy) > 1) continue;
+      const f = Math.min(1, (2 * M) / (b.x1 - b.x0), (2 * M) / (b.y1 - b.y0)); if (f < 1) { o.scale.multiplyScalar(f); o.updateMatrixWorld(true); b = ndcBox(o); if (!b) continue; }
+      // NDC per metre along camera right / up at the sign's depth
+      sfB.setFromObject(o); sfB.getCenter(sfC); const c0 = sfP.copy(sfC).project(cam).clone();
+      const px = sfP.copy(sfC).add(sfR).project(cam).x - c0.x, py = sfP.copy(sfC).add(sfU).project(cam).y - c0.y;
+      let dx = 0, dy = 0; if (b.x0 < -M) dx = -M - b.x0; else if (b.x1 > M) dx = M - b.x1; if (b.y1 > M) dy = M - b.y1; else if (b.y0 < -M) dy = -M - b.y0;
+      if (dx && px > 1e-4) o.position.addScaledVector(sfR, dx / px); if (dy && py > 1e-4) o.position.addScaledVector(sfU, dy / py);
+    }
+  }
   const lensHidden = [];   // parts hidden for one frame only: restored before the next frame (keeps every worker deterministic)
   function lensClear() {
     const lk = cam.userData.look; if (!lk) return; lookV.copy(lk); const dist = cam.position.distanceTo(lookV);
@@ -231,6 +252,7 @@ export async function init(S) {
         const a = m.visible && cam.userData.corrNow ? 1 - KIT.blockNow(cam, m.position.x, m.position.z, 0.3, KIT.CORR.LENS_PEOPLE) : 1; if (a < 0.999 || (m.userData.alpha ?? 1) < 0.999) m.userData.fade(a); }
       extras(tg);
       if (cfg.lensClear !== false) lensClear();
+      if (cfg.signFit !== false) signFit();
       if (sunL && !('k' in base)) { base.k = sunL.intensity; base.c = sunL.color.clone(); base.h = hemiL ? hemiL.intensity : 0; }
       if (lightReq && sunL) { base.dirty = true; sunL.intensity = lightReq.sun ?? sunL.intensity; if (lightReq.sunCol) sunL.color.set(lightReq.sunCol); if (hemiL && lightReq.hemi != null) hemiL.intensity = lightReq.hemi; }
       else if (base.dirty && sunL) { base.dirty = false; sunL.intensity = base.k; sunL.color.copy(base.c); if (hemiL) hemiL.intensity = base.h; }
