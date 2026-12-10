@@ -48,7 +48,7 @@ export function papan(text, { w = 1.6, h = 0.45, bg = '#f2ecd8', fg = '#2a2622',
   const g = G(), wd = MAT.wood('#5a3a22', 1, 1, 3);
   const bd = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), [wd, wd, wd, wd, new THREE.MeshStandardMaterial({ map: L5.board(text, { w: 512, h: Math.round(512 * h / w), bg, fg, font }), roughness: 0.7 }), wd]); bd.position.y = posts ? 1.6 : 0; bd.castShadow = true; g.add(bd);
   if (posts) for (const x of [-w / 2 + 0.08, w / 2 - 0.08]) box(0.06, 1.6 + h / 2, 0.06, wd, x, 0, -0.04, g);
-  else g.userData.sign = true;   // floating story sign: the runtime keeps it inside the frame (signFit)
+  else { g.userData.sign = true; bd.castShadow = false; }   // floating story sign: the runtime keeps it inside the frame (signFit)
   return g;
 }
 export function kite(col = '#e83a3a', col2 = '#f2d24a', seed = 1) {

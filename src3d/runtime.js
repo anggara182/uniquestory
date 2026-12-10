@@ -114,7 +114,7 @@ export async function init(S) {
     return Math.max(0, Math.min(1, x1) - Math.max(-1, x0)) * Math.max(0, Math.min(1, y1) - Math.max(-1, y0)) / 4;
   }
   // Sign fit (user report 2026-12-10: "banyak yang kepotong ga rapi"): a floating story sign (L.R.papan without posts)
-  // whose centre is in the picture is pulled fully inside it: shrunk if wider/taller than the frame, then shifted along
+  // that is partly in the picture (centre not far outside) is pulled fully inside it: shrunk if wider/taller than the frame, then shifted along
   // the camera's right/up axes so no edge is cut (6 % margin). Signs whose centre is off-screen are left alone (they are
   // entering/leaving with a camera move). Position/scale are set again by W.prop every frame, so this stays deterministic.
   const sfC = new THREE.Vector3(), sfR = new THREE.Vector3(), sfU = new THREE.Vector3(), sfP = new THREE.Vector3(), sfB = new THREE.Box3();
@@ -125,7 +125,11 @@ export async function init(S) {
       return { x0, x1, y0, y1 }; };
     for (const [k, o] of props) {
       if (!touched.has(k) || !o.visible || !o.userData.sign || o.scale.x < 0.05) continue;
-      let b = ndcBox(o); if (!b) continue; const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; if (Math.abs(cx) > 1 || Math.abs(cy) > 1) continue;
+      // a sign out in the set can be swallowed by set geometry (awnings, roofs, trees): slide it along the camera
+      // ray to 1.6 m from the lens and scale it by the same ratio, so it looks identical on screen but nothing covers it
+      if (cam.userData.look) { sfB.setFromObject(o); sfB.getCenter(sfC); const dS = sfC.distanceTo(cam.position), dL = 1.6;   // 1.6 m: in front of every awning/roof/tree, behind the lens clearance
+        if (dS > dL + 0.2) { const r = dL / dS, pv = sfP.copy(o.position).sub(cam.position).multiplyScalar(r); o.position.copy(cam.position).add(pv); o.scale.multiplyScalar(r); o.updateMatrixWorld(true); } }
+      let b = ndcBox(o); if (!b) continue; const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; if (Math.abs(cx) > 1.45 || Math.abs(cy) > 1.45 || b.x1 < -1 || b.x0 > 1 || b.y1 < -1 || b.y0 > 1) continue;   // any part on screen (centre not far out) → pull it all in
       const f = Math.min(1, (2 * M) / (b.x1 - b.x0), (2 * M) / (b.y1 - b.y0)); if (f < 1) { o.scale.multiplyScalar(f); o.updateMatrixWorld(true); b = ndcBox(o); if (!b) continue; }
       // NDC per metre along camera right / up at the sign's depth
       sfB.setFromObject(o); sfB.getCenter(sfC); const c0 = sfP.copy(sfC).project(cam).clone();
