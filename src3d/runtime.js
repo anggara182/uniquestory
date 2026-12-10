@@ -123,6 +123,9 @@ export async function init(S) {
     const ndcBox = (o) => { sfB.setFromObject(o); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
       for (let i = 0; i < 8; i++) { sfP.set(i & 1 ? sfB.max.x : sfB.min.x, i & 2 ? sfB.max.y : sfB.min.y, i & 4 ? sfB.max.z : sfB.min.z).project(cam); if (sfP.z > 1 || sfP.z < -1) return null; x0 = Math.min(x0, sfP.x); x1 = Math.max(x1, sfP.x); y0 = Math.min(y0, sfP.y); y1 = Math.max(y1, sfP.y); }
       return { x0, x1, y0, y1 }; };
+    const heads = []; for (const a of lastActs) { const h = a.opt.h || 1.6, y = a.opt.y ?? 0.02, r = 0.2 * h; let x0 = 9, x1 = -9, y0 = 9, y1 = -9, ok = true;
+      for (const [ox, oy] of [[-r, 0.6 * h], [r, 0.6 * h], [-r, 1.04 * h], [r, 1.04 * h]]) { sfP.set(a.x, y + oy, a.z).addScaledVector(sfR, ox).project(cam); if (sfP.z > 1) { ok = false; break; } x0 = Math.min(x0, sfP.x); x1 = Math.max(x1, sfP.x); y0 = Math.min(y0, sfP.y); y1 = Math.max(y1, sfP.y); }
+      if (ok && x1 > -1 && x0 < 1 && y1 > -1 && y0 < 1) heads.push({ x0, x1, y0, y1 }); }
     for (const [k, o] of props) {
       if (!touched.has(k) || !o.visible || !o.userData.sign || o.scale.x < 0.05) continue;
       // a sign out in the set can be swallowed by set geometry (awnings, roofs, trees): slide it along the camera
@@ -136,6 +139,20 @@ export async function init(S) {
       const px = sfP.copy(sfC).add(sfR).project(cam).x - c0.x, py = sfP.copy(sfC).add(sfU).project(cam).y - c0.y;
       let dx = 0, dy = 0; if (b.x0 < -M) dx = -M - b.x0; else if (b.x1 > M) dx = M - b.x1; if (b.y1 > M) dy = M - b.y1; else if (b.y0 < -M) dy = -M - b.y0;
       if (dx && px > 1e-4) o.position.addScaledVector(sfR, dx / px); if (dy && py > 1e-4) o.position.addScaledVector(sfU, dy / py);
+      // never over a face: a sign that now covers a story character's head goes above it (shrunk to the room left
+      // under the top margin), or, without room, sideways off the head
+      if (px < 1e-4 || py < 1e-4) continue;
+      o.updateMatrixWorld(true); b = ndcBox(o); if (!b) continue;
+      for (const h of heads) {
+        if (b.x1 < h.x0 || b.x0 > h.x1 || b.y1 < h.y0 || b.y0 > h.y1) continue;
+        const room = M - (h.y1 + 0.03), need = b.y1 - b.y0;
+        if (room > need * 0.55) { const f2 = Math.min(1, room / need); if (f2 < 1) { o.scale.multiplyScalar(f2); o.updateMatrixWorld(true); b = ndcBox(o); if (!b) break; }
+          o.position.addScaledVector(sfU, (h.y1 + 0.03 - b.y0) / py); }
+        else { const roomL = h.x0 - 0.03 + M, roomR = M - (h.x1 + 0.03), left = roomL >= roomR, room2 = Math.max(roomL, roomR), w = b.x1 - b.x0;
+          const f3 = Math.max(0.25, Math.min(1, room2 / w)); if (f3 < 1) { o.scale.multiplyScalar(f3); o.updateMatrixWorld(true); b = ndcBox(o); if (!b) break; }
+          o.position.addScaledVector(sfR, (left ? h.x0 - 0.03 - b.x1 : h.x1 + 0.03 - b.x0) / px); }
+        o.updateMatrixWorld(true); b = ndcBox(o); if (!b) break;
+      }
     }
   }
   const lensHidden = [];   // parts hidden for one frame only: restored before the next frame (keeps every worker deterministic)
