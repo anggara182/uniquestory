@@ -33,7 +33,7 @@ WORLD = {
    "hm(W, cam, lt, sc, { who: 'kamu', prop: 'am', size: 'fs', az: 8 }, { who: 'kamu', toward: [X + 0.7, Z - 0.6], size: 'fs', az: -6 }, sc.wt('kupingnya'));",
  'warung': "gang(W, lt, tg); const am = lt > sc.wt('Amerika'); telur(W, 'tc', COKLAT, [X - 0.2, 0.04, Z - 1.0], pop(sc, lt, 'warung') * 0.9, { look: am ? 0.6 : 0, brow: lt > sc.wt('agama') ? -1 : 0 }); telur(W, 'tp', PUTIH, [X + 1.0, 0.04, Z - 1.0], pop(sc, lt, 'Amerika') * 0.9, { look: -0.6, brow: lt > sc.wt('agama') ? -1 : 0 });"
    "kamu(W, { expr: lt > sc.wt('ras') ? 'smirk' : lt > sc.wt('agama') ? 'shock' : 'calm', anim: [{ t: 0, a: 'point' }, { t: sc.wt('Amerika'), a: 'present' }, { t: sc.wt('agama'), a: 'startle' }, { t: sc.wt('ras'), a: 'nod' }] }, X - 1.1, Z - 0.3, [0.7, 0.6]);"
-   "board(W, 'warung_w1', 'WARUNG: 🟤', [X - 0.2, 2.2, Z - 1.1], pop(sc, lt, 'warung') * out(sc, lt, 'agama') * 0.8, { ...WHT, w: 1.4 }); board(W, 'warung_w2', 'HOLLYWOOD: ⚪', [X + 1.0, 2.2, Z - 1.1], pop(sc, lt, 'Amerika') * out(sc, lt, 'agama') * 0.8, { ...WHT, w: 1.7 });"
+   "board(W, 'warung_w1', 'WARUNG: COKELAT', [X + 0.4, 2.2, Z - 1.1], pop(sc, lt, 'warung') * out(sc, lt, 'Amerika') * 0.8, { ...WHT, w: 1.4 }); board(W, 'warung_w2', 'HOLLYWOOD: PUTIH', [X + 0.4, 2.2, Z - 1.1], pop(sc, lt, 'Amerika') * out(sc, lt, 'agama') * 0.8, { ...WHT, w: 1.7 });"
    "board(W, 'warung_ag', 'BEDA AGAMA? 🙏', [X + 0.4, 2.7, Z - 1.1], pop(sc, lt, 'agama') * out(sc, lt, 'ras'), { ...RED, w: 1.9 }); board(W, 'warung_rs', 'BEDA RAS 🐔', [X + 0.4, 2.7, Z - 1.1], pop(sc, lt, 'ras'), { ...YEL, w: 1.6 });"
    "hm(W, cam, lt, sc, { who: 'kamu', prop: 'tc', size: 'fs', az: 10 }, { who: 'kamu', prop: 'tp', size: 'fs', az: 2 }, sc.wt('Amerika'));",
  'genetik': "gang(W, lt, tg); ayam(W, 'ap', AYP, [X - 0.5, 0.04, Z - 0.9], 1.3, { peck: lt > sc.wt('makanannya') ? peck(lt) : 0 }); ayam(W, 'am', AYM, [X + 0.9, 0.04, Z - 1.3], 1.3, { peck: lt > sc.wt('makanannya') ? peck(lt, 2) : 0, brow: lt > sc.wt('perasaannya') ? 1 : 0 });"
@@ -45,7 +45,7 @@ WORLD = {
    "ayam(W, 'ap', AYP, [X - 0.6, 0.04, Z - 0.9], 1.5, { lobe: lt > sc.wt('cuping') && !w2 ? 0.5 + 0.5 * Math.sin(lt * 10) : 0 }); ayam(W, 'am', AYM, [X + 0.9, 0.04, Z - 1.3], 1.5, { lobe: w2 ? 0.5 + 0.5 * Math.sin(lt * 10) : 0 });"
    "telur(W, 'tp', PUTIH, [X - 0.2, 0.04, Z - 0.4], pop(sc, lt, 'putih', 0.05, 0.25, 1) * 0.5, { look: 0.4 }); telur(W, 'tc', COKLAT, [X + 1.4, 0.04, Z - 0.8], pop(sc, lt, 'cokelat') * 0.5, { look: -0.4 });"
    "board(W, 'kuping_gl', 'NAH, INI GILANYA', [X + 0.2, 2.75, Z - 1.3], pop(sc, lt, 'gilanya') * out(sc, lt, 'cuping'), { ...YEL, w: 2.0 }); board(W, 'kuping_cp', 'CUPING 👂', [X + 0.2, 2.75, Z - 1.3], pop(sc, lt, 'cuping') * out(sc, lt, 'putih', 1), { ...WHT, w: 1.4 });"
-   "board(W, 'kuping_r1', '⚪ CUPING → ⚪ TELUR', [X - 0.5, 2.3, Z - 1.0], pop(sc, lt, 'putih', 0.05, 0.25, 1) * 0.8, { ...WHT, w: 2.2, font: 'bold 46px Arial' }); board(W, 'kuping_r2', '🔴 CUPING → 🟤 TELUR', [X + 0.9, 2.75, Z - 1.4], pop(sc, lt, 'cokelat') * 0.8, { ...RED, w: 2.2, font: 'bold 46px Arial' });"
+   "board(W, 'kuping_r1', 'CUPING PUTIH → TELUR PUTIH', [X - 0.5, 2.3, Z - 1.0], pop(sc, lt, 'putih', 0.05, 0.25, 1) * 0.8, { ...WHT, w: 2.2, font: 'bold 46px Arial' }); board(W, 'kuping_r2', 'CUPING MERAH → TELUR COKELAT', [X + 0.9, 2.75, Z - 1.4], pop(sc, lt, 'cokelat') * 0.8, { ...RED, w: 2.2, font: 'bold 46px Arial' });"
    "hm(W, cam, lt, sc, { who: [], prop: 'ap', size: 3.4, az: 6 }, { who: [], prop: 'am', size: 3.6, az: -4 }, sc.wt('merah'), { prop: 'ap', size: 3.6 });",
  'biru': "gang(W, lt, tg); ayam(W, 'ab', AYB, [X + 0.2, 0.04, Z - 1.0], 1.6, { look: lt > sc.wt('Kupingnya') ? -0.6 : 0, brow: lt > sc.wt('biru', 1) ? 1 : 0, lobe: lt > sc.wt('Kupingnya') ? 0.6 : 0 });"
    "telur(W, 'tb', BIRU, [X + 1.4, 0.04, Z - 0.6], pop(sc, lt, 'biru') * 0.65, { look: -0.5 });"
@@ -55,16 +55,16 @@ WORLD = {
    "hm(W, cam, lt, sc, { who: 'kamu', prop: 'ab', size: 'fs', az: 6 }, { who: 'kamu', prop: 'tb', size: 'fs', az: -2 }, sc.wt('biru'));",
  'putih': "gang(W, lt, tg); const ct = clamp((lt - sc.wt('dicat')) / 0.8); telur(W, 'tp', PUTIH, [X + 0.5, 0.04, Z - 1.0], 1.1, { jacket: ct, look: lt > sc.wt('keluar') ? 0.6 : 0, brow: lt > sc.wt('dicat') ? 1 : 0 });"
    "kamu(W, { expr: lt > sc.wt('dicat') ? 'shock' : 'calm', anim: [{ t: 0, a: 'present' }, { t: sc.wt('kapur'), a: 'explain' }, { t: sc.wt('dicat'), a: 'startle' }] }, X - 0.7, Z - 0.3, [0.7, 0.6]);"
-   "board(W, 'putih_aw', 'AWALNYA: SEMUA ⚪', [X + 0.4, 2.85, Z - 1.3], pop(sc, lt, 'awalnya') * out(sc, lt, 'kapur'), { ...WHT, w: 2.2 }); board(W, 'putih_kp', 'KULIT = KAPUR 🪨', [X + 0.4, 2.85, Z - 1.3], pop(sc, lt, 'kapur') * out(sc, lt, 'dicat'), { ...YEL, w: 2.0 });"
+   "board(W, 'putih_aw', 'AWALNYA: SEMUA PUTIH', [X + 0.4, 2.85, Z - 1.3], pop(sc, lt, 'awalnya') * out(sc, lt, 'kapur'), { ...WHT, w: 2.2 }); board(W, 'putih_kp', 'KULIT = KAPUR 🪨', [X + 0.4, 2.85, Z - 1.3], pop(sc, lt, 'kapur') * out(sc, lt, 'dicat'), { ...YEL, w: 2.0 });"
    "board(W, 'putih_ct', 'COKELAT = CAT 🎨', [X + 0.4, 2.85, Z - 1.3], pop(sc, lt, 'dicat'), { ...RED, w: 2.0 });"
    "hd(W, cam, lt, sc, { who: 'kamu', prop: 'tp', size: 'fs', az: 6 }, { az: -2 });",
  'jaket': "gang(W, lt, tg); const jk = clamp((lt - sc.wt('jaket') + 0.3) / 0.6); ayam(W, 'am', AYM, [X - 0.8, 0.04, Z - 1.3], 1.4, { peck: lt < sc.wt('pigmen') + 1 ? peck(lt) * 0.5 : 0, look: 0.6 });"
    "telur(W, 'tp', PUTIH, [X + 0.7, 0.04, Z - 0.9], 1.1, { jacket: Math.max(clamp((lt - sc.wt('pigmen')) / 1.5) * 0.4, jk), look: -0.4, brow: jk > 0.5 ? -1 : 0 });"
    "W.fx((fx, t, hh) => { if (lt < sc.wt('pigmen') || lt > sc.wt('jaket')) return; for (let i = 0; i < 50; i++) { const q = (t * 1.4 + hh(i)) % 1; fx.put(X - 0.2 + q * 0.9, 1.0 + Math.sin(q * 3) * 0.3 + (hh(i * 3) - 0.5) * 0.2, Z - 1.0 + (hh(i * 7) - 0.5) * 0.3, 0.06 + q * 0.04, 0.8 * (1 - q), '#a8683a'); } });"
-   "board(W, 'jaket_sp', 'SEMPROT PIGMEN 🎨', [X, 2.85, Z - 1.3], pop(sc, lt, 'pigmen') * out(sc, lt, 'jaket'), { ...WHT, w: 2.1 }); board(W, 'jaket_jk', '⚪ + 🧥 = 🟤', [X + 0.4, 2.85, Z - 1.3], pop(sc, lt, 'jaket'), { ...YEL, w: 1.7 });"
+   "board(W, 'jaket_sp', 'SEMPROT PIGMEN 🎨', [X, 2.85, Z - 1.3], pop(sc, lt, 'pigmen') * out(sc, lt, 'jaket'), { ...WHT, w: 2.1 }); board(W, 'jaket_jk', 'PUTIH + 🧥 = COKELAT', [X + 0.4, 2.85, Z - 1.3], pop(sc, lt, 'jaket'), { ...YEL, w: 1.7 });"
    "hd(W, cam, lt, sc, { who: [], prop: 'am', size: 3.4, az: 6 }, { az: -2, prop: 'tp', size: 3.0 });",
  'tamat': "gang(W, lt, tg); telur(W, 'tc', COKLAT, [X - 0.4, 0.04, Z - 1.0], 0.8, { look: 0.3, brow: lt > sc.wt('belum') ? 1 : 0 }); telur(W, 'tp', PUTIH, [X + 0.8, 0.04, Z - 1.0], 0.8, { look: -0.3, brow: lt > sc.wt('belum') ? 1 : 0 });"
-   "board(W, 'tamat_sm', '🟤 = ⚪', [X + 0.2, 2.2, Z - 1.1], pop(sc, lt, 'sama'), { ...WHT, w: 1.3 }); tamat(W, sc, lt, [X + 0.2, 2.5, Z - 0.6], 0);"
+   "board(W, 'tamat_sm', 'COKELAT = PUTIH', [X + 0.2, 2.2, Z - 1.1], pop(sc, lt, 'sama'), { ...WHT, w: 1.3 }); tamat(W, sc, lt, [X + 0.2, 2.5, Z - 0.6], 0);"
    "hd(W, cam, lt, sc, { who: [], prop: 'tc', size: 3.0, az: 4 }, { az: 0 });",
  'gizi': "gang(W, lt, tg); telur(W, 'tc', COKLAT, [X - 0.4, 0.04, Z - 1.0], 0.8, { look: 0.3 }); telur(W, 'tp', PUTIH, [X + 0.8, 0.04, Z - 1.0], 0.8, { look: -0.3 });"
    "kamu(W, { expr: lt > sc.wt('jaketnya') ? 'smirk' : 'calm', anim: [{ t: 0, a: 'count' }, { t: sc.wt('jaketnya'), a: 'shrug' }] }, X - 1.3, Z - 0.3, [0.7, 0.6]);"
@@ -74,7 +74,7 @@ WORLD = {
  'mahal': "gang(W, lt, tg); const gd = pop(sc, lt, 'gede', 0.05, 0.3); ayam(W, 'am', AYM, [X + 0.6, 0.04, Z - 1.3], 1.2 + gd * 0.7, { peck: lt > sc.wt('Makannya') ? peck(lt * 1.6) : 0, look: -0.3 });"
    "W.prop('kr', (L) => L.Q.karung ? L.Q.karung(4, 2) : L.R.mejaPenuh(2), { pos: [X - 0.4, 0.04, Z - 0.9], scale: pop(sc, lt, 'banyak') * 1.3 });"
    "W.actor('pt', LK.PET, X - 1.1, Z - 0.3, { expr: lt > sc.wt('pakan') ? 'cry' : 'worried', anim: lt > sc.wt('pakan') ? 'cry' : 'carryFront' }, { h: 1.6, dir: [0.7, 0.6] });"
-   "board(W, 'mahal_ln', 'DI LUAR NEGERI: 🟤 💲💲', [X + 0.2, 2.85, Z - 1.4], pop(sc, lt, 'mahal') * out(sc, lt, 'gede'), { ...WHT, w: 2.5, font: 'bold 46px Arial' }); board(W, 'mahal_ag', 'AYAM LEBIH GEDE 🐔', [X + 0.2, 2.85, Z - 1.4], pop(sc, lt, 'gede') * out(sc, lt, 'pakan'), { ...YEL, w: 2.2 });"
+   "board(W, 'mahal_ln', 'LUAR NEGERI: COKELAT 💲💲', [X + 0.2, 2.85, Z - 1.4], pop(sc, lt, 'mahal') * out(sc, lt, 'gede'), { ...WHT, w: 2.5, font: 'bold 46px Arial' }); board(W, 'mahal_ag', 'AYAM LEBIH GEDE 🐔', [X + 0.2, 2.85, Z - 1.4], pop(sc, lt, 'gede') * out(sc, lt, 'pakan'), { ...YEL, w: 2.2 });"
    "board(W, 'mahal_pk', 'ONGKOS PAKAN ≠ GIZI', [X + 0.2, 2.85, Z - 1.4], pop(sc, lt, 'pakan'), { ...RED, w: 2.3, font: 'bold 48px Arial' });"
    "hm(W, cam, lt, sc, { who: 'pt', prop: 'am', size: 'fs', az: 6 }, { who: 'pt', prop: 'am', size: 'ws', az: -2 }, sc.wt('gede'));",
  'akhir': "gang(W, lt, tg); W.prop('tr', (L) => L.GAG.telur(12), { pos: [X + 0.3, 0.8, Z - 0.9], scale: 1.0 }); W.prop('mj', (L) => L.R.mejaPenuh(4), { pos: [X + 0.3, 0.02, Z - 1.0] });"
