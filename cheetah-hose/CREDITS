@@ -1,0 +1,10 @@
+Cheetah: Cepat Itu Nggak Cukup (versi kartun rubber hose): credits
+
+Voice-over: ElevenLabs text-to-speech, model eleven_v4, voice "Adrianleoh" (c7qhpQfip2KUutIXYbRI), one take, reused from ../cheetah-fakta (sped up ×1.12 with ffmpeg atempo). Used under the user's ElevenLabs account terms.
+Fonts: Shrikhand (Jonny Pinhorn), Limelight (Eben Sorkin), IM FELL English SC (Igino Marini). SIL Open Font License 1.1 (fonts/OFL-*.txt), via the @fontsource npm packages.
+Style and engine: "1930s Rubber Hose Cartoon" from the Lemo-Opuscar library, MIT (https://github.com/lemomo-ai/lemo-opuscar).
+  engine/toon.js, engine/parts.js (from the demo's toon.js and chars.js), post.js (from its film.js) and bg.js (wash painting) are adapted from it.
+Sound effect helpers: core/audio/sfx.py from the same library, MIT.
+Music (hot-jazz band) and foley: synthesised in code for this film (mix.py). No samples, no generated audio.
+Picture: drawn in code (cast.js, film.js). No images, no generated images.
+Facts and sources: FACTS.md.
