@@ -41,13 +41,28 @@ const w2s = (x, y) => [540 + (x - CAM.x) * CAM.z, 960 + (y - CAM.y) * CAM.z];
 const logText = (id, text, box, pass) => { if (box) TEXTLOG.push({ id, text, ...box, ...(pass ? { pass: true } : {}) }); };
 const speedLines = (x, y, len, n, a = 1) => { for (let i = 0; i < n; i++) { const yy = y + (i - n / 2) * 46 + hash(i * 3.3) * 20, l = len * (.6 + hash(i * 7.7) * .5); T.stroke([[x - l, yy], [x - 30, yy]], T.S.lw * .6, { line: C.tanD, alpha: a }); } };
 
-let SHOTS;
+let SHOTS, STK;
 function buildShots() {
   const M = TM;
+  // stickers live above the shots (they may run across a cut): [t0, t1, text, x, y, size, opts]
+  STK = [
+    [.55, 2.95, 'NGEBUT?', 540, 330, 96, { bg: C.teal, rot: -.06 }],
+    [M.tanpa, M.tanpa + 2.7, 'TANPA BENSIN!', 540, 330, 84, { bg: C.red, rot: .05 }],
+    [M.jam - .4, M.jam + 2.05, '100 KM/JAM!', 540, 280, 86, { bg: C.red, rot: -.05, kind: 'burst' }],
+    [M.mobil - .05, M.per + .03, 'MOBIL BALAP!', 540, 300, 84, { bg: C.teal, rot: -.05 }],
+    [M.per + .05, M.tujuh - .1, 'BOING!', 540, 300, 110, { bg: C.mustard, rot: .07, kind: 'burst', wobble: 1, pass: true }],
+    [M.tujuh - .05, M.tujuh + 2.3, '7 METER!', 540, 330, 100, { bg: C.red, rot: -.06, kind: 'burst' }],
+    [M.turbo, M.turbo + 2.3, 'TURBO!', 540, 300, 120, { bg: C.red, rot: .06, kind: 'burst' }],
+    [M.nyengkram - .5, M.setir - .02, 'CENGKRAM!', 540, 300, 96, { bg: C.teal, rot: -.05 }],
+    [M.setir, M.setir + 2.3, 'SETIR!', 540, 300, 120, { bg: C.red, rot: -.07, kind: 'burst' }],
+    [M.kacamata, M.kacamata + 2.45, 'KACAMATA!', 540, 280, 92, { bg: C.teal, rot: .05 }],
+    [M.kesel, M.kesel + 2.55, 'KESEL NGGAK?', 540, 320, 84, { bg: C.mustard, rot: -.05, kind: 'burst' }],
+    [M.mengaum, M.cicit + 1.0, 'ROAR?!', 540, 270, 120, { bg: C.red, rot: -.08, kind: 'burst', strike: t => ramp(tq(t), M.cicit, M.cicit + .3) }],
+  ];
   SHOTS = [
     [0, 4.5, shotRoad], [4.5, 7.1, shotPump], [7.1, 11.5, shotSpeedo], [11.5, 15.4, shotShowroom], [15.4, 17.3, shotLeap],
     [17.3, M.kuku - .05, shotTurbo], [M.kuku - .05, 26.0, shotClaws], [26.0, M.garis - .1, shotSteer], [M.garis - .1, 34.85, shotShades],
-    [34.85, M.habis + .05, shotBattery], [M.habis + .05, 47.2, shotTired], [47.2, 51.3, shotRoar], [51.3, M.jadi - .1, shotCount], [M.jadi - .1, DUR, shotPodium],
+    [34.85, M.habis + .6, shotBattery], [M.habis + .6, 47.2, shotTired], [47.2, 51.3, shotRoar], [51.3, M.jadi - .1, shotCount], [M.jadi - .1, DUR, shotPodium],
   ];
 }
 const shotAt = t => SHOTS.find(s => t < s[1]) || SHOTS[SHOTS.length - 1];
@@ -70,7 +85,6 @@ function shotRoad(t) {
     for (let i = 0; i < 3; i++) { const a = ((q * 6 + i / 3) % 1); puff(cx - 80 - a * 200, GROUND + 250 - a * 30, 26 + a * 30, 1 - a); }
   }
   for (let i = 0; i < 6; i++) { const x = ((i * 260 - scroll * 1.25) % 1560 + 1560) % 1560 - 240; tuft(x, GROUND + 330, 1.2, C.grassD); }
-  stickerAt(t, 0.55, 2.95, 'NGEBUT?', 540, 330, 96, { bg: C.teal, rot: -.06 });
 }
 // A2 — fuel pump offers petrol; the cheetah says no and zooms off
 function shotPump(t) {
@@ -85,7 +99,6 @@ function shotPump(t) {
     eyes: { lx: gone ? 1 : -.8, type: thumb ? 'happy' : 'open' }, brows: wag ? 'flat' : null, mouth: { type: thumb ? 'grin' : wag ? 'flat' : 'smile' },
     armL: { x: -100, y: -190, hand: 'open' }, armR: wag ? { x: 120, y: -470, hand: 'point', front: true, rot: -1.6 + Math.sin(q * 26) * .35 } : thumb ? { x: -20, y: -330, hand: 'thumb', front: true, rot: -1.5 } : { x: 100, y: -190, hand: 'open' },
     tail: { a: gone ? 3.05 : 2.4, curl: gone ? -.3 : -1.0 } });
-  stickerAt(t, M.tanpa, 7.1, 'TANPA BENSIN!', 540, 330, 84, { bg: C.red, rot: .05 });
 }
 // B — the speedometer with a face swings to 100
 function shotSpeedo(t) {
@@ -99,7 +112,6 @@ function shotSpeedo(t) {
   if (hot && !sus) for (let i = 0; i < 3; i++) { const a = ((q - M.jam) * 1.4 + i / 3) % 1; puff(540 + (i - 1) * 160, 470 - a * 260, 34 + a * 40, 1 - a); }
   const cx = lerp(-300, 1400, ease(ramp(q, M.tembus, M.jam + .1)));
   if (cx > -280 && cx < 1380) { speedLines(cx - 60, 1310, 420, 5); cat({ x: cx, y: 1420, k: .62, run: { ph: q * 22 }, lean: .22, look: 1, eyes: { lx: 1 }, mouth: { type: 'beam' }, armL: { x: -80, y: -300, hand: 'fist' }, armR: { x: 100, y: -260, hand: 'fist', front: true }, tail: { a: 3.05, curl: -.3 } }); }
-  stickerAt(t, M.jam - .4, 11.6, '100 KM/JAM!', 540, 280, 86, { bg: C.red, rot: -.05, kind: 'burst' });
 }
 // C — showroom: number 1, chequered flags; the spine becomes a spring
 function shotShowroom(t) {
@@ -123,8 +135,6 @@ function shotShowroom(t) {
     eyes: boing ? { type: 'wide', ly: -.4 } : q > M.mobil ? { type: 'happy' } : { lx: .2 }, brows: q > M.mobil && !coil ? 'up' : null, mouth: { type: boing ? 'o' : q > M.mobil ? 'grin' : 'smile' },
     armL: q > M.mobil ? { x: -150, y: -360, hand: 'thumb', rot: -1.9, ride: 1 } : { x: -70, y: -210, hand: 'fist', ride: 1 }, armR: q > M.mobil ? { x: 150, y: -360, hand: 'thumb', rot: -1.25, ride: 1, front: true } : { x: 70, y: -210, hand: 'fist', front: true, ride: 1 },
     tail: { a: 2.5, curl: -1.1, wag: q * 4 } });
-  stickerAt(t, M.mobil - .05, M.per - .2, 'MOBIL BALAP!', 540, 300, 84, { bg: C.teal, rot: -.05 });
-  stickerAt(t, M.per, M.per + 1.9, 'BOING!', 540, 300, 110, { bg: C.mustard, rot: .07, kind: 'burst', face: C.cream, shadow: C.redD, wobble: 1 });
 }
 // D — one stride, seven metres: leap over a tape measure
 function shotLeap(t) {
@@ -147,7 +157,6 @@ function shotLeap(t) {
     armR: air ? { x: 170, y: -430, hand: 'open', front: true } : landed ? { x: 150, y: -430, hand: 'open', rot: -1.0, front: true } : { x: 100, y: -190, hand: 'open', front: true },
     tail: { a: air ? 3.1 : 2.4, curl: air ? -.2 : -1.0 } });
   if (landed) for (let i = 0; i < 4; i++) puff(X1 + (i - 1.5) * 70, GROUND + 50, 34 + i * 6, clamp(1 - (q - M.tujuh) * 1.4));
-  stickerAt(t, M.tujuh - .05, M.tujuh + 2.0, '7 METER!', 540, 330, 100, { bg: C.red, rot: -.06, kind: 'burst' });
 }
 // E — turbo close-up: nose, lungs, heart, exhaust
 function shotTurbo(t) {
@@ -162,7 +171,6 @@ function shotTurbo(t) {
     eyes: turbo ? { type: 'happy' } : nose > .5 ? { type: 'wide', lx: -.3, ly: .6 } : { lx: 0 }, brows: turbo ? 'angry' : 'up', mouth: { type: turbo ? 'grin' : chest > .5 ? 'o' : 'smile' },
     armL: { x: -170, y: turbo ? -620 : -320, hand: 'fist' }, armR: { x: 170, y: turbo ? -560 : -320, hand: turbo ? 'thumb' : 'fist', front: true, rot: turbo ? -1.4 : undefined },
     tail: { a: 2.6, curl: -1.0 } });
-  stickerAt(t, M.turbo, M.turbo + 1.95, 'TURBO!', 540, 300, 120, { bg: C.red, rot: .06, kind: 'burst' });
 }
 // F — claws: off comes the shoe; the claws stay out; a football boot nods; the paw digs in
 function shotClaws(t) {
@@ -180,7 +188,6 @@ function shotClaws(t) {
   if (digging) { for (let i = 0; i < 3; i++) T.stroke([[480 - i * 18, 1352], [330 - i * 18, 1352 + i * 3]], T.S.lw * .9, { line: C.earthD }); for (let i = 0; i < 6; i++) { const a = clamp((q - M.nyengkram) * 1.3 - i * .05); if (a > 0 && a < 1) T.shape(T.ell(380 - a * 220 - i * 18, 1320 - Math.sin(a * Math.PI) * 160 - i * 10, 10, 8), { fill: C.earthD, lw: T.S.lw * .5 }); } }
   const bootIn = ease(ramp(q, M.pul - .3, M.pul));
   if (bootIn > 0) boot(lerp(900, 640, bootIn), 1340 - Math.abs(Math.sin(q * 8)) * 14 * (q < M.nyengkram ? 1 : 0), .9, { b, eyes: { type: digging ? 'happy' : 'open', lx: -.8 }, mouth: { type: 'grin' } });
-  stickerAt(t, M.nyengkram, M.nyengkram + 2.1, 'CENGKRAM!', 540, 300, 96, { bg: C.teal, rot: -.05 });
 }
 // G — the tail is a steering wheel: sharp turn
 function shotSteer(t) {
@@ -201,7 +208,6 @@ function shotSteer(t) {
     armL: { x: -60 + Math.cos(ph) * 50, y: -270, hand: 'fist' }, armR: { x: 60 - Math.cos(ph) * 50, y: -260, hand: 'fist', front: true },
     tail: { a: skid ? 3.6 : 3.0, curl: skid ? .3 : -.5 }, steer: steerOn > 0 ? { rot: skid ? -2.2 * ease(ramp(q, M.belok, turnT)) : Math.sin(q * 6) * .15 } : null });
   for (let i = 0; i < 6; i++) { const x = ((i * 260 - scroll * 1.25) % 1560 + 1560) % 1560 - 240; tuft(x, GROUND + 160, 1.3, C.grassD); }
-  stickerAt(t, M.setir, M.setir + 2.0, 'SETIR!', 540, 300, 120, { bg: C.red, rot: -.07, kind: 'burst' });
 }
 // H — face close-up: the tear marks, the sun, built-in sunglasses; freezes on "Tapi"
 function shotShades(t) {
@@ -218,7 +224,6 @@ function shotShades(t) {
   // pointer glove at the tear mark
   const pin = ease(ramp(q, M.garis - .1, M.garis + .2)) * (1 - ease(ramp(q, M.diduga + .3, M.diduga + .6)));
   if (pin > 0) { const gx = lerp(-80, 330, pin); T.shape(T.noodle([-120, 1180], [gx, 1090], 30, 30, 30), { fill: C.tan, lw: T.S.lw * .8 }); glove(gx, 1090, -.25, 'point', 1.6); }
-  stickerAt(tt, M.kacamata, M.kacamata + 2.15, 'KACAMATA!', 540, 280, 104, { bg: C.teal, rot: .05 });
 }
 // I — the battery drains: rarely more than 300 m
 function shotBattery(t) {
@@ -228,8 +233,8 @@ function shotBattery(t) {
   const scroll = sA + sB; setCam(540, 960, 1); drawBG(F.sg, BG.sav, CAM, scroll + 1200);
   const lvl = 1 - ramp(q, M.larinya, M.meter), running = q < stopT, ph = (q - t0) * 20 * (running ? 1 : 0);
   // the 300 m post: placed so it stops beside the cheetah
-  const total = (M.jarang - t0) * 950 + (stopT - M.jarang) * 950 / 2, px = 860 + (total - scroll);
-  if (px < 1400) { signpost(px, GROUND + 40, .7, ['300 M'], C.cream); const [a, bb] = w2s(px, GROUND + 40 - 432 * .7); if (px > 160 && px < 920) logText('m300', '300 M', { x0: a - 160, x1: a + 160, y0: bb - 50, y1: bb + 50 }); }
+  const total = (M.jarang - t0) * 950 + (stopT - M.jarang) * 950 / 2, px = 700 + (total - scroll);
+  if (px < 1400) { signpost(px, GROUND + 40, .7, ['300 M'], C.cream); const [a, bb] = w2s(px, GROUND + 40 - 432 * .7); if (px > 160 && px <= 921) logText('m300', '300 M', { x0: a - 160, x1: a + 160, y0: bb - 50, y1: bb + 50 }); }
   const tired = q > M.jarang;
   if (running) speedLines(380, 1100, 300 * (1 - ramp(q, M.jarang, stopT)), 5);
   cat({ x: 420, y: 1340, k: 1.0, run: running ? { ph, amp: 1 - .4 * ramp(q, M.jarang, stopT) } : null, lean: running ? .2 - .15 * ramp(q, M.jarang, stopT) : -.05, look: running ? 1 : 0,
@@ -238,7 +243,6 @@ function shotBattery(t) {
     tail: { a: running ? 3.0 : 2.0, curl: running ? -.4 : -1.4 } });
   const blink = lvl < .2 && Math.floor(q * 4) % 2;
   battery(420, 700 + (running ? Math.sin(ph) * 8 : 0), 1.1, blink ? 0 : lvl);
-  stickerAt(t, -1, -1, '', 0, 0, 0);
 }
 // J — exhausted; lion and hyena steal the meal; "Kesel nggak?"; "Oh iya"
 function shotTired(t) {
@@ -264,7 +268,6 @@ function shotTired(t) {
   if (lionX < 1380) { const fx = lerp(lionX, 1500, flee), sneak = q < M.dirampas; cat({ kind: 'lion', x: fx, y: 1340, k: 1.0, b: beat(t), dir: -1, lean: sneak ? .28 : 0, look: sneak ? .6 : -.4,
     legL: sneak ? { x: -40, y: -Math.abs(Math.sin(q * 8)) * 60 } : null, eyes: sneak ? { lx: .9, lid: .3 } : { type: 'happy' }, brows: 'angry', mouth: { type: sneak ? 'smile' : 'grin' },
     armL: { x: -90, y: -230, hand: 'open' }, armR: grabbed ? { x: 130, y: -420, hand: 'grab', front: true, hold: (x, y) => meat(x + 20, y - 40, .9, -1.2) } : { x: 140, y: -260, hand: 'grab', front: true } }); }
-  stickerAt(t, M.kesel, M.kesel + 2.25, 'KESEL NGGAK?', 540, 320, 84, { bg: C.mustard, rot: -.05, kind: 'burst', face: C.cream });
 }
 // K — the roar that isn't: "cit!"
 function shotRoar(t) {
@@ -281,7 +284,6 @@ function shotRoar(t) {
   // the bird flies in and lands on the head
   const bu = ramp(q, M.cicit + .35, M.kayak3), bx = lerp(1250, 560, ease(bu)), by = lerp(500, 1450 - 548 * 1.45 - 44, ease(bu)) - Math.sin(bu * Math.PI) * 120;
   if (bu > 0) bird(bx, by, 1.3, { dir: -1, flap: bu < 1 ? Math.abs(Math.sin(q * 30)) : 0, beakOpen: q > M.burung && q < M.burung + .5 ? 1 : 0, eyes: { lx: -.5 } });
-  const ROARs = stickerAt(t, M.mengaum, M.cicit + 1.0, 'ROAR?!', 540, 270, 120, { bg: C.red, rot: -.08, kind: 'burst', strike: cit ? ramp(q, M.cicit, M.cicit + .3) : 0 });
   if (cit) { const s = pop(t, M.cicit, .2), bx2 = 400, by2 = 640; logText('cit1', 'cit!', bubble(F.sg, 'cit!', bx2, by2, 50, 520, 760, s)); }
   if (q > M.burung) { const s = pop(t, M.burung, .2); logText('cit2', 'cit!', bubble(F.sg, 'cit!', 790, 520, 50, 610, 600, s), true); }
 }
@@ -332,8 +334,8 @@ function stickerAt(t, t0, t1, text, x, y, size, o = {}) {
   if (!text || t < t0 || t >= t1) return null;
   const out = clamp((t1 - t) / .18), s = pop(t, t0, .28) * (out < 1 ? ease(out) : 1);
   const wob = o.wobble ? Math.sin(tq(t) * 20) * .06 : 0;
-  const box = sticker(F.sg, text, x, y, size, { ...o, s, rot: (o.rot || 0) + wob });
-  if (box && out >= 1) logText('st_' + text, text, box);
+  const box = sticker(F.sg, text, x, y, size, { ...o, s, rot: (o.rot || 0) + wob, strike: o.strike ? o.strike(t) : 0 });
+  if (box && out >= 1) logText('st_' + text, text, box, o.pass);
   return box;
 }
 function subtitles(t) {
@@ -378,6 +380,7 @@ export function render(t) {
   T.frame(t); T.BASE.splice(0, 6, 1, 0, 0, 1, 0, 0); T.reset();
   const sh = shotAt(t); sh[2](t);
   T.BASE.splice(0, 6, 1, 0, 0, 1, 0, 0); T.reset();
+  for (const [a, b2, tx, x, y, sz, o] of STK) stickerAt(t, a, b2, tx, x, y, sz, o);
   if (t < 57.4) subtitles(t);
   const cutF = SHOTS.some(s => s[0] > 0 && Math.round(s[0] * 24) === Math.round(t * 24));
   post(F, t, { jump: cutF ? 3 : 0, freeze: t >= TM.tapi && t < 34.85 ? TM.tapi : 0 });
