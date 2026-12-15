@@ -46,3 +46,10 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | dbd3-id | "Hasil hitung cepat… Dan kali ini… kalian bener." (vote reveal, the twist is they were RIGHT) |
 | perawan1-id | "Katanya, badan cewek ada segelnya. Kayak tutup botol kecap. Sekali dibuka... ketauan." (myth stated as a gross everyday object) |
 | perawan2-id | "Hasil hitung cepat. A: 29 persen. B: 71. Dan yang menang... bener." (vote reveal; Ep2 of Kamu vs Mitos Perawan, pays off with the fiancé chat cliffhanger) |
+| 2026-12-15 | jam-id (minggu 3) | instruction to check every watch ad + absurd "abis rapat" punch | Buka iklan jam tangan mana aja. Liat jarumnya. Jam sepuluh lewat sepuluh. Semua. Kompak. Kayak abis rapat. |
+| 2026-12-15 | pulpen-id (minggu 3) | the object in the viewer's mouth right now has a secret | Tutup pulpen yang lagi kamu gigit itu… ada lubangnya. Itu bukan buat gaya. Itu jalur napas cadangan. Buat kamu. |
+| 2026-12-15 | disket-id (minggu 3) | the button you click daily is a picture of an extinct object | Tombol save yang kamu klik tiap hari itu… gambar benda yang udah punah. |
+| 2026-12-15 | wortel-id (minggu 3) | "Selamat. Kamu korban propaganda." congratulation-accusation | Disuruh makan wortel biar mata tajam? Selamat. Kamu korban propaganda. Propaganda perang. |
+| 2026-12-15 | merinding-id (minggu 3) | viewer's goosebumps reframed as growing fur that's gone | Kamu merinding denger lagu galau? Itu badan kamu lagi nyoba ngembangin bulu. Bulu yang udah nggak ada. |
+| 2026-12-15 | helium-id (minggu 3) | "you know the trick, but the reason is wrong" | Hirup helium, suara kamu jadi cempreng kayak tupai. Tapi pita suara kamu? Getarannya sama aja. |
+| 2026-12-15 | gelitik-id (minggu 3) | live experiment ordered on the viewer ("Sekarang.") | Coba gelitikin ketek kamu sendiri. Sekarang. Nggak geli, kan? Otak kamu udah spoiler duluan. |
