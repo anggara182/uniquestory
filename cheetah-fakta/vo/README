@@ -1,0 +1,6 @@
+vo/raw/full.mp3        ElevenLabs eleven_v4, voice Adrianleoh, ONE take (with-timestamps endpoint), 63.6 s
+vo/raw/align.json      character timings of that take
+vo/raw/stt.json        ElevenLabs Scribe transcript of vo.wav (speech check: only number/"enggak" spelling differences)
+vo/vo.wav              full.mp3 sped up ×1.12 (atempo), 48 kHz mono, 56.7 s
+vo/words.json          word timings (alignment / 1.12)
+vo/cues.json           subtitle cues (tools_cues.py), film time = VO time + 0.3 s

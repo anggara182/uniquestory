@@ -1,0 +1,9 @@
+Cheetah: cepat itu nggak cukup — credits
+
+Voice-over: ElevenLabs text-to-speech, model eleven_v4, voice "Adrianleoh" (c7qhpQfip2KUutIXYbRI), one take, sped up ×1.12 with ffmpeg atempo. Used under the user's ElevenLabs account terms. Speech check: ElevenLabs Scribe STT.
+Fonts: Big Shoulders Display (Patric King) and Outfit (Smartsize, Rodrigo Fuenzalida) — SIL Open Font License 1.1 (fonts/OFL-*.txt), via the @fontsource npm packages.
+Print engine: silk.js from the Lemo-Opuscar library (style "Silkscreen Travel Poster"), MIT — https://github.com/lemomo-ai/lemo-opuscar
+Sound effects helpers: core/audio/sfx.py from the same library, MIT.
+Music, foley and ambience: synthesised in code for this film (mix.py); no samples, no generated audio.
+Picture: drawn in code (film.js, engine/beast.js); no images, no generated images.
+Facts and sources: FACTS.md.
