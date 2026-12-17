@@ -8,6 +8,7 @@
 html,body{margin:0;background:#222}canvas{display:block}
 </style></head><body>
 <canvas id="c" width="1080" height="1920"></canvas>
+<script src="vo.js"></script>
 <script>
 // Sample frame — Halftone Dossier, topic "Gangnam Style" (vertical 1080×1920). Pure Canvas 2D, deterministic.
 const W = 1080, H = 1920, TAU = Math.PI * 2;
@@ -125,17 +126,13 @@ function burst(x, y, r, n, fill, rot) {
   p.closePath(); ctx.fillStyle = fill; ctx.fill(p); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.lineJoin = 'round'; ctx.stroke(p);
 }
 
-// ---------- timeline (15 s, 120 bpm) ----------
-window.DUR = 15;
+// ---------- timeline: every beat sits on a VO word (vo.js, wt = word start in film time) ----------
+window.DUR = window.VODUR;
 const BEAT = 0.5, eo = x => 1 - Math.pow(1 - clamp(x), 3), eob = x => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-const SEG = [
-  { t0: 0, chip: 'BAB 1 · VIRAL', cap: [['2012. ', 0], ['Dunia', 1], [' joget naik kuda.', 0]] },
-  { t0: 3.6, chip: 'BAB 2 · REKOR', cap: [['Pertama tembus ', 0], ['1 MILIAR', 1], [' views.', 0]] },
-  { t0: 7.2, chip: 'BAB 3 · MENTOK', cap: [['Angkanya naik... sampai ', 0], ['mentok', 1], ['.', 0]] },
-  { t0: 10.8, chip: 'BAB 4 · UPGRADE', cap: [['YouTube', 1], [' terpaksa upgrade ', 0], ['64-bit', 1], ['.', 0]] },
-];
-const SLAMS = [[0.05, 14], [0.35, 18], [3.6, 10], [10.0, 22], [11.3, 10]];
-const T_DANCE = 0.8, T_OPPA = 1.8, T_BIL = 3.6, T_CARD = 7.2, T_CNT0 = 7.4, T_OVER = 10.0, T_FLIP = 11.0, T_UP = 11.3;
+const T_DANCE = 0.15, T_NK = wt('Naik'), T_G = wt('Gangnam'), T_S = wt('Style'), T_RIL = wt('Rilis'), T_BIL = wt('satu'), T_CARD = wt('Tapi'), T_CNT0 = wt('Naik', 2), T_OVER = wt('mentok'),
+  T_D = [wt('Dua'), wt('seratus'), wt('empat', 2), wt('enam')], T_MAX = wt('maksimal'), T_FLIP = wt('upgrade'), T_UP = wt('bit'), T_KAMU = wt('Kamu', 2), T_MALES = wt('males');
+const CHIPS = [[0, 'BAB 1 · VIRAL'], [wt('Lima'), 'BAB 2 · REKOR'], [T_CARD, 'BAB 3 · MENTOK'], [wt('Akhirnya'), 'BAB 4 · UPGRADE'], [wt('Satu'), 'EPILOG']];
+const SLAMS = [[T_G, 14], [T_S, 18], [T_BIL, 10], [T_OVER, 22], [T_UP, 10], [T_MALES, 12]];
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 let PAPERC = null;
 function paper() {
@@ -144,94 +141,125 @@ function paper() {
 }
 function pop(t, t0, d = 0.25) { return t < t0 ? 0 : eob((t - t0) / d); }
 function slamK(t, t0, d = 0.18) { const p = clamp((t - t0) / d); return { a: t < t0 ? 0 : Math.min(1, p * 3), k: 1 + 1.6 * (1 - eo(p)) }; }
+function phone(x, y, rot, k) {   // gag: the viewer's phone, ringtone still on default
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
+  ctx.fillStyle = C.navy; rrect(-95 + 10, -160 + 10, 190, 320, 30); ctx.fill();
+  ctx.fillStyle = '#2A2F5A'; rrect(-95, -160, 190, 320, 30); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.stroke();
+  ctx.fillStyle = C.cream; rrect(-78, -130, 156, 250, 12); ctx.fill();
+  ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.font = '800 22px JM'; ctx.fillText('NADA DERING', 0, -80);
+  ctx.fillStyle = C.pink; rrect(-66, -56, 132, 54, 10); ctx.fill(); ctx.fillStyle = C.cream; ctx.font = '800 26px JM'; ctx.fillText('DEFAULT', 0, -20);
+  ctx.fillStyle = C.navy; ctx.font = '800 20px JM'; ctx.fillText('sejak 2012', 0, 30);
+  ctx.beginPath(); ctx.arc(0, 140, 10, 0, TAU); ctx.fillStyle = C.cream; ctx.fill();
+  ctx.restore();
+}
+function caption(t) {
+  const c = window.CUES.filter(c => t >= c.t0).pop(); if (!c || t > c.t1) return;
+  const pk = .9 + .1 * pop(t, c.t0, .15), parts = [];
+  if (c.hi) { const j = c.text.indexOf(c.hi); parts.push([c.text.slice(0, j), 0], [c.hi, 1], [c.text.slice(j + c.hi.length), 0]); } else parts.push([c.text, 0]);
+  ctx.save(); ctx.translate(540, 1810); ctx.scale(pk, pk);
+  let fs = 44; ctx.font = `800 ${fs}px JM`; let tw = ctx.measureText(c.text).width; if (tw > 860) { fs = Math.floor(44 * 860 / tw); ctx.font = `800 ${fs}px JM`; tw = ctx.measureText(c.text).width; }
+  ctx.fillStyle = C.navy; rrect(-470, -54, 940, 108, 54); ctx.fill();
+  ctx.textAlign = 'left'; let x = -tw / 2;
+  for (const [w, hi] of parts) { ctx.fillStyle = hi ? C.yel : C.cream; ctx.fillText(w, x, fs * .34); x += ctx.measureText(w).width; }
+  ctx.restore();
+}
 
 function render(t) {
   const tq = Math.floor(t * 12 + 1e-6) / 12;                         // characters animate on twos
-  const seg = SEG.filter(s => t >= s.t0).pop();
   let sx = 0, sy = 0;
   for (const [t0, a] of SLAMS) { const u = t - t0; if (u >= 0 && u < .35) { const f = a * Math.exp(-u * 10); sx += Math.sin(t0 * 99 + tq * 90) * f; sy += Math.cos(t0 * 77 + tq * 70) * f; } }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.translate(sx, sy);
   paper();
-  const bt = t - T_DANCE, beat = Math.max(0, Math.floor(bt / BEAT)), ph = bt > 0 ? (bt % BEAT) / BEAT : 0, pulse = bt > 0 ? Math.exp(-ph * 6) : 0;
-  // spotlight grows in, then breathes on the beat
-  const R = 430 * eo((t - .5) / .8) * (1 + .07 * pulse);
+  const frozen = t >= T_KAMU, tb = frozen ? T_KAMU : t;
+  const bt = tb - T_DANCE, beat = Math.max(0, Math.floor(bt / BEAT)), ph = bt > 0 ? (bt % BEAT) / BEAT : 0, pulse = bt > 0 && !frozen ? Math.exp(-ph * 6) : 0;
+  const R = 430 * eo((t - .05) / .8) * (1 + .07 * pulse);
   if (R > 5) halftone(C.pink, 24, .26, (x, y) => clamp(1.15 - Math.hypot(x - 540, y - 960) / R) * 1.05);
   halftone(C.cobalt, 22, -.35, (x, y) => clamp((y - 1500) / 420) * .95);
   const Rs = 210 * (1 + .1 * Math.sin(tq * 3));
   halftone(C.yel, 26, .6, (x, y) => clamp(1 - Math.hypot(x - 880, y - 560) / Rs) * .9);
   halftone(C.navy, 18, .1, (x, y) => clamp((90 - Math.min(x, W - x)) / 90) * .35);
 
-  // HUD + chapter chip (pops on every new chapter)
+  // HUD + chapter chip
   ctx.fillStyle = C.navy; ctx.fillRect(-40, -40, W + 80, 144);
   ctx.font = '800 30px JM'; ctx.fillStyle = C.cream; ctx.textBaseline = 'middle';
   ctx.fillText('BERKAS K-POP  No. 001', 44, 54); ctx.textAlign = 'right'; ctx.fillText('SEOUL · 2012', W - 44, 54); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const ck = .85 + .15 * pop(t, seg.t0, .2);
-  ctx.save(); ctx.translate(70, 175); ctx.rotate(-.04); ctx.scale(ck, ck); ctx.font = '800 32px JM'; const cw = ctx.measureText(seg.chip).width + 60;
-  ctx.fillStyle = C.yel; rrect(0, -44, cw, 62, 31); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.navy; ctx.stroke(); ctx.fillStyle = C.navy; ctx.fillText(seg.chip, 30, 0); ctx.restore();
+  const ch = CHIPS.filter(c => t >= c[0]).pop(), ck = .85 + .15 * pop(t, ch[0], .2);
+  ctx.save(); ctx.translate(70, 175); ctx.rotate(-.04); ctx.scale(ck, ck); ctx.font = '800 32px JM'; const cw = ctx.measureText(ch[1]).width + 60;
+  ctx.fillStyle = C.yel; rrect(0, -44, cw, 62, 31); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.navy; ctx.stroke(); ctx.fillStyle = C.navy; ctx.fillText(ch[1], 30, 0); ctx.restore();
 
-  // headline slams
-  for (const [str, x, y, size, col, sh, t0] of [['GANGNAM', 535, 390, 168, C.navy, C.pink, .05], ['STYLE', 520, 600, 236, C.pink, C.cobalt, .35]]) {
+  for (const [str, x, y, size, col, sh, t0] of [['GANGNAM', 535, 390, 168, C.navy, C.pink, T_G], ['STYLE', 520, 600, 236, C.pink, C.cobalt, T_S]]) {
     const s = slamK(t, t0); if (!s.a) continue;
     ctx.save(); ctx.globalAlpha = s.a; ctx.translate(x, y); ctx.scale(s.k, s.k); slab(str, 0, 0, size, col, sh, -.05, 'AB', 11); ctx.restore();
   }
 
-  // dancer: pops in, then the horse-ride hop: switches leg every beat, hops up on the off-beat
+  // dancer
   const ak = pop(t, T_DANCE, .3);
   if (ak > 0) {
-    const hop = bt > 0 ? Math.sin(Math.PI * Math.floor(ph * 6) / 6) : 0, flip = beat % 2 ? -1 : 1;
-    if (bt > 0 && Math.floor(tq * 6) % 2) speedLines(540, 1050 - hop * 20);
+    const hop = bt > 0 && !frozen ? Math.sin(Math.PI * Math.floor(ph * 6) / 6) : 0, flip = beat % 2 ? -1 : 1;
+    if (bt > 0 && !frozen && Math.floor(tq * 6) % 2) speedLines(540, 1050 - hop * 20);
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(27,33,71,.35)'; ctx.beginPath(); ctx.ellipse(560, 1532, 230 * (1 - hop * .25) * ak, 26, 0, 0, TAU); ctx.fill(); ctx.restore();
     ctx.save(); ctx.translate(560, 1530); ctx.rotate(flip * .03 * hop); ctx.scale(ak, ak * (1 + .03 * pulse)); ctx.translate(-560, -1530 - hop * 46);
     dancer(560, 1530, 1.0, flip); ctx.restore();
+    if (frozen) { ctx.save(); ctx.font = '70px BF'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; const k = pop(t, T_KAMU, .2); ctx.translate(760, 690); ctx.rotate(.15); ctx.scale(k * 1.4, k * 1.4); ctx.fillText('?!', 0, 0); ctx.restore(); }
   }
-  // OPPA! burst
-  const ok = pop(t, T_OPPA, .25);
-  if (ok > 0) { const w = Math.sin(tq * 9) * .06; burst(210, 790, 120 * ok, 12, C.yel, .1 + w);
-    ctx.save(); ctx.translate(210, 800); ctx.rotate(-.12 + w); ctx.scale(ok, ok); ctx.font = '58px BF'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('OPPA!', 0, 18); ctx.restore(); }
+  // NAIK KUDA! burst
+  const ok = pop(t, T_NK, .25);
+  if (ok > 0) { const w = frozen ? 0 : Math.sin(tq * 9) * .06; burst(210, 790, 130 * ok, 12, C.yel, .1 + w);
+    ctx.save(); ctx.translate(210, 790); ctx.rotate(-.12 + w); ctx.scale(ok, ok); ctx.font = '44px BF'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('NAIK', 0, -6); ctx.fillText('KUDA!', 0, 38); ctx.restore(); }
+  // release-date stamp
+  const sr = slamK(t, T_RIL);
+  if (sr.a && t < T_KAMU) { ctx.save(); ctx.globalAlpha = sr.a; ctx.translate(200, 1180); ctx.scale(sr.k, sr.k); stamp('RILIS', '15 · 07 · 2012', 0, 0, 50, C.navy, -.14); ctx.restore(); }
   // 1 BILLION stamp
   const sb = slamK(t, T_BIL);
   if (sb.a) { ctx.save(); ctx.globalAlpha = sb.a; ctx.translate(870, 1215); ctx.scale(sb.k, sb.k); stamp('1 MILIAR', 'PERTAMA DI YOUTUBE · 21.12.2012', 0, 0, 56, C.cobalt, .14); ctx.restore(); }
 
-  // counter card: slides up, counts, overflows, flips to 64-bit
+  // counter card
   if (t >= T_CARD) {
     const cy = 1640 + 420 * (1 - eo((t - T_CARD) / .4));
     let fy = 1; if (t >= T_FLIP && t < T_FLIP + .3) fy = Math.abs(Math.cos(Math.PI * (t - T_FLIP) / .3)); const after = t >= T_FLIP + .15;
     ctx.save(); ctx.translate(540, cy); ctx.rotate(.015); ctx.scale(1, Math.max(.02, fy));
     ctx.fillStyle = C.navy; rrect(-470 + 12, -112 + 12, 940, 210, 26); ctx.fill();
-    const flash = t >= T_OVER && t < T_FLIP && Math.floor((t - T_OVER) * 10) % 2 === 0;
+    const flash = t >= T_OVER && t < T_OVER + 1 && Math.floor((t - T_OVER) * 10) % 2 === 0;
     ctx.fillStyle = flash ? '#FFD9D2' : C.cream; rrect(-470, -112, 940, 210, 26); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.stroke();
-    ctx.font = '800 30px JM'; ctx.fillStyle = after ? C.cobalt : C.pink; ctx.textAlign = 'left';
-    ctx.fillText(after ? 'VIEWS · BATAS BARU 64-BIT' : 'VIEWS · BATAS 32-BIT', -430, -60);
-    ctx.textAlign = 'center';
-    if (!after) { const n = 2147000000 + Math.round(483647 * eo((t - T_CNT0) / (T_OVER - T_CNT0)) ** 1); ctx.font = '800 118px JM'; ctx.fillStyle = t >= T_OVER ? C.red : C.navy; ctx.fillText(fmt(Math.min(n, 2147483647)), 0, 60); }
-    else { ctx.font = '800 54px JM'; ctx.fillStyle = C.navy; ctx.fillText('9.223.372.036.854.775.807', 0, 46); }
+    ctx.font = '800 30px JM'; ctx.textAlign = 'left';
+    const mx = t >= T_MAX && !after; ctx.fillStyle = after ? C.cobalt : mx ? (Math.floor((t - T_MAX) * 6) % 2 ? C.red : C.pink) : C.pink;
+    ctx.fillText(after ? 'VIEWS · BATAS BARU 64-BIT' : mx ? 'ANGKA MAKSIMAL · 32-BIT' : 'VIEWS · BATAS 32-BIT', -430, -60);
+    if (!after) {
+      const n = Math.min(2147483647, 2147000000 + Math.round(483647 * eo((t - T_CNT0) / (T_OVER - T_CNT0))));
+      const str = fmt(n), grp = str.split('.'); ctx.font = '800 118px JM'; const full = ctx.measureText(str).width; let x = -full / 2;
+      const act = T_D.filter(a => t >= a).length - 1;
+      grp.forEach((g, gi) => {
+        const gw = ctx.measureText(g).width;
+        if (t >= T_D[0] && gi <= act) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = gi === act && t < T_MAX ? C.yel : 'rgba(255,210,58,.45)'; rrect(x - 6, -40, gw + 12, 118, 12); ctx.fill(); ctx.restore(); }
+        ctx.fillStyle = t >= T_OVER ? C.red : C.navy; ctx.fillText(g, x, 60); x += gw;
+        if (gi < 3) { ctx.fillText('.', x, 60); x += ctx.measureText('.').width; }
+      });
+    } else { ctx.font = '800 54px JM'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('9.223.372.036.854.775.807', 0, 46); }
     ctx.restore();
   }
-  // stamps over the card
-  if (t >= T_OVER && t < T_FLIP) { const s = slamK(t, T_OVER); ctx.save(); ctx.globalAlpha = s.a; ctx.translate(815, 1548); ctx.scale(s.k, s.k); stamp('OVERFLOW!', null, 0, 0, 58, C.red, -.12); ctx.restore(); }
-  if (t >= T_UP) { const s = slamK(t, T_UP); ctx.save(); ctx.globalAlpha = s.a; ctx.translate(800, 1548); ctx.scale(s.k, s.k); stamp('UPGRADE!', null, 0, 0, 58, C.cobalt, -.1); ctx.restore(); }
-  // halftone confetti after the upgrade
-  if (t >= T_UP) {
+  if (t >= T_OVER && t < T_FLIP) { const s = slamK(t, T_OVER); ctx.save(); ctx.globalAlpha = s.a; ctx.translate(815, 1530); ctx.scale(s.k, s.k); stamp('OVERFLOW!', null, 0, 0, 58, C.red, -.12); ctx.restore(); }
+  if (t >= T_UP) { const s = slamK(t, T_UP); ctx.save(); ctx.globalAlpha = s.a; ctx.translate(800, 1530); ctx.scale(s.k, s.k); stamp('UPGRADE!', null, 0, 0, 58, C.cobalt, -.1); ctx.restore(); }
+  if (t >= T_UP && t < T_KAMU) {
     const cols = [C.pink, C.yel, C.cobalt];
     for (let i = 0; i < 70; i++) { const x = hash(i, 3) * W, y = -60 + (tq - T_UP) * (260 + hash(i, 4) * 340) + hash(i, 5) * 500 - 500, r = 8 + hash(i, 6) * 14;
       if (y < -30 || y > H) continue; ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cols[i % 3]; ctx.beginPath(); ctx.arc(x + Math.sin(tq * 3 + i) * 20, y, r, 0, TAU); ctx.fill(); ctx.restore(); }
   }
-  // caption pill (subtitle) — pops on every change
-  const pk = .9 + .1 * pop(t, seg.t0, .15);
-  ctx.save(); ctx.translate(540, 1810); ctx.scale(pk, pk);
-  ctx.fillStyle = C.navy; rrect(-470, -54, 940, 108, 54); ctx.fill();
-  ctx.font = '800 44px JM'; ctx.textAlign = 'left';
-  const tw = seg.cap.reduce((a, [w]) => a + ctx.measureText(w).width, 0); let x = -tw / 2;
-  for (const [w, hi] of seg.cap) { ctx.fillStyle = hi ? C.yel : C.cream; ctx.fillText(w, x, 15); x += ctx.measureText(w).width; }
-  ctx.restore();
+  // the jab: your phone
+  if (t >= wt('Ganti')) { const k = eob((t - wt('Ganti')) / .3); phone(200, 1150 + (1 - k) * 700, -.1, 1); }
+  const sm = slamK(t, T_MALES); if (sm.a) { ctx.save(); ctx.globalAlpha = sm.a; ctx.translate(210, 1200); ctx.scale(sm.k, sm.k); stamp('MALES', null, 0, 0, 64, C.red, -.2); ctx.restore(); }
+
+  caption(t);
   vignette();
   ctx.restore();
 }
-// sound events for the mix
-const EV = [{ t: .05, type: 'slam' }, { t: .35, type: 'slam' }, { t: T_DANCE, type: 'pop' }, { t: T_OPPA, type: 'boing' }, { t: T_BIL - .25, type: 'whoosh' }, { t: T_BIL, type: 'stamp' },
-  { t: T_CARD, type: 'whoosh' }, { t: T_OVER, type: 'stamp' }, { t: T_OVER, type: 'alarm' }, { t: T_FLIP, type: 'flip' }, { t: T_UP, type: 'stamp' }, { t: T_UP, type: 'ding' }];
-for (let tt = T_CNT0; tt < T_OVER; tt += .07 + .1 * ((tt - T_CNT0) / (T_OVER - T_CNT0)) ** 2) EV.push({ t: +tt.toFixed(3), type: 'tick' });
+// sound events + music markers for the mix
+const EV = [{ t: T_DANCE, type: 'pop' }, { t: T_NK, type: 'boing' }, { t: T_G, type: 'slam' }, { t: T_S, type: 'slam' }, { t: T_RIL, type: 'stamp' }, { t: T_BIL - .25, type: 'whoosh' }, { t: T_BIL, type: 'stamp' },
+  { t: T_CARD, type: 'whoosh' }, { t: T_OVER, type: 'stamp' }, { t: T_OVER, type: 'alarm' }, { t: T_FLIP, type: 'flip' }, { t: T_UP, type: 'stamp' }, { t: T_UP, type: 'ding' },
+  { t: wt('Ganti'), type: 'whoosh' }, { t: T_MALES, type: 'stamp' },
+  { t: 0, type: 'mus', name: 'in' }, { t: T_OVER - .5, type: 'mus', name: 'brk' }, { t: T_OVER, type: 'mus', name: 'drop' }, { t: T_KAMU, type: 'mus', name: 'end' }, { t: wt('males', 1, true) + .05, type: 'mus', name: 'btn' }];
+for (let tt = T_CNT0; tt < T_OVER; tt += .06 + .08 * ((tt - T_CNT0) / (T_OVER - T_CNT0)) ** 2) EV.push({ t: +tt.toFixed(3), type: 'tick' });
+T_D.forEach(t => EV.push({ t, type: 'pop' }));
 window.EV = EV;
 window.TEXTS = t => [];
 window.render = render;

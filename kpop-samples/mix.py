@@ -12,6 +12,9 @@ L = np.zeros(N); R = np.zeros(N)
 rng = np.random.default_rng(7)
 BPM = 120; B = 60 / BPM; S16 = B / 4
 T_IN, T_BRK, T_DROP, T_END = 0.8, 9.5, 10.0, 14.0
+MK = {e['name']: e['t'] for e in EVJ['ev'] if e['type'] == 'mus'}
+T_IN, T_BRK, T_DROP, T_END = MK.get('in', T_IN), MK.get('brk', T_BRK), MK.get('drop', T_DROP), MK.get('end', T_END)
+T_BTN = MK.get('btn', T_END)
 
 def tt(n): return np.arange(n) / SR
 def env(n, a=0.005, dcy=0.2):
@@ -120,8 +123,8 @@ for k, m in enumerate([57, 60, 64, 69]):
     if style == 'electro': s = lp(osc(hz(m), n, 'saw'), .2) * env(n, .003, .45)
     elif style == 'chip': s = osc(hz(m), n, 'sq') * env(n, .002, .4)
     else: s = pluck(hz(m), 1.0, .5)
-    put(s, T_END, .14, (k - 1.5) * .4)
-put(kick(style == 'pop'), T_END, 1.0)
+    put(s, T_BTN, .14, (k - 1.5) * .4)
+put(kick(style == 'pop'), T_BTN, 1.0)
 
 # ---------- SFX ----------
 def sfx(e):
@@ -161,6 +164,19 @@ def sfx(e):
         n = int(max(dd, .05) * SR); tt_ = tt(n); x = lp(noise(n), .35) + .2 * np.sin(2 * np.pi * 900 * tt_)
         put(x * (.6 + .4 * np.sin(2 * np.pi * 9 * tt_)) * np.minimum(1, (tt_[-1] - tt_) / .03 + .01) * np.minimum(1, tt_ / .02), t0, .07, -.2)
 for e in EVJ['ev']: sfx(e)
+
+# ---------- VO (one take) + ducking ----------
+VOF = os.path.join(d, '..', 'vo', 'vo.wav')
+if '--vo' in sys.argv and os.path.exists(VOF):
+    wv = wave.open(VOF); v = np.frombuffer(wv.readframes(wv.getnframes()), np.int16).astype(float) / 32768; wv.close()
+    i0 = int(0.3 * SR); v = v[:N - i0]
+    lev = np.sqrt(lfilter([1 / 2400], [1, -(1 - 1 / 2400)], v ** 2))            # VO level (~50 ms)
+    act = lfilter([1 / 6000], [1, -(1 - 1 / 6000)], (lev > .02).astype(float))   # smoothed speech activity
+    duck = np.ones(N); duck[i0:i0 + len(v)] = 1 - .62 * np.clip(act * 3, 0, 1)
+    L *= duck; R *= duck
+    pkm = max(np.abs(L).max(), np.abs(R).max()); L /= pkm / .5; R /= pkm / .5
+    vv = np.zeros(N); vv[i0:i0 + len(v)] = v / np.abs(v).max() * .95
+    L += vv; R += vv
 
 # fade + soft limit
 fade = np.ones(N); fi = int((DUR - .6) * SR); fade[fi:] = np.linspace(1, 0, N - fi)

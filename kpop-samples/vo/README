@@ -1,0 +1,7 @@
+vo/raw/req.json     naskah + setelan (ElevenLabs eleven_v4, suara Adrianleoh c7qhpQfip2KUutIXYbRI, language id)
+vo/raw/full.mp3     SATU take (endpoint with-timestamps), 36,2 s
+vo/raw/align.json   timing per karakter dari take itu
+vo/vo.wav           full.mp3 dipercepat ×1,15 (atempo), 48 kHz mono, 31,5 s  (tidak di-commit, dibuat ulang dengan ffmpeg)
+vo/words.json       timing per kata (align / 1,15)
+vo/cues.py          → halftone/vo.js + sketch/vo.js (timing kata + subtitle, waktu film = waktu VO + 0,3 s)
+Cek ucapan: transkrip ElevenLabs Scribe cocok dengan naskah.

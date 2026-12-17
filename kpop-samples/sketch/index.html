@@ -6,6 +6,7 @@
 html,body{margin:0;background:#fbfaf6;overflow:hidden}canvas{display:block}
 </style></head>
 <body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="vo.js"></script>
 <script>
 // Sample frame — Sketchnote ("buku catatan"), topic "Gangnam Style", vertical 1080×1920.
 // Pen / marker / hand-lettering helpers below are copied from the Lemo-Opuscar sketchnote demo (lines 12–253).
@@ -252,24 +253,20 @@ function sparks(cx, cy, r1, r2, angs, t0, d = 0.12) {
 function bullet(x, y, t0) { const c = ell(x, y, 8, 8, 0, TAU, 20); MRK([c], { col: YEL, w: 8 }, t0 + 0.04, 0.05); return INK_(c, { closed: true, w: 2.2, amp: 0.3, passes: 1 }, t0, 0.06); }
 
 
-// ================= the page: Gangnam Style notes (colour version) =================
-// Colour markers (multiply), on top of the grey shadow marker: the page stays a notebook, just coloured in.
+// ================= the page: Gangnam Style notes (colour), every stroke timed to a VO word =================
 const MK = (c, a) => rgba(c, a);
 const PINK = MK([255, 70, 150], .55), SKY = MK([70, 175, 240], .45), SKIN = MK([255, 180, 130], .5), NAVYM = MK([40, 60, 170], .6),
-  GREEN = MK([40, 200, 110], .5), ORANGE = MK([255, 130, 30], .6), MINT = MK([110, 215, 200], .22), LILAC = MK([170, 120, 240], .3);
+  GREEN = MK([40, 200, 110], .5), ORANGE = MK([255, 130, 30], .6), MINT = MK([110, 215, 200], .22), LILAC = MK([170, 120, 240], .3), STICKY = MK([255, 225, 60], .85);
 function tape(x, y, w, rot, col, t0) { const p = [[-w / 2, -16], [w / 2, -16], [w / 2 + 4, 16], [-w / 2 - 3, 16]].map(([a, b]) => [x + a * Math.cos(rot) - b * Math.sin(rot), y + a * Math.sin(rot) + b * Math.cos(rot)]); MRK([p], { col, w: 14, edge: false }, t0, 0.08); }
+let T_DANCE = 0;
 function buildPage() {
   // header
   tape(150, 30, 160, -0.08, LILAC, 0); tape(950, 32, 150, 0.06, MINT, 0.05);
   TXT('catatan k-pop #1', 70, 112, 46, { f: 'PH', col: INK2 }, 0.1, 0.4);
-  TXT('rilis: 15 Juli 2012', 1010, 112, 42, { f: 'PH', align: 'right', col: INK2 }, 0.3, 0.4);
-  INK_(line(70, 140, 1010, 138), { w: 2, amp: 1, passes: 1, col: INK2 }, 0.6, 0.2);
-  // title banner (pink)
-  ribbon(540, 255, 740, 124, 'GANGNAM STYLE', 88, 0.7, { arc: 5, fill: PINK, d: 0.4, td: 0.55 });
-  TXT('lagu dari PSY, penyanyi Korea Selatan', 540, 405, 44, { f: 'PH', align: 'center' }, 1.75, 0.45);
+  INK_(line(70, 140, 1010, 138), { w: 2, amp: 1, passes: 1, col: INK2 }, 0.45, 0.2);
 
-  // ---- the dancer doodle (group 'd': it dances once drawn) ----
-  GRP = 'd'; const cx = 290, k0 = 2.25, K = x => k0 + x;
+  // ---- hook: the dancer is drawn first ("Kamu pasti pernah joget ini.") ----
+  GRP = 'd'; const cx = 290, K = x => 0.35 + x * 0.8;
   const head = ell(cx, 610, 72, 80); MRK([head], { col: SKIN, w: 16 }, K(.18), .08); INK_(head, { closed: true, w: 3.4 }, K(0), .18);
   const quiff = bez([cx - 76, 590], [cx - 90, 470], [cx + 40, 450], [cx + 84, 560]);
   FILL(quiff.concat([[cx + 70, 545], [cx - 66, 560]]), K(.2));
@@ -280,8 +277,7 @@ function buildPage() {
   MRK([ell(cx - 50, 648, 12, 8)], { col: PINK, w: 8, edge: false }, K(.5), .03); MRK([ell(cx + 52, 648, 12, 8)], { col: PINK, w: 8, edge: false }, K(.52), .03);
   const jacket = [[cx - 80, 700], [cx + 80, 700], [cx + 100, 930], [cx + 20, 950], [cx - 20, 950], [cx - 100, 930]];
   INK_(jacket, { closed: true, w: 3.4 }, K(.56), .14); MRK([jacket], { col: SKY, w: 18 }, K(.7), .14);
-  const shirt = [[cx - 30, 700], [cx, 800], [cx + 30, 700]]; FILL(shirt, K(.8));
-  INK_(shirt, { w: 3 }, K(.84), .05);
+  const shirt = [[cx - 30, 700], [cx, 800], [cx + 30, 700]]; FILL(shirt, K(.8)); INK_(shirt, { w: 3 }, K(.84), .05);
   const bow = [[cx, 712], [cx - 26, 698], [cx - 26, 728], [cx, 712], [cx + 26, 698], [cx + 26, 728], [cx, 712]];
   MRK([bow], { col: INKM(0.85), w: 8, edge: false }, K(.9), .04); INK_(bow, { w: 2.6 }, K(.88), .04);
   INK_(bez([cx - 78, 710], [cx - 130, 780], [cx - 40, 840], [cx + 46, 800]), { w: 3.4 }, K(.94), .08);
@@ -296,53 +292,67 @@ function buildPage() {
   INK_(line(cx - 130, 1135, cx + 40, 1135), { w: 2.4, passes: 1 }, K(1.44), .05);
   const note = (x, y, c, t0) => { INK_(line(x, y, x, y - 54), { w: 3 }, t0, .04); INK_(line(x, y - 54, x + 26, y - 44), { w: 3 }, t0 + .03, .03); const e = ell(x - 10, y, 13, 10, 0, TAU, 30, -0.4); MRK([e], { col: c, w: 8, edge: false }, t0 + .07, .03); INK_(e, { closed: true, w: 2.6 }, t0 + .05, .03); };
   note(110, 760, PINK, K(1.5)); note(470, 520, ORANGE, K(1.56));
-  TXT('"naik kuda"', cx, 1210, 50, { f: 'KB', align: 'center' }, 3.85, 0.35);
-  TXT('gerakan khasnya', cx, 1262, 38, { f: 'PH', align: 'center', col: INK2 }, 4.2, 0.25);
+  T_DANCE = wt('Naik');
+  TXT('"naik kuda"', cx, 1210, 50, { f: 'KB', align: 'center' }, wt('Naik'), 0.4);
+  TXT('gerakan khasnya', cx, 1262, 38, { f: 'PH', align: 'center', col: INK2 }, wt('kuda') + .25, 0.3);
+
+  // ---- title + release ----
+  ribbon(540, 255, 740, 124, 'GANGNAM STYLE', 88, wt('Gangnam') - .1, { arc: 5, fill: PINK, d: 0.35, td: 0.55 });
+  TXT('rilis: 15 Juli 2012', 1010, 112, 42, { f: 'PH', align: 'right', col: INK2 }, wt('Rilis'), 0.45);
+  TXT('lagu dari PSY, penyanyi Korea Selatan', 540, 405, 44, { f: 'PH', align: 'center' }, wt('belas') + .1, 0.5);
 
   // ---- 1 billion box ----
-  const bx = rrect(560, 520, 450, 330, 28); MRK([bx], { col: MINT, w: 20 }, 4.75, .15);
-  box(560, 520, 450, 330, 4.45, 0.3);
-  TXT('Desember 2012', 785, 600, 40, { f: 'PH', align: 'center', col: INK2 }, 4.8, 0.25);
-  MRK([[[600, 640], [970, 632], [976, 712], [604, 718]]], { col: YEL, w: 22 }, 5.5, 0.15);
-  TXT('1 MILIAR', 785, 700, 92, { f: 'KB', align: 'center' }, 5.05, 0.45);
-  TXT('views pertama', 785, 770, 46, { f: 'PH', align: 'center' }, 5.7, 0.25);
-  TXT('di YouTube!', 785, 820, 46, { f: 'PH', align: 'center' }, 5.95, 0.2);
-  sparks(1010, 520, 26, 62, [-1.9, -1.4, -0.9, -0.4], 6.15);
-  inkArrow(bez([700, 880], [690, 960], [600, 1000], [470, 980]), { w: 3, head: 18 }, 6.3, 0.15);
-  TXT('ditonton', 560, 1080, 44, { f: 'PH', col: INK2, rot: -0.04 }, 6.45, 0.2);
-  TXT('seluruh dunia', 560, 1130, 44, { f: 'PH', col: INK2, rot: -0.04 }, 6.65, 0.25);
-  const gl = ell(890, 1090, 90, 90); INK_(gl, { closed: true, w: 3.2 }, 6.75, 0.1); MRK([gl], { col: SKY, w: 16 }, 6.85, 0.1);
-  MRK([[[835, 1040], [880, 1030], [905, 1070], [870, 1110], [840, 1090]], ], { col: GREEN, w: 10, edge: false }, 6.95, .04);
-  MRK([[[910, 1110], [950, 1100], [960, 1140], [925, 1160]]], { col: GREEN, w: 10, edge: false }, 6.98, .04);
-  INK_(ell(890, 1090, 40, 90, -Math.PI / 2, Math.PI / 2 * 3), { w: 2.4, passes: 1 }, 7.0, 0.05);
-  INK_(line(800, 1090, 980, 1090), { w: 2.4, passes: 1 }, 7.05, 0.04);
-  sparks(890, 1090, 108, 136, [-2.6, -2.1, -0.6, -0.2], 7.1);
+  const bx = rrect(560, 520, 450, 330, 28);
+  box(560, 520, 450, 330, wt('Lima'), 0.3); MRK([bx], { col: MINT, w: 20 }, wt('Lima') + .3, .15);
+  TXT('Desember 2012', 785, 600, 40, { f: 'PH', align: 'center', col: INK2 }, wt('kemudian'), 0.35);
+  TXT('views pertama', 785, 770, 46, { f: 'PH', align: 'center' }, wt('pertama'), 0.3);
+  TXT('di YouTube!', 785, 820, 46, { f: 'PH', align: 'center' }, wt('YouTube'), 0.3);
+  TXT('1 MILIAR', 785, 700, 92, { f: 'KB', align: 'center' }, wt('satu'), 0.45);
+  MRK([[[600, 640], [970, 632], [976, 712], [604, 718]]], { col: YEL, w: 22 }, wt('views') , 0.15);
+  sparks(1010, 520, 26, 62, [-1.9, -1.4, -0.9, -0.4], wt('views') + .15);
+  const tg = wt('views', 1, true) + .05;
+  inkArrow(bez([700, 880], [690, 960], [600, 1000], [470, 980]), { w: 3, head: 18 }, tg, 0.12);
+  TXT('ditonton', 560, 1080, 44, { f: 'PH', col: INK2, rot: -0.04 }, tg + .15, 0.15);
+  TXT('seluruh dunia', 560, 1130, 44, { f: 'PH', col: INK2, rot: -0.04 }, tg + .3, 0.2);
+  const gl = ell(890, 1090, 90, 90); INK_(gl, { closed: true, w: 3.2 }, tg + .2, 0.1); MRK([gl], { col: SKY, w: 16 }, tg + .3, 0.08);
+  MRK([[[835, 1040], [880, 1030], [905, 1070], [870, 1110], [840, 1090]]], { col: GREEN, w: 10, edge: false }, tg + .38, .04);
+  MRK([[[910, 1110], [950, 1100], [960, 1140], [925, 1160]]], { col: GREEN, w: 10, edge: false }, tg + .4, .04);
+  INK_(ell(890, 1090, 40, 90, -Math.PI / 2, Math.PI / 2 * 3), { w: 2.4, passes: 1 }, tg + .42, 0.05);
+  INK_(line(800, 1090, 980, 1090), { w: 2.4, passes: 1 }, tg + .46, 0.04);
 
-  // ---- counter: the number is written digit by digit (that is the "counting") ----
-  box(70, 1320, 940, 250, 7.4, 0.3);
-  TXT('batas penghitung views YouTube (32-bit):', 110, 1390, 42, { f: 'PH' }, 7.75, 0.5);
-  TXT('2.147.483.647', 540, 1512, 118, { f: 'KB', align: 'center' }, 8.3, 1.5);
-  MRK([[[130, 1430], [950, 1424], [954, 1528], [134, 1534]]], { col: PINK, w: 24 }, 9.85, 0.2);
-  INK_(bez([110, 1555], [400, 1545], [700, 1560], [960, 1548]), { w: 3, passes: 1 }, 10.0, .08);   // underline: "mentok"
+  // ---- counter: "naik terus... sampai mentok", then the number is written as it is read out ----
+  box(70, 1320, 940, 250, wt('Tapi'), 0.3);
+  TXT('batas penghitung views YouTube (32-bit):', 110, 1390, 42, { f: 'PH' }, wt('angkanya'), 0.9);
+  TXT('MENTOK!', 1000, 1392, 46, { f: 'KB', align: 'right', col: '#d22' }, wt('mentok'), 0.3);
+  const DG = [['2.', wt('Dua')], ['147.', wt('seratus')], ['483.', wt('empat', 2)], ['647', wt('enam')]];
+  { ctx.font = '118px KB'; const tot = ctx.measureText('2.147.483.647').width; let x = 540 - tot / 2;
+    DG.forEach(([g, t0], k) => { const end = k < 3 ? DG[k + 1][1] : wt('tujuh', 2, true); TXT(g, x, 1512, 118, { f: 'KB' }, t0, Math.max(.2, (end - t0) * .8)); x += ctx.measureText(g).width; }); }
+  MRK([[[130, 1430], [950, 1424], [954, 1528], [134, 1534]]], { col: PINK, w: 24 }, wt('Itu'), 0.25);
+  INK_(bez([110, 1555], [400, 1545], [700, 1560], [960, 1548]), { w: 3, passes: 1 }, wt('maksimal'), .2);
 
   // ---- 32 → 64 ----
-  const b1 = rrect(90, 1625, 270, 110, 26); MRK([b1], { col: GRY2, w: 16 }, 10.25, 0.1); INK_(b1, { closed: true, w: 3.2 }, 10.15, 0.1);
-  TXT('32-bit', 225, 1700, 64, { f: 'KB', align: 'center' }, 10.3, 0.25);
-  INK_(line(110, 1640, 340, 1720), { w: 4, passes: 1, col: '#d22' }, 10.6, 0.06); INK_(line(340, 1640, 110, 1720), { w: 4, passes: 1, col: '#d22' }, 10.68, 0.06);
-  fatArrow(400, 1680, 650, 10.85, { h: 34, hh: 44, hl: 48, col: ORANGE });
-  TXT('Des 2014', 525, 1758, 38, { f: 'PH', align: 'center', col: INK2 }, 11.2, 0.25);
-  const b2 = rrect(690, 1625, 300, 110, 26); INK_(b2, { closed: true, w: 3.2 }, 11.4, 0.1); MRK([b2], { col: GREEN, w: 18 }, 11.5, 0.12);
-  dropShadow(b2, 9, 10, 11.62);
-  TXT('64-bit', 840, 1700, 64, { f: 'KB', align: 'center' }, 11.6, 0.3);
-  sparks(990, 1625, 22, 52, [-1.6, -1.1, -0.6], 11.95);
+  const b1 = rrect(90, 1625, 270, 110, 26); INK_(b1, { closed: true, w: 3.2 }, wt('penghitung'), 0.15); MRK([b1], { col: GRY2, w: 16 }, wt('penghitung') + .15, 0.1);
+  TXT('32-bit', 225, 1700, 64, { f: 'KB', align: 'center' }, wt('views', 2), 0.3);
+  INK_(line(110, 1640, 340, 1720), { w: 4, passes: 1, col: '#d22' }, wt('terpaksa'), 0.08); INK_(line(340, 1640, 110, 1720), { w: 4, passes: 1, col: '#d22' }, wt('terpaksa') + .1, 0.08);
+  fatArrow(400, 1680, 650, wt('upgrade'), { h: 34, hh: 44, hl: 48, col: ORANGE });
+  const b2 = rrect(690, 1625, 300, 110, 26); INK_(b2, { closed: true, w: 3.2 }, wt('enam', 2), 0.12); MRK([b2], { col: GREEN, w: 18 }, wt('enam', 2) + .12, 0.12);
+  dropShadow(b2, 9, 10, wt('bit') - .05);
+  TXT('64-bit', 840, 1700, 64, { f: 'KB', align: 'center' }, wt('puluh', 4), 0.4);
+  TXT('Des 2014', 525, 1758, 38, { f: 'PH', align: 'center', col: INK2 }, wt('bit') + .2, 0.3);
+  sparks(990, 1625, 22, 52, [-1.6, -1.1, -0.6], wt('bit') + .3);
 
-  // ---- punchline ----
-  TXT('satu lagu bikin YouTube "naik kelas"', 540, 1850, 50, { f: 'KB', align: 'center' }, 12.2, 0.8);
-  MST(bez([170, 1868], [400, 1880], [700, 1876], [910, 1864]), { col: PINK, w: 9 }, 13.05, 0.15);
+  // ---- punchline + the jab (a sticky note slapped on the page) ----
+  TXT('1 lagu = YouTube ganti sistem', 540, 1850, 54, { f: 'KB', align: 'center' }, wt('Satu'), 1.3);
+  MST(bez([200, 1868], [420, 1880], [700, 1876], [880, 1864]), { col: PINK, w: 9 }, wt('sistem'), 0.2);
+  const T_K = wt('Kamu', 2), sn = [[650, 960], [1000, 935], [1015, 1215], [662, 1236]];
+  dropShadow(sn, 10, 12, T_K); FILL(sn, T_K); MRK([sn], { col: STICKY, w: 26, ang: 0.3 }, T_K, 0.15);
+  TXT('kamu?', 690, 1040, 60, { f: 'KB', rot: -0.06 }, T_K + .1, 0.3);
+  TXT('ganti nada dering', 690, 1110, 44, { f: 'PH', rot: -0.06 }, wt('Ganti'), 0.7);
+  TXT('aja males.', 700, 1170, 50, { f: 'KB', rot: -0.06, col: '#d22' }, wt('aja'), 0.5);
 }
-// camera: follows the pen, then pulls back to show the whole page
-const CK = [[0, 540, 560, 1.12], [1.6, 540, 600, 1.12], [2.3, 470, 800, 1.18], [4.3, 470, 800, 1.18], [4.8, 610, 800, 1.18], [6.3, 610, 860, 1.18], [7.2, 560, 1200, 1.15],
-  [7.6, 540, 1420, 1.12], [10.0, 540, 1420, 1.12], [10.4, 540, 1640, 1.12], [12.1, 540, 1640, 1.12], [12.6, 540, 1620, 1.1], [13.5, 540, 960, 1.0], [15, 540, 960, 1.0]];
+// camera: follows the pen, then pulls back (leaving room for the subtitle slip under the page)
+const CK = [[0, 390, 840, 1.45], [2.4, 390, 840, 1.45], [3.6, 540, 520, 1.12], [6.4, 540, 520, 1.12], [7.0, 620, 800, 1.18], [10.9, 620, 840, 1.18], [11.6, 560, 1200, 1.12], [12.2, 540, 1280, 1.12],
+  [21.6, 540, 1280, 1.12], [22.3, 540, 1420, 1.12], [26.8, 540, 1440, 1.1], [28.0, 540, 1030, .9], [40, 540, 1030, .9]];
 function cam(t) { let i = 0; while (i < CK.length - 2 && t > CK[i + 1][0]) i++; const a = CK[i], b = CK[i + 1], u = eio((t - a[0]) / (b[0] - a[0])); return { x: lerp(a[1], b[1], u), y: lerp(a[2], b[2], u), z: lerp(a[3], b[3], u) }; }
 let GRAIN = null;
 function makeGrain() { GRAIN = document.createElement('canvas'); GRAIN.width = W; GRAIN.height = H; const g = GRAIN.getContext('2d'); SEED = 9; for (let i = 0; i < 26000; i++) { g.fillStyle = `rgba(90,80,60,${rr(0.015, 0.05)})`; g.fillRect(rr(0, W), rr(0, H), rr(0.8, 2.6), rr(0.8, 2.6)); } }
@@ -352,31 +362,50 @@ function paper(c) {
   ctx.drawImage(GRAIN, 0, 0);
   const x0 = c.x - W / 2 / c.z, x1 = c.x + W / 2 / c.z, y0 = c.y - H / 2 / c.z, y1 = c.y + H / 2 / c.z;
   ctx.fillStyle = DOT; for (let y = Math.floor(y0 / 26) * 26 + 13; y < y1 + 26; y += 26) for (let x = Math.floor(x0 / 26) * 26 + 13; x < x1 + 26; x += 26) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, TAU); ctx.fill(); }
+  if (c.z < 1) { ctx.strokeStyle = 'rgba(80,80,92,.25)'; ctx.lineWidth = 3; ctx.strokeRect(0, 0, W, H); }   // the page edge when pulled back
 }
-const BEAT = 0.5, T_DANCE = 3.75;
-window.DUR = 15;
+// subtitles: a paper slip taped at the bottom of the frame (screen space); keyword in pink marker
+function subtitles(t) {
+  const L = window.CUES.find(c => t >= c.t0 && t < c.t1); if (!L) return;
+  const a = clamp(Math.min((t - L.t0) / 0.15, (L.t1 - t) / 0.15)), rise = (1 - eo(clamp((t - L.t0) / 0.25))) * 8;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
+  let fs = 54; ctx.font = `${fs}px KB`; let tw = ctx.measureText(L.text).width; if (tw > 900) { fs = Math.floor(fs * 900 / tw); ctx.font = `${fs}px KB`; tw = ctx.measureText(L.text).width; }
+  const cw = tw + 80, ch = 104, x0 = W / 2 - cw / 2, y0 = H - 40 - ch + rise;
+  ctx.fillStyle = 'rgba(80,80,92,0.16)'; ctx.fill(pathOf(rrect(x0 + 5, y0 + 7, cw, ch, 10)));
+  ctx.fillStyle = PAPER; ctx.fill(pathOf(rrect(x0, y0, cw, ch, 10))); ctx.strokeStyle = 'rgba(40,40,50,.5)'; ctx.lineWidth = 2; ctx.stroke(pathOf(rrect(x0, y0, cw, ch, 10)));
+  ctx.save(); ctx.translate(x0 + 30, y0 + 2); ctx.rotate(-0.16); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = LILAC; ctx.fillRect(-36, -12, 72, 24); ctx.restore();
+  ctx.save(); ctx.translate(x0 + cw - 30, y0 + 2); ctx.rotate(0.14); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = MINT; ctx.fillRect(-36, -12, 72, 24); ctx.restore();
+  let x = W / 2 - tw / 2; const yb = y0 + ch / 2 + fs * .32;
+  if (L.hi) { const j = L.text.indexOf(L.hi), pre = L.text.slice(0, j), hw = ctx.measureText(L.hi).width, px = x + ctx.measureText(pre).width;
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = PINK; ctx.fillRect(px - 4, yb - fs * .55, hw + 8, fs * .62); ctx.restore(); }
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(L.text, x, yb);
+  ctx.restore();
+}
+const BEAT = 0.5;
+window.DUR = window.VODUR;
 window.render = function (t) {
   const f = Math.round(t * FPS); BOIL = Math.floor(f / 2) % 3;
   const c = cam(t); paper(c);
-  const tq = Math.floor(t * 12) / 12, bt = tq - T_DANCE, beat = Math.floor(bt / BEAT), ph = (bt % BEAT) / BEAT;
+  const T_STOP = wt('Kamu', 2), tb = Math.min(t, T_STOP), tq = Math.floor(tb * 12) / 12, bt = tq - T_DANCE, beat = Math.floor(bt / BEAT), ph = (bt % BEAT) / BEAT;
   for (const e of EL) {
     if (t < e.t0) continue;
     SEED = e.seed;
-    if (e.grp === 'd' && bt > 0) {   // the doodle dances: switches leg each beat and hops
-      const hop = Math.sin(Math.PI * ph) * 22, fl = beat % 2 ? -1 : 1;
+    if (e.grp === 'd' && bt > 0) {   // the doodle dances (and freezes on "Kamu?")
+      const hop = t >= T_STOP ? 0 : Math.sin(Math.PI * ph) * 22, fl = beat % 2 ? -1 : 1;
       ctx.save(); ctx.translate(290, 1135 - hop); ctx.scale(fl, 1); ctx.translate(-290, -1135); e.draw(clamp((t - e.t0) / e.d)); ctx.restore();
     } else e.draw(clamp((t - e.t0) / e.d));
   }
+  subtitles(t);
 };
-window.TEXTS = () => [];
+window.TEXTS = t => { const L = window.CUES.find(c => t >= c.t0 && t < c.t1); return L ? [{ id: 'sub', text: L.text, x0: 100, y0: 1770, x1: 980, y1: 1880 }] : []; };
 (async () => {
   document.documentElement.style.background = document.body.style.background = PAPER;
   GLY = await (await fetch('glyphs.json')).json();
   await Promise.all(['KB', 'PH'].map(f => document.fonts.load(`40px ${f}`, 'Ag')));
   makeGrain(); buildPage();
   window.EV = EL.filter(e => e.kind !== 'fill').map(e => ({ t: +e.t0.toFixed(4), type: e.kind, d: +e.d.toFixed(4) }));
-  for (let tt = T_DANCE; tt < 14; tt += BEAT) window.EV.push({ t: +tt.toFixed(3), type: 'tick' });   // feet on the beat (quiet)
-  [[0.7, 'whoosh'], [5.05, 'pop'], [9.85, 'stamp'], [10.6, 'boing'], [11.6, 'ding'], [13.05, 'whoosh']].forEach(([t, type]) => window.EV.push({ t, type }));
+  [[wt('Gangnam') - .2, 'whoosh'], [wt('satu'), 'pop'], [wt('mentok'), 'stamp'], [wt('mentok'), 'alarm'], [wt('terpaksa'), 'boing'], [wt('bit'), 'ding'], [wt('Kamu', 2), 'stamp'], [wt('males'), 'pop'],
+   [0, 'mus', 'in'], [wt('mentok') - .5, 'mus', 'brk'], [wt('mentok'), 'mus', 'drop'], [wt('Kamu', 2), 'mus', 'end'], [wt('males', 1, true) + .05, 'mus', 'btn']].forEach(([t, type, name]) => window.EV.push({ t, type, name }));
   const q = new URLSearchParams(location.search).get('t'); window.render(q ? +q : 0);
   window.READY = true;
 })();
