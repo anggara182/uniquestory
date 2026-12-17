@@ -321,11 +321,12 @@ function doodleGuy(x, y, s, t0, sp = .4, opt = {}) {
   const tf = pts => pts.map(([px, py]) => [x + px * s, y + (py - 1135) * s]);
   const I = (pts, op, a, d) => INK_(o(tf(pts)), { ...op, w: (op.w || 3.4) * Math.max(.8, s) }, t0 + a * sp, d * sp), M = (pts, op, a, d) => MRK([o(tf(pts))], op, t0 + a * sp, d * sp), F = (pts, a) => FILL(o(tf(pts)), t0 + a * sp);
   const head = ell(0, 610, 72, 80); F(head, 0); M(head, { col: SKIN, w: 16 }, .18, .08); I(head, { closed: true }, 0, .18);
-  const quiff = bez([-74, 585], [-70, 505], [60, 500], [74, 585]); F(quiff.concat([[70, 560], [-66, 565]]), .2); M(quiff.concat([[74, 565], [-70, 585]]), { col: opt.hair || INKM(0.82), w: 14 }, .26, .08); I(quiff, {}, .2, .08);
+  const boxed = opt.v && vHead(I, M, F, opt.hair, mouth);
+  if (!opt.v) { const quiff = bez([-74, 585], [-70, 505], [60, 500], [74, 585]); F(quiff.concat([[70, 560], [-66, 565]]), .2); M(quiff.concat([[74, 565], [-70, 585]]), { col: opt.hair || INKM(0.82), w: 14 }, .26, .08); I(quiff, {}, .2, .08); }
   if (opt.bun) { const bn = ell(0, 505, 34, 28); F(bn, .22); M(bn, { col: opt.hair || INKM(0.82), w: 12 }, .26, .05); I(bn, { closed: true, w: 3 }, .22, .05); }
   if (top === 'army') { const h = bez([-92, 585], [-90, 470], [90, 470], [92, 585]).concat([[110, 590], [-110, 590]]); F(h, .3); M(h, { col: OLIVE, w: 16 }, .34, .08); I(h, { closed: true }, .3, .08); }
   if (opt.glasses) for (const sx of [-1, 1]) I(ell(sx * 32, 612, 24, 20), { closed: true, w: 3 }, .36, .04);
-  for (const sx of [-1, 1]) M(ell(sx * 32, 614, 7, 8), { col: INKM(0.9), w: 7, edge: false }, .4, .03);
+  if (!boxed) for (const sx of [-1, 1]) M(ell(sx * 32, 614, 7, 8), { col: INKM(0.9), w: 7, edge: false }, .4, .03);
   if (mouth === 'smile') I(bez([-30, 650], [-10, 672], [14, 672], [32, 650]), { w: 3 }, .46, .05);
   if (mouth === 'o') { const m = ell(0, 660, 12, 15); M(m, { col: REDM, w: 8, edge: false }, .48, .03); I(m, { closed: true, w: 3 }, .46, .04); }
   if (mouth === 'frown') I(bez([-26, 668], [-10, 650], [10, 650], [26, 668]), { w: 3 }, .46, .05);
@@ -333,8 +334,8 @@ function doodleGuy(x, y, s, t0, sp = .4, opt = {}) {
   M(ell(-50, 648, 12, 8), { col: PINK, w: 8, edge: false }, .5, .03); M(ell(52, 648, 12, 8), { col: PINK, w: 8, edge: false }, .52, .03);
   if (opt.sweat) { const d = ell(92, 560, 10, 16); M(d, { col: SKY, w: 8, edge: false }, .55, .03); I(d, { closed: true, w: 2.6 }, .53, .03); }
   const jk = [[-80, 700], [80, 700], [94, 945], [-94, 945]]; F(jk, .56); I(jk, { closed: true }, .56, .14); M(jk, { col: col, w: 18 }, .7, .14);
-  if (top === 'suit' || top === 'dad') { const t = [[0, 705], [-14, 740], [0, 850], [14, 740]]; M(t, { col: REDM, w: 10, edge: false }, .82, .04); I(t, { closed: true, w: 2.6 }, .8, .04); }
-  if (top === 'polo' || top === 'stage' || top === 'tux') { I([[-40, 700], [0, 760], [40, 700]], { w: 3 }, .8, .05); }
+  if ((top === 'suit' || top === 'dad') && !opt.noTie) { const t = [[0, 705], [-14, 740], [0, 850], [14, 740]]; M(t, { col: REDM, w: 10, edge: false }, .82, .04); I(t, { closed: true, w: 2.6 }, .8, .04); }
+  if (top === 'polo' || top === 'stage' || top === 'tux' || opt.noTie) { I([[-40, 700], [0, 760], [40, 700]], { w: 3 }, .8, .05); }
   if (top === 'hoodie') I(rrect(-50, 840, 100, 60, 12), { closed: true, w: 2.6 }, .8, .05);
   if (top === 'army') { I(rrect(-60, 760, 46, 40, 6), { closed: true, w: 2.4 }, .8, .04); I(rrect(14, 760, 46, 40, 6), { closed: true, w: 2.4 }, .82, .04); }
   GARMS[arms].forEach((a, i) => { I(a, { w: 3.8 }, .9 + i * .06, .08); const [hx, hy] = a[2]; const h = ell(hx, hy, 18, 16); F(h, 1.0 + i * .02); I(h, { closed: true, w: 3 }, 1.0 + i * .02, .04); });
@@ -387,12 +388,32 @@ function treeD(x, y, s, t0) { ink([[x, y], [x, y - 80 * s]], { w: 5 }, t0, .04);
 function phoneD(x, y, s, t0) { shapeD(rrect(x - 70 * s, y - 130 * s, 140 * s, 260 * s, 22 * s), NAVYM, t0, .1, 14); const sc = rrect(x - 56 * s, y - 106 * s, 112 * s, 190 * s, 8 * s); FILL(o(sc), t0 + .1); ink(sc, { closed: true, w: 2.4 }, t0 + .1, .05); }
 function saxD(x, y, s, t0) { const tube = bez([x, y - 260 * s], [x - 10 * s, y - 60 * s], [x - 20 * s, y + 80 * s], [x + 60 * s, y + 100 * s]).concat(bez([x + 60 * s, y + 100 * s], [x + 130 * s, y + 110 * s], [x + 140 * s, y + 20 * s], [x + 120 * s, y - 30 * s])); mst(tube, { col: STICKY, w: 26 }, t0 + .08, .12); ink(tube, { w: 4 }, t0, .14); const bell = ell(x + 120 * s, y - 40 * s, 40 * s, 16 * s, 0, TAU, 40, -.3); mrk(bell, { col: ORANGE, w: 12 }, t0 + .18, .04); ink(bell, { closed: true, w: 3 }, t0 + .16, .04); for (let i = 0; i < 5; i++) ink(ell(x + 6 * s - i * 3 * s, y - 200 * s + i * 50 * s, 9 * s, 9 * s), { closed: true, w: 2.4, passes: 1 }, t0 + .2 + i * .02, .02); ink([[x, y - 260 * s], [x - 40 * s, y - 300 * s]], { w: 4 }, t0 + .22, .03); }
 function bars(t0, rows) { rows.forEach(([lab, v, col, tt], i) => { const y = 1000 + i * 150; pin(lab, 250, y + 60, 54, { f: 'KB', align: 'right' }, tt, .2); const r = [[280, y], [280 + v * 6, y], [280 + v * 6, y + 90], [280, y + 90]]; mrk(r, { col, w: 20 }, tt + .1, .12); ink(r, { closed: true, w: 3, passes: 1 }, tt + .05, .1); }); }
-function headD(x, y, s, t0, hair = INKM(.82)) { const h = ell(x, y, 70 * s, 78 * s); FILL(o(h), t0); mrk(h, { col: SKIN, w: 14 }, t0 + .08, .05); ink(h, { closed: true, w: 3 }, t0, .08); const q = bez([x - 72 * s, y - 20 * s], [x - 68 * s, y - 100 * s], [x + 62 * s, y - 104 * s], [x + 72 * s, y - 20 * s]); mrk(q.concat([[x + 66 * s, y - 40 * s], [x - 66 * s, y - 40 * s]]), { col: hair, w: 14 }, t0 + .1, .05); ink(q, { w: 3 }, t0 + .08, .05); for (const sx of [-1, 1]) mrk(ell(x + sx * 26 * s, y + 4 * s, 7 * s, 8 * s), { col: INKM(.9), w: 7, edge: false }, t0 + .14, .02); ink(bez([x - 26 * s, y + 36 * s], [x - 8 * s, y + 56 * s], [x + 10 * s, y + 56 * s], [x + 28 * s, y + 36 * s]), { w: 3 }, t0 + .16, .03); }
+function headD(x, y, s, t0, hair = INKM(.82), v = false) { const tf = pts => pts.map(([px, py]) => [x + px * s, y + (py - 610) * s]); const I = (pts, op, a, d) => INK_(o(tf(pts)), { ...op, w: (op.w || 3.2) * Math.max(.8, s * .8) }, t0 + a * .3, d * .3), M = (pts, op, a, d) => MRK([o(tf(pts))], op, t0 + a * .3, d * .3), F = (pts, a) => FILL(o(tf(pts)), t0 + a * .3);
+  const h = ell(0, 610, 72, 80); F(h, 0); M(h, { col: SKIN, w: 14 }, .18, .08); I(h, { closed: true, w: 3 }, 0, .18);
+  if (v) { vHead(I, M, F, hair, 'box'); for (const sx of [-1, 1]) M(ell(sx * 50, 648, 12, 8), { col: PINK, w: 8, edge: false }, .5, .03); return; }
+  const q = bez([-72, 590], [-68, 506], [62, 502], [72, 590]); M(q.concat([[66, 570], [-66, 570]]), { col: hair, w: 14 }, .26, .08); I(q, { w: 3 }, .2, .08);
+  for (const sx of [-1, 1]) M(ell(sx * 26, 614, 7, 8), { col: INKM(.9), w: 7, edge: false }, .4, .02); I(bez([-26, 646], [-8, 666], [10, 666], [28, 646]), { w: 3 }, .46, .03); }
 function bannerD(cx, top, w, h, t0, col) { ink([[cx - w / 2 - 20, top - 60], [cx - w / 2 - 20, 1520]], { w: 6 }, t0, .06); ink([[cx + w / 2 + 20, top - 60], [cx + w / 2 + 20, 1520]], { w: 6 }, t0 + .02, .06); const b = [[cx - w / 2, top], [cx + w / 2, top], [cx + w / 2, top + h], [cx - w / 2, top + h]]; shapeD(b, col, t0 + .05, .12, 18); }
 function curtainD(x, y, w, h, t0) { for (const sd of [-1, 1]) { const c = [[x, y], [x + sd * w / 2, y], [x + sd * w / 2, y + h], [x + sd * 20, y + h]]; FILL(o(c), t0); mrk(c, { col: REDM, w: 20 }, t0 + .05, .1); ink(c, { closed: true, w: 3 }, t0, .1); for (let i = 1; i < 4; i++) ink([[x + sd * i * w / 8, y + 10], [x + sd * i * w / 8, y + h - 10]], { w: 2, passes: 1 }, t0 + .12, .04); } }
 function frameD(x, y, t0, face, col) { shapeD(rrect(x - 100, y - 120, 200, 240, 14), col, t0, .06, 12); if (face) headD(x, y + 16, .95, t0 + .06); else pin('?', x, y + 40, 130, { f: 'KB', align: 'center' }, t0 + .06, .1); }
 function bubbleD(x, y, w, h, t0, col = STICKY) { const bb = bez([x - w / 2, y], [x - w / 2, y - h * .6], [x + w / 2, y - h * .6], [x + w / 2, y]).concat(bez([x + w / 2, y], [x + w / 2, y + h * .55], [x, y + h * .55], [x - w * .2, y + h * .5]), [[x - w * .35, y + h * .8], [x - w * .3, y + h * .45]], bez([x - w * .3, y + h * .45], [x - w / 2, y + h * .4], [x - w / 2, y + h * .2], [x - w / 2, y])); FILL(o(bb), t0); mrk(bb, { col, w: 22 }, t0 + .05, .1); ink(bb, { closed: true, w: 3.2 }, t0, .14); }
-const HERO = { top: 'hoodie', col: SKY, hair: MK([70, 45, 30], .85) };
+
+// V's signature look (stylised, not a likeness): soft curtain fringe, dark brows, the famous rectangular "box smile" with smiling eyes
+function vHead(I, M, F, hair, mouth, a = 0) {
+  const cap = bez([-84, 650], [-94, 488], [94, 488], [84, 650]);
+  const edge = [[84, 650], [76, 600], [54, 580], [24, 584], [4, 564], [-16, 584], [-54, 580], [-76, 600], [-84, 650]];
+  F(cap.concat(edge), a + .2); M(cap.concat(edge), { col: hair, w: 14 }, a + .26, .08); I(cap, {}, a + .2, .08); I(edge, { w: 2.8 }, a + .26, .06);
+  for (const sx of [-1, 1]) M([[sx * 50, 596], [sx * 16, 592], [sx * 16, 600], [sx * 50, 604]], { col: INKM(.85), w: 6, edge: false }, a + .34, .03);
+  if (mouth === 'box') {
+    for (const sx of [-1, 1]) I(ell(sx * 32, 622, 14, 10, Math.PI, TAU, 20), { w: 3.2 }, a + .4, .04);
+    const m = [[-38, 640], [38, 640]].concat(bez([38, 640], [40, 668], [30, 680], [0, 680]), bez([0, 680], [-30, 680], [-40, 668], [-38, 640]));
+    F(m, a + .44); M(m, { col: MK([170, 40, 60], .75), w: 10, edge: false }, a + .46, .04);
+    const tth = [[-36, 642], [36, 642], [35, 655], [-35, 655]]; F(tth, a + .5); I(m, { closed: true, w: 3 }, a + .44, .05); I([[-34, 655], [34, 655]], { w: 2, passes: 1 }, a + .5, .03);
+    return true;
+  }
+  return false;
+}
+const HERO = { top: 'hoodie', col: SKY, hair: MK([60, 38, 26], .9), v: true };
 const BUILD = {
   hook(T) {
     const b = [[500, 300], [1000, 300], [1000, 1500], [500, 1500]]; mrk(b, { col: LILAC, w: 18 }, T + .1, .1); ink(b, { closed: true, w: 3.4 }, T, .12);
@@ -436,7 +457,7 @@ const BUILD = {
   },
   result(T) {
     cardD(290, 800, 380, 560, T, GREEN); headD(290, 720, 1.2, T + .1, INKM(.82)); pin('temennya', 290, 980, 56, { f: 'KB', align: 'center' }, T + .2, .2);
-    cardD(790, 800, 380, 560, T + .1, SKY); headD(790, 720, 1.2, T + .2, HERO.hair); pin('dia', 790, 980, 56, { f: 'KB', align: 'center' }, T + .3, .15);
+    cardD(790, 800, 380, 560, T + .1, SKY); headD(790, 720, 1.2, T + .2, HERO.hair, true); pin('dia', 790, 980, 56, { f: 'KB', align: 'center' }, T + .3, .15);
     xMark(290, 800, 160, wt('Nggak'));
     pin('nggak lolos', 290, 1200, 60, { f: 'KB', align: 'center', col: RED }, wt('lolos'), .2);
     burstTxt('LOLOS!', 790, 1240, 190, 74, wt('Lolos'));
@@ -463,7 +484,7 @@ const BUILD = {
     const mr = [[140, 450], [940, 450], [940, 1250], [140, 1250]]; mrk(mr, { col: MINT, w: 20 }, T + .1, .1); ink(mr, { closed: true, w: 3.4 }, T, .12);
     for (let i = 0; i < 3; i++) mst([[200 + i * 120, 500 + i * 30], [330 + i * 120, 620 + i * 30]], { col: MK([255, 255, 255], .8), w: 10 }, T + .2, .05);
     ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T, .1);
-    doodleGuy(540, 1560, .9, T + .1, .3, { ...HERO, arms: 'up', mouth: 'smile', sweat: true });
+    doodleGuy(540, 1560, .9, T + .1, .3, { ...HERO, arms: 'up', mouth: 'box', sweat: true });
     pin('2011 - 2013', 540, 1650, 60, { f: 'PH', align: 'center', col: INK2 }, wt('latihan'), .3);
   },
   members(T) {
@@ -519,12 +540,12 @@ const BUILD = {
     rib(540, 540, 400, 220, 'V', 190, wt('V') - .05, { fill: STICKY, d: .2, td: .2 });
     pin('member BTS', 540, 880, 80, { f: 'KB', align: 'center' }, wt('member', 1), .35);
     ink([[0, 1560], [1080, 1560]], { w: 3.6 }, T, .1);
-    doodleGuy(540, 1620, .9, wt('V'), .3, { ...HERO, arms: 'up', mouth: 'smile' });
+    doodleGuy(540, 1620, .9, wt('V'), .3, { ...HERO, top: 'suit', col: DARK, noTie: true, arms: 'up', mouth: 'box' });
     spk(540, 1200, 360, 440, [-2.9, -2.5, -.6, -.2], wt('V') + .3);
   },
   newbanner(T) {
     pin('sekarang...', 540, 300, 84, { f: 'KB', align: 'center' }, T, .3);
-    bannerD(540, 420, 520, 560, T + .1, SKY); headD(540, 660, 1.6, T + .3, HERO.hair); pin('V', 540, 920, 80, { f: 'KB', align: 'center' }, T + .4, .2);
+    bannerD(540, 420, 520, 560, T + .1, SKY); headD(540, 660, 1.6, T + .3, HERO.hair, true); pin('V', 540, 920, 80, { f: 'KB', align: 'center' }, T + .4, .2);
     ink([[0, 1520], [1080, 1520]], { w: 3.6 }, T, .1);
     houseD(160, 1520, .9, STICKY, T + .2); houseD(920, 1520, .9, PINK, T + .25);
     pin('kampungnya', 540, 1640, 60, { f: 'PH', align: 'center', col: INK2 }, wt('kampungnya'), .3);
