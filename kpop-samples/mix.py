@@ -142,7 +142,7 @@ def sfx(e):
         put(np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, .002, .1 if ty == 'pop' else .2), t0, .35)
     elif ty in ('whoosh', 'flip'):
         n = int(.35 * SR); tt_ = tt(n); x = noise(n); y = lp(x, .05 + .4 * np.sin(np.pi * tt_ / tt_[-1]) ** 2 * .5)
-        put(y * np.sin(np.pi * tt_ / tt_[-1]) * 1.2, t0 - .15, .7, -.3 if ty == 'whoosh' else .3)
+        put(y * np.sin(np.pi * tt_ / tt_[-1]) * 1.2, t0 - .15, .12 if ty == 'whoosh' else .7, -.3 if ty == 'whoosh' else .3)
     elif ty == 'tick':
         n = int(.025 * SR); put((osc(1800, n, 'sq') if chip else hp(noise(n), .6)) * env(n, .0005, .006), t0, .22, .2)
     elif ty == 'alarm':

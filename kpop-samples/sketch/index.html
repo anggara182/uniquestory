@@ -265,8 +265,12 @@ const SC = [
   ['night', wt('Tiga')], ['animals', wt('Gajah')], ['slow', wt('Kanguru')], ['horse', wt('Akhirnya')], ['release', wt('Juli')], ['billion', wt('Desember')],
   ['overflow', wt('Lalu', 2)], ['reveal', wt('Pria')], ['then', wt('Dulu')], ['now', wt('Sekarang')], ['cta', wt('Kamu')]].map(([n, t], i) => ({ n, t, ox: (i % COLS) * (PW + GAP) + (Math.floor(i / COLS) % 2 ? 60 : 0), oy: Math.floor(i / COLS) * (PH_ + GAP) }));
 let OX = 0, OY = 0;   // current page origin while building
-const o = pts => pts.map(([x, y]) => [x + OX, y + OY]);
-const pin = (s, x, y, size, opt, t0, d) => TXT(s, x + OX, y + OY, size, opt, t0, d);
+let K = 1;   // page content scale (keeps the lower band free for captions + platform UI)
+const MX = x => OX + 540 + (x - 540) * K, MY = y => OY + 80 + (y - 80) * K;
+const o = pts => pts.map(([x, y]) => [MX(x), MY(y)]);
+const pin = (s, x, y, size, opt, t0, d) => TXT(s, MX(x), MY(y), size * K, opt, t0, d);
+const rib = (x, y, w, h, label, size, t0, opt) => ribbon(MX(x), MY(y), w * K, h * K, label, size * K, t0, opt);
+const spk = (x, y, r1, r2, angs, t0, d) => sparks(MX(x), MY(y), r1 * K, r2 * K, angs, t0, d);
 const ink = (pts, opt, t0, d) => INK_(o(pts), opt, t0, d);
 const mrk = (pts, opt, t0, d) => MRK([o(pts)], opt, t0, d);
 const mst = (pts, opt, t0, d) => MST(o(pts), opt, t0, d);
@@ -279,7 +283,7 @@ function doodleDancer(x, y, s, t0, sp = .55, opt = {}) {
   const { jacket = SKY, hair = INKM(0.82), shades = true, dance = t0 + 1 } = opt;
   const tf = pts => pts.map(([px, py]) => [x + (px - 290) * s, y + (py - 1135) * s]);
   const I = (pts, op, a, d) => INK_(o(tf(pts)), { ...op, w: (op.w || 3.4) * Math.max(.8, s) }, t0 + a * sp, d * sp), M = (pts, op, a, d) => MRK([o(tf(pts))], op, t0 + a * sp, d * sp), F = (pts, a) => FILL(o(tf(pts)), t0 + a * sp);
-  GRP = { cx: x + OX, cy: y + OY, t0: dance, stop: opt.stop || 1e9 };
+  GRP = { cx: MX(x), cy: MY(y), t0: dance, stop: opt.stop || 1e9 };
   const cx = 290;
   const head = ell(cx, 610, 72, 80); M(head, { col: SKIN, w: 16 }, .18, .08); I(head, { closed: true }, 0, .18);
   const quiff = shades ? bez([cx - 76, 590], [cx - 90, 470], [cx + 40, 450], [cx + 84, 560]) : bez([cx - 74, 585], [cx - 70, 510], [cx + 60, 505], [cx + 74, 585]);
@@ -374,7 +378,7 @@ function buildPage() {
   SC.forEach((sc, k) => {
     OX = sc.ox; OY = sc.oy; const T = sc.t + .08;
     tape(160, 30, 170, -0.08, [LILAC, MINT, PINK][k % 3], 0); tape(930, 34, 150, 0.06, [MINT, STICKY, LILAC][k % 3], 0);
-    BUILD[sc.n](T, k);
+    K = 0.74; BUILD[sc.n](T, k); K = 1;
   });
 }
 const BUILD = {
@@ -389,7 +393,7 @@ const BUILD = {
   heir(T) {
     const tw = [[110, 360], [470, 360], [470, 1500], [110, 1500]]; mrk(tw, { col: GREYM, w: 18 }, T + .1, .1); ink(tw, { closed: true, w: 3.4 }, T, .12);
     for (let i = 0; i < 12; i++) ink(rrect(150 + (i % 3) * 105, 560 + Math.floor(i / 3) * 210, 70, 110, 6), { closed: true, w: 2.2, passes: 1 }, T + .15 + i * .01, .02);
-    ribbon(290 + OX, 420 + OY, 380, 90, 'PERUSAHAAN', 50, T + .1, { fill: STICKY, d: .2, td: .25 });
+    rib(290, 420, 380, 90, 'PERUSAHAAN', 50, T + .1, { fill: STICKY, d: .2, td: .25 });
     ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T, .1);
     doodleGuy(380, 1600, .82, T + .2, .3, { top: 'dad', hair: GREYM, glasses: true, arms: 'point' });
     doodleGuy(820, 1600, .74, T + .35, .3, { top: 'suit', mouth: 'flat', sweat: true });
@@ -397,7 +401,7 @@ const BUILD = {
     inkArrow(o([[820, 740], [820, 860]]), { w: 4, head: 20, col: RED }, wt('perusahaan') + .35, .1);
   },
   fly(T) {
-    ribbon(540 + OX, 300 + OY, 680, 120, 'JURUSAN BISNIS', 80, wt('bisnis') - .1, { fill: SKY, d: .2, td: .3 });
+    rib(540, 300, 680, 120, 'JURUSAN BISNIS', 80, wt('bisnis') - .1, { fill: SKY, d: .2, td: .3 });
     sbox(720, 1300, 280, 110, T, STICKY); pin('KOREA', 860, 1378, 60, { f: 'KB', align: 'center' }, T + .1, .2);
     ink(bez([840, 1290], [640, 700], [340, 700], [220, 1150]), { w: 4, dash: [18, 14] }, T + .2, .5);
     planeD(450, 780, -1.0, T + .3);
@@ -410,7 +414,7 @@ const BUILD = {
     ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T, .1);
     doodleGuy(760, 1600, .78, T + .2, .3, { top: 'hoodie', arms: 'bag' });
     pin('keluar!', 760, 640, 110, { f: 'KB', align: 'center', col: RED, rot: .06 }, wt('keluar'), .3);
-    fatArrow(OX + 640, OY + 1700, OX + 980, wt('keluar') + .1, { col: REDM });
+    fatArrow(MX(640), MY(1700), MX(980), wt('keluar') + .1, { col: REDM });
   },
   money(T) {
     pin('sisa uang kuliah', 540, 340, 92, { f: 'KB', align: 'center' }, T, .4);
@@ -422,7 +426,7 @@ const BUILD = {
     monD(300, 650, .9, wt('alat'));
     midiD(800, 680, .85, wt('musik'));
     doodleGuy(540, 1340, .5, T + .1, .25, { top: 'hoodie', arms: 'up' });
-    ribbon(540 + OX, 320 + OY, 620, 120, 'ALAT MUSIK!', 80, wt('musik') + .1, { fill: ORANGE, d: .2, td: .3 });
+    rib(540, 320, 620, 120, 'ALAT MUSIK!', 80, wt('musik') + .1, { fill: ORANGE, d: .2, td: .3 });
     note(140, 1000, PINK, T + .4); note(950, 1050, SKY, T + .5);
   },
   school(T) {
@@ -446,7 +450,7 @@ const BUILD = {
     pin('Korea', 540, 320, 70, { f: 'PH', align: 'center', col: INK2 }, T, .2);
     ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T, .1);
     doodleGuy(540, 1560, .95, T + .1, .3, { top: 'stage', arms: 'mic', mouth: 'o' });
-    ribbon(540 + OX, 470 + OY, 640, 130, 'DEBUT 2001', 90, wt('debut') - .05, { fill: PINK, d: .2, td: .3 });
+    rib(540, 470, 640, 130, 'DEBUT 2001', 90, wt('debut') - .05, { fill: PINK, d: .2, td: .3 });
     note(200, 900, PINK, T + .5); note(880, 860, SKY, T + .6);
   },
   fine(T) {
@@ -460,7 +464,7 @@ const BUILD = {
     pin('nggak pantas!', 540, 1560, 80, { f: 'KB', align: 'center', col: RED, rot: -.05 }, wt('pantas'), .3);
   },
   army(T) {
-    ribbon(540 + OX, 330 + OY, 700, 130, 'WAJIB MILITER', 86, wt('wajib') - .05, { fill: OLIVE, d: .2, td: .3 });
+    rib(540, 330, 700, 130, 'WAJIB MILITER', 86, wt('wajib') - .05, { fill: OLIVE, d: .2, td: .3 });
     [[200, 1500], [880, 1500]].forEach(([x, y], i) => { const tn = [[x - 150, y], [x, y - 260], [x + 150, y]]; mrk(tn, { col: OLIVE, w: 18 }, T + .1 + i * .05, .08); ink(tn, { closed: true, w: 3.2 }, T + i * .05, .08); });
     ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T, .1);
     doodleGuy(540, 1580, 1.0, T + .15, .3, { top: 'army', arms: 'salute', mouth: 'flat' });
@@ -484,7 +488,7 @@ const BUILD = {
   },
   night(T) {
     const mn = ell(880, 300, 80, 80, 0.9, 5.4).concat(ell(920, 280, 66, 66, 5.0, 1.2).reverse()); mrk(mn, { col: STICKY, w: 18 }, T + .1, .08); ink(mn, { closed: true, w: 3 }, T, .1);
-    for (let i = 0; i < 8; i++) sparks(OX + 120 + i * 110, OY + 230 + (i % 3) * 60, 4, 16, [0, 1.6, 3.1, 4.7], T + .1 + i * .03, .06);
+    for (let i = 0; i < 8; i++) spk(120 + i * 110, 230 + (i % 3) * 60, 4, 16, [0, 1.6, 3.1, 4.7], T + .1 + i * .03, .06);
     pin('30 malam', 400, 360, 110, { f: 'KB', align: 'center' }, T, .3);
     sbox(80, 500, 420, 220, T + .1, null);
     const n = 30, span = Math.max(.6, wt('binatang') - T - .2);
@@ -508,7 +512,7 @@ const BUILD = {
   horse(T) {
     doodleDancer(540, 1560, 1.35, T, .3, { jacket: STICKY, shades: false, plain: true, dance: wt('kuda') });
     burstTxt('KUDA!', 540, 340, 230, 120, wt('kuda'));
-    sparks(540 + OX, 1000 + OY, 380, 460, [-2.9, -2.5, -.6, -.2, 2.6, .5], wt('kuda') + .1);
+    spk(540, 1000, 380, 460, [-2.9, -2.5, -.6, -.2, 2.6, .5], wt('kuda') + .1);
   },
   release(T) {
     const cal = rrect(190, 360, 700, 820, 30); FILL(o(cal), T); dropShadow(o(cal), 12, 14, T + .2); ink(cal, { closed: true, w: 3.6 }, T, .15);
@@ -543,9 +547,9 @@ const BUILD = {
   },
   reveal(T) {
     pin('pria itu...', 540, 330, 90, { f: 'KB', align: 'center', col: INK2 }, T, .4);
-    ribbon(540 + OX, 540 + OY, 520, 200, 'PSY', 170, wt('PSY') - .05, { fill: STICKY, d: .2, td: .25 });
+    rib(540, 540, 520, 200, 'PSY', 170, wt('PSY') - .05, { fill: STICKY, d: .2, td: .25 });
     doodleDancer(540, 1600, 1.05, wt('PSY'), .3, { dance: wt('PSY') + .4 });
-    sparks(540 + OX, 1100 + OY, 380, 460, [-2.9, -2.5, -.6, -.2], wt('PSY') + .3);
+    spk(540, 1100, 380, 460, [-2.9, -2.5, -.6, -.2], wt('PSY') + .3);
   },
   then(T) {
     pin('dulu', 540, 340, 130, { f: 'KB', align: 'center' }, T, .3);
@@ -599,7 +603,7 @@ function subtitles(t) {
   const a = clamp(Math.min((t - L.t0) / 0.1, (L.t1 - t) / 0.1)), rise = (1 - eo(clamp((t - L.t0) / 0.2))) * 8;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
   let fs = 56; ctx.font = `${fs}px KB`; let tw = ctx.measureText(L.text).width; if (tw > 900) { fs = Math.floor(fs * 900 / tw); ctx.font = `${fs}px KB`; tw = ctx.measureText(L.text).width; }
-  const cw = tw + 80, ch = 108, x0 = W / 2 - cw / 2, y0 = H - 60 - ch + rise;
+  const cw = tw + 80, ch = 108, x0 = W / 2 - cw / 2, y0 = 1450 - ch + rise;
   ctx.fillStyle = 'rgba(60,45,25,0.25)'; ctx.fill(pathOf(rrect(x0 + 6, y0 + 8, cw, ch, 10)));
   ctx.fillStyle = PAPER; ctx.fill(pathOf(rrect(x0, y0, cw, ch, 10))); ctx.strokeStyle = 'rgba(40,40,50,.5)'; ctx.lineWidth = 2; ctx.stroke(pathOf(rrect(x0, y0, cw, ch, 10)));
   ctx.save(); ctx.translate(x0 + 30, y0 + 2); ctx.rotate(-0.16); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = LILAC; ctx.fillRect(-36, -12, 72, 24); ctx.restore();
