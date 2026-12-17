@@ -1,8 +1,8 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:KB;src:url(../fonts/kalam-latin-700-normal.woff2);font-display:block}
-@font-face{font-family:PH;src:url(../fonts/patrick-hand-latin-400-normal.woff2);font-display:block}
+@font-face{font-family:KB;src:url(fonts/kalam-latin-700-normal.woff2);font-display:block}
+@font-face{font-family:PH;src:url(fonts/patrick-hand-latin-400-normal.woff2);font-display:block}
 html,body{margin:0;background:#fbfaf6;overflow:hidden}canvas{display:block}
 </style></head>
 <body><canvas id="c" width="1080" height="1920"></canvas>
@@ -187,7 +187,8 @@ function textDraw(T, prog) {
 // Each element = one pen/marker action with a start time and a duration; drawn in registration order (z).
 const EL = [];
 let BSEED = 1000;
-function addEl(t0, d, kind, draw, wx) { EL.push({ t0, d: Math.max(d, 1 / FPS), kind, draw, seed: (BSEED += 7919), wx }); return t0 + d; }
+let GRP = null;
+function addEl(t0, d, kind, draw, wx) { EL.push({ t0, d: Math.max(d, 1 / FPS), kind, draw, seed: (BSEED += 7919), wx, grp: GRP }); return t0 + d; }
 const cen = pts => { const b = bbox(pts); return (b[0] + b[2]) / 2; };
 const INK_ = (pts, o, t0, d) => addEl(t0, d, 'pen', p => inkDraw(pts, o, p), cen(pts));
 const MRK = (clips, o, t0, d) => addEl(t0, d, 'marker', p => markerDraw(clips, o, p), cen(clips[0]));
@@ -233,7 +234,7 @@ function fatArrow(x1, y, x2, t0, o = {}) {
   const h = o.h || 30, hh = o.hh || 36, hl = o.hl || 36, d = o.d || 0.22;
   const p = [[x1, y - h / 2], [x2 - hl, y - h / 2 - 2], [x2 - hl + 2, y - hh], [x2, y], [x2 - hl + 2, y + hh], [x2 - hl, y + h / 2 + 2], [x1, y + h / 2]];
   dropShadow(p, 5, 6, t0 + d, 0.08, { w: 10 });
-  FILL(p, t0); MRK([p], { col: YEL, w: 14 }, t0 + d * 0.6, d * 0.5);
+  FILL(p, t0); MRK([p], { col: o.col || YEL, w: 14 }, t0 + d * 0.6, d * 0.5);
   return INK_(p, { closed: true, w: 3, amp: 0.9 }, t0, d * 0.7) + d * 0.4;
 }
 function arrowHead(x, y, ang, s, o, t0, d = 0.05) {
@@ -251,103 +252,132 @@ function sparks(cx, cy, r1, r2, angs, t0, d = 0.12) {
 function bullet(x, y, t0) { const c = ell(x, y, 8, 8, 0, TAU, 20); MRK([c], { col: YEL, w: 8 }, t0 + 0.04, 0.05); return INK_(c, { closed: true, w: 2.2, amp: 0.3, passes: 1 }, t0, 0.06); }
 
 
-// ================= the page: Gangnam Style notes =================
+// ================= the page: Gangnam Style notes (colour version) =================
+// Colour markers (multiply), on top of the grey shadow marker: the page stays a notebook, just coloured in.
+const MK = (c, a) => rgba(c, a);
+const PINK = MK([255, 70, 150], .55), SKY = MK([70, 175, 240], .45), SKIN = MK([255, 180, 130], .5), NAVYM = MK([40, 60, 170], .6),
+  GREEN = MK([40, 200, 110], .5), ORANGE = MK([255, 130, 30], .6), MINT = MK([110, 215, 200], .22), LILAC = MK([170, 120, 240], .3);
+function tape(x, y, w, rot, col, t0) { const p = [[-w / 2, -16], [w / 2, -16], [w / 2 + 4, 16], [-w / 2 - 3, 16]].map(([a, b]) => [x + a * Math.cos(rot) - b * Math.sin(rot), y + a * Math.sin(rot) + b * Math.cos(rot)]); MRK([p], { col, w: 14, edge: false }, t0, 0.08); }
 function buildPage() {
-  let t = 0;
-  // header line
-  TXT('catatan k-pop #1', 70, 112, 46, { f: 'PH', col: INK2 }, t, 0.3);
-  TXT('rilis: 15 Juli 2012', 1010, 112, 42, { f: 'PH', align: 'right', col: INK2 }, t, 0.3);
-  INK_(line(70, 140, 1010, 138), { w: 2, amp: 1, passes: 1, col: INK2 }, t, 0.2);
+  // header
+  tape(150, 30, 160, -0.08, LILAC, 0); tape(950, 32, 150, 0.06, MINT, 0.05);
+  TXT('catatan k-pop #1', 70, 112, 46, { f: 'PH', col: INK2 }, 0.1, 0.4);
+  TXT('rilis: 15 Juli 2012', 1010, 112, 42, { f: 'PH', align: 'right', col: INK2 }, 0.3, 0.4);
+  INK_(line(70, 140, 1010, 138), { w: 2, amp: 1, passes: 1, col: INK2 }, 0.6, 0.2);
+  // title banner (pink)
+  ribbon(540, 255, 740, 124, 'GANGNAM STYLE', 88, 0.7, { arc: 5, fill: PINK, d: 0.4, td: 0.55 });
+  TXT('lagu dari PSY, penyanyi Korea Selatan', 540, 405, 44, { f: 'PH', align: 'center' }, 1.75, 0.45);
 
-  // title banner
-  ribbon(540, 255, 740, 124, 'GANGNAM STYLE', 88, 0.4, { arc: 5 });
-  TXT('lagu dari PSY, penyanyi Korea Selatan', 540, 405, 44, { f: 'PH', align: 'center' }, 0.8, 0.3);
-
-  // ---- the dancer doodle (left) ----
-  const cx = 290;
-  INK_(ell(cx, 610, 72, 80), { closed: true, w: 3.4 }, 1, 0.2);                                       // head
+  // ---- the dancer doodle (group 'd': it dances once drawn) ----
+  GRP = 'd'; const cx = 290, k0 = 2.25, K = x => k0 + x;
+  const head = ell(cx, 610, 72, 80); MRK([head], { col: SKIN, w: 16 }, K(.18), .08); INK_(head, { closed: true, w: 3.4 }, K(0), .18);
   const quiff = bez([cx - 76, 590], [cx - 90, 470], [cx + 40, 450], [cx + 84, 560]);
-  FILL(quiff.concat([[cx + 70, 545], [cx - 66, 560]]), 1.1);
-  MRK([quiff.concat([[cx + 74, 560], [cx - 70, 585]])], { col: INKM(0.82), w: 14 }, 1.15, 0.1);
-  INK_(quiff, { w: 3.4 }, 1.1, 0.1);
-  for (const sx of [-1, 1]) { const g = ell(cx + sx * 33, 608, 30, 22); MRK([g], { col: INKM(0.85), w: 10, edge: false }, 1.25, 0.06); INK_(g, { closed: true, w: 3 }, 1.2, 0.06); }
-  MST(line(cx - 44, 600, cx - 36, 594), { col: 'rgba(255,255,255,.9)', w: 5 }, 1.3, 0.02);
-  INK_(bez([cx - 30, 650], [cx - 10, 672], [cx + 14, 672], [cx + 32, 650]), { w: 3 }, 1.3, 0.05);            // grin
-  // jacket (grey marker) + lapels + bow tie
+  FILL(quiff.concat([[cx + 70, 545], [cx - 66, 560]]), K(.2));
+  MRK([quiff.concat([[cx + 74, 560], [cx - 70, 585]])], { col: INKM(0.82), w: 14 }, K(.28), .08);
+  INK_(quiff, { w: 3.4 }, K(.2), .08);
+  for (const sx of [-1, 1]) { const g = ell(cx + sx * 33, 608, 30, 22); MRK([g], { col: INKM(0.85), w: 10, edge: false }, K(.4), .05); INK_(g, { closed: true, w: 3 }, K(.36), .05); }
+  INK_(bez([cx - 30, 650], [cx - 10, 672], [cx + 14, 672], [cx + 32, 650]), { w: 3 }, K(.46), .05);
+  MRK([ell(cx - 50, 648, 12, 8)], { col: PINK, w: 8, edge: false }, K(.5), .03); MRK([ell(cx + 52, 648, 12, 8)], { col: PINK, w: 8, edge: false }, K(.52), .03);
   const jacket = [[cx - 80, 700], [cx + 80, 700], [cx + 100, 930], [cx + 20, 950], [cx - 20, 950], [cx - 100, 930]];
-  MRK([jacket], { col: GRY, w: 18 }, 1.5, 0.15); INK_(jacket, { closed: true, w: 3.4 }, 1.4, 0.15);
-  INK_([[cx - 30, 700], [cx, 800], [cx + 30, 700]], { w: 3 }, 1.55, 0.05);
+  INK_(jacket, { closed: true, w: 3.4 }, K(.56), .14); MRK([jacket], { col: SKY, w: 18 }, K(.7), .14);
+  const shirt = [[cx - 30, 700], [cx, 800], [cx + 30, 700]]; FILL(shirt, K(.8));
+  INK_(shirt, { w: 3 }, K(.84), .05);
   const bow = [[cx, 712], [cx - 26, 698], [cx - 26, 728], [cx, 712], [cx + 26, 698], [cx + 26, 728], [cx, 712]];
-  MRK([bow], { col: INKM(0.85), w: 8, edge: false }, 1.6, 0.04); INK_(bow, { w: 2.6 }, 1.58, 0.04);
-  // arms crossed at the wrists, holding the "reins"
-  INK_(bez([cx - 78, 710], [cx - 130, 780], [cx - 40, 840], [cx + 46, 800]), { w: 3.4 }, 1.65, 0.08);
-  INK_(bez([cx + 78, 710], [cx + 130, 780], [cx + 40, 840], [cx - 46, 800]), { w: 3.4 }, 1.7, 0.08);
-  for (const sx of [-1, 1]) { const h = ell(cx + sx * 54, 798, 18, 16); FILL(h, 1.75); INK_(h, { closed: true, w: 3 }, 1.75, 0.04); }
-  // legs: one planted, one hopping
-  INK_([[cx - 50, 945], [cx - 74, 1030], [cx - 56, 1110]], { w: 3.6 }, 1.8, 0.07);
-  INK_([[cx - 14, 950], [cx - 30, 1030], [cx - 20, 1108]], { w: 3.6 }, 1.82, 0.07);
-  INK_([[cx + 20, 950], [cx + 100, 1000], [cx + 84, 1060]], { w: 3.6 }, 1.85, 0.07);
-  INK_([[cx + 56, 945], [cx + 128, 980], [cx + 120, 1050]], { w: 3.6 }, 1.87, 0.07);
-  for (const [x, y] of [[cx - 52, 1118], [cx + 112, 1062]]) { const s = ell(x, y, 38, 16); MRK([s], { col: INKM(0.8), w: 10, edge: false }, 1.95, 0.04); INK_(s, { closed: true, w: 3 }, 1.9, 0.04); }
-  // hop marks + music notes
-  [[cx + 150, 1090, cx + 190, 1110], [cx + 150, 1120, cx + 200, 1122], [cx - 130, 1135, cx + 40, 1135]].forEach(([a, b, c, d], i) => INK_(line(a, b, c, d), { w: 2.4, passes: 1 }, 2 + i * 0.03, 0.04));
-  const note = (x, y) => { INK_(line(x, y, x, y - 54), { w: 3 }, 2.1, 0.04); INK_(line(x, y - 54, x + 26, y - 44), { w: 3 }, 2.12, 0.03); const e = ell(x - 10, y, 13, 10, 0, TAU, 30, -0.4); MRK([e], { col: INKM(0.85), w: 8, edge: false }, 2.14, 0.03); INK_(e, { closed: true, w: 2.6 }, 2.13, 0.03); };
-  note(110, 760); note(470, 520);
-  TXT('"naik kuda"', cx, 1210, 50, { f: 'KB', align: 'center' }, 2.2, 0.3);
-  TXT('gerakan khasnya', cx, 1262, 38, { f: 'PH', align: 'center', col: INK2 }, 2.4, 0.2);
+  MRK([bow], { col: INKM(0.85), w: 8, edge: false }, K(.9), .04); INK_(bow, { w: 2.6 }, K(.88), .04);
+  INK_(bez([cx - 78, 710], [cx - 130, 780], [cx - 40, 840], [cx + 46, 800]), { w: 3.4 }, K(.94), .08);
+  INK_(bez([cx + 78, 710], [cx + 130, 780], [cx + 40, 840], [cx - 46, 800]), { w: 3.4 }, K(1.0), .08);
+  for (const sx of [-1, 1]) { const h = ell(cx + sx * 54, 798, 18, 16); FILL(h, K(1.08)); INK_(h, { closed: true, w: 3 }, K(1.08), .04); }
+  const legs = [[[cx - 50, 945], [cx - 74, 1030], [cx - 56, 1110]], [[cx - 14, 950], [cx - 30, 1030], [cx - 20, 1108]], [[cx + 20, 950], [cx + 100, 1000], [cx + 84, 1060]], [[cx + 56, 945], [cx + 128, 980], [cx + 120, 1050]]];
+  MRK([[[cx - 50, 945], [cx - 74, 1030], [cx - 56, 1110], [cx - 20, 1108], [cx - 30, 1030], [cx - 14, 950]]], { col: NAVYM, w: 12, edge: false }, K(1.3), .06);
+  MRK([[[cx + 20, 950], [cx + 100, 1000], [cx + 84, 1060], [cx + 120, 1050], [cx + 128, 980], [cx + 56, 945]]], { col: NAVYM, w: 12, edge: false }, K(1.32), .06);
+  legs.forEach((l, i) => INK_(l, { w: 3.6 }, K(1.12 + i * .04), .06));
+  for (const [x, y] of [[cx - 52, 1118], [cx + 112, 1062]]) { const s = ell(x, y, 38, 16); MRK([s], { col: INKM(0.8), w: 10, edge: false }, K(1.4), .04); INK_(s, { closed: true, w: 3 }, K(1.36), .04); }
+  GRP = null;
+  INK_(line(cx - 130, 1135, cx + 40, 1135), { w: 2.4, passes: 1 }, K(1.44), .05);
+  const note = (x, y, c, t0) => { INK_(line(x, y, x, y - 54), { w: 3 }, t0, .04); INK_(line(x, y - 54, x + 26, y - 44), { w: 3 }, t0 + .03, .03); const e = ell(x - 10, y, 13, 10, 0, TAU, 30, -0.4); MRK([e], { col: c, w: 8, edge: false }, t0 + .07, .03); INK_(e, { closed: true, w: 2.6 }, t0 + .05, .03); };
+  note(110, 760, PINK, K(1.5)); note(470, 520, ORANGE, K(1.56));
+  TXT('"naik kuda"', cx, 1210, 50, { f: 'KB', align: 'center' }, 3.85, 0.35);
+  TXT('gerakan khasnya', cx, 1262, 38, { f: 'PH', align: 'center', col: INK2 }, 4.2, 0.25);
 
-  // ---- right: 1 billion box ----
-  box(560, 520, 450, 330, 2.6, 0.3);
-  TXT('Desember 2012', 785, 600, 40, { f: 'PH', align: 'center', col: INK2 }, 2.9, 0.2);
-  const hl = [[600, 640], [970, 632], [976, 712], [604, 718]];
-  MRK([hl], { col: YEL, w: 22 }, 3.1, 0.15);
-  TXT('1 MILIAR', 785, 700, 92, { f: 'KB', align: 'center' }, 3.0, 0.3);
-  TXT('views pertama', 785, 770, 46, { f: 'PH', align: 'center' }, 3.3, 0.2);
-  TXT('di YouTube!', 785, 820, 46, { f: 'PH', align: 'center' }, 3.5, 0.2);
-  sparks(1010, 520, 26, 62, [-1.9, -1.4, -0.9, -0.4], 3.7);
-  // pointer from the box to the dancer
-  inkArrow(bez([700, 880], [690, 960], [600, 1000], [470, 980]), { w: 3, head: 18 }, 3.8, 0.15);
-  TXT('ditonton', 560, 1080, 44, { f: 'PH', col: INK2, rot: -0.04 }, 3.9, 0.2);
-  TXT('seluruh dunia', 560, 1130, 44, { f: 'PH', col: INK2, rot: -0.04 }, 4.0, 0.2);
-  const gl = ell(890, 1090, 90, 90); MRK([gl], { col: GRY, w: 16 }, 4.1, 0.1); INK_(gl, { closed: true, w: 3.2 }, 4.05, 0.1);
-  INK_(ell(890, 1090, 40, 90, -Math.PI / 2, Math.PI / 2 * 3), { w: 2.4, passes: 1 }, 4.15, 0.05);
-  INK_(line(800, 1090, 980, 1090), { w: 2.4, passes: 1 }, 4.18, 0.04); INK_(bez([812, 1045], [860, 1058], [920, 1058], [968, 1045]), { w: 2.2, passes: 1 }, 4.2, 0.04);
-  INK_(bez([812, 1135], [860, 1122], [920, 1122], [968, 1135]), { w: 2.2, passes: 1 }, 4.22, 0.04);
-  sparks(890, 1090, 108, 136, [-2.6, -2.1, -0.6, -0.2], 4.25);
+  // ---- 1 billion box ----
+  const bx = rrect(560, 520, 450, 330, 28); MRK([bx], { col: MINT, w: 20 }, 4.75, .15);
+  box(560, 520, 450, 330, 4.45, 0.3);
+  TXT('Desember 2012', 785, 600, 40, { f: 'PH', align: 'center', col: INK2 }, 4.8, 0.25);
+  MRK([[[600, 640], [970, 632], [976, 712], [604, 718]]], { col: YEL, w: 22 }, 5.5, 0.15);
+  TXT('1 MILIAR', 785, 700, 92, { f: 'KB', align: 'center' }, 5.05, 0.45);
+  TXT('views pertama', 785, 770, 46, { f: 'PH', align: 'center' }, 5.7, 0.25);
+  TXT('di YouTube!', 785, 820, 46, { f: 'PH', align: 'center' }, 5.95, 0.2);
+  sparks(1010, 520, 26, 62, [-1.9, -1.4, -0.9, -0.4], 6.15);
+  inkArrow(bez([700, 880], [690, 960], [600, 1000], [470, 980]), { w: 3, head: 18 }, 6.3, 0.15);
+  TXT('ditonton', 560, 1080, 44, { f: 'PH', col: INK2, rot: -0.04 }, 6.45, 0.2);
+  TXT('seluruh dunia', 560, 1130, 44, { f: 'PH', col: INK2, rot: -0.04 }, 6.65, 0.25);
+  const gl = ell(890, 1090, 90, 90); INK_(gl, { closed: true, w: 3.2 }, 6.75, 0.1); MRK([gl], { col: SKY, w: 16 }, 6.85, 0.1);
+  MRK([[[835, 1040], [880, 1030], [905, 1070], [870, 1110], [840, 1090]], ], { col: GREEN, w: 10, edge: false }, 6.95, .04);
+  MRK([[[910, 1110], [950, 1100], [960, 1140], [925, 1160]]], { col: GREEN, w: 10, edge: false }, 6.98, .04);
+  INK_(ell(890, 1090, 40, 90, -Math.PI / 2, Math.PI / 2 * 3), { w: 2.4, passes: 1 }, 7.0, 0.05);
+  INK_(line(800, 1090, 980, 1090), { w: 2.4, passes: 1 }, 7.05, 0.04);
+  sparks(890, 1090, 108, 136, [-2.6, -2.1, -0.6, -0.2], 7.1);
 
-  // ---- counter ----
-  box(70, 1320, 940, 250, 4.2, 0.3);
-  TXT('batas penghitung views YouTube (32-bit):', 110, 1390, 42, { f: 'PH' }, 4.5, 0.3);
-  const hl2 = [[130, 1430], [950, 1424], [954, 1528], [134, 1534]];
-  MRK([hl2], { col: YEL, w: 24 }, 4.8, 0.2);
-  TXT('2.147.483.647', 540, 1512, 118, { f: 'KB', align: 'center' }, 4.7, 0.4);
+  // ---- counter: the number is written digit by digit (that is the "counting") ----
+  box(70, 1320, 940, 250, 7.4, 0.3);
+  TXT('batas penghitung views YouTube (32-bit):', 110, 1390, 42, { f: 'PH' }, 7.75, 0.5);
+  TXT('2.147.483.647', 540, 1512, 118, { f: 'KB', align: 'center' }, 8.3, 1.5);
+  MRK([[[130, 1430], [950, 1424], [954, 1528], [134, 1534]]], { col: PINK, w: 24 }, 9.85, 0.2);
+  INK_(bez([110, 1555], [400, 1545], [700, 1560], [960, 1548]), { w: 3, passes: 1 }, 10.0, .08);   // underline: "mentok"
 
   // ---- 32 → 64 ----
-  const b1 = rrect(90, 1625, 270, 110, 26); MRK([b1], { col: GRY2, w: 16 }, 5.2, 0.1); INK_(b1, { closed: true, w: 3.2 }, 5.1, 0.1);
-  TXT('32-bit', 225, 1700, 64, { f: 'KB', align: 'center' }, 5.2, 0.2);
-  INK_(line(110, 1640, 340, 1720), { w: 4, passes: 1 }, 5.5, 0.05); INK_(line(340, 1640, 110, 1720), { w: 4, passes: 1 }, 5.55, 0.05);
-  fatArrow(400, 1680, 650, 5.6, { h: 34, hh: 44, hl: 48 });
-  TXT('Des 2014', 525, 1758, 38, { f: 'PH', align: 'center', col: INK2 }, 5.8, 0.2);
-  const b2 = rrect(690, 1625, 300, 110, 26); MRK([b2], { col: YEL, w: 18 }, 6.0, 0.1); INK_(b2, { closed: true, w: 3.2 }, 5.9, 0.1);
-  dropShadow(b2, 9, 10, 6.05);
-  TXT('64-bit', 840, 1700, 64, { f: 'KB', align: 'center' }, 6.0, 0.2);
+  const b1 = rrect(90, 1625, 270, 110, 26); MRK([b1], { col: GRY2, w: 16 }, 10.25, 0.1); INK_(b1, { closed: true, w: 3.2 }, 10.15, 0.1);
+  TXT('32-bit', 225, 1700, 64, { f: 'KB', align: 'center' }, 10.3, 0.25);
+  INK_(line(110, 1640, 340, 1720), { w: 4, passes: 1, col: '#d22' }, 10.6, 0.06); INK_(line(340, 1640, 110, 1720), { w: 4, passes: 1, col: '#d22' }, 10.68, 0.06);
+  fatArrow(400, 1680, 650, 10.85, { h: 34, hh: 44, hl: 48, col: ORANGE });
+  TXT('Des 2014', 525, 1758, 38, { f: 'PH', align: 'center', col: INK2 }, 11.2, 0.25);
+  const b2 = rrect(690, 1625, 300, 110, 26); INK_(b2, { closed: true, w: 3.2 }, 11.4, 0.1); MRK([b2], { col: GREEN, w: 18 }, 11.5, 0.12);
+  dropShadow(b2, 9, 10, 11.62);
+  TXT('64-bit', 840, 1700, 64, { f: 'KB', align: 'center' }, 11.6, 0.3);
+  sparks(990, 1625, 22, 52, [-1.6, -1.1, -0.6], 11.95);
 
-  // ---- bottom punchline ----
-  TXT('satu lagu bikin YouTube "naik kelas"', 540, 1850, 50, { f: 'KB', align: 'center' }, 6.3, 0.4);
-  MST(bez([170, 1868], [400, 1880], [700, 1876], [910, 1864]), { col: YELD, w: 7 }, 6.7, 0.1);
+  // ---- punchline ----
+  TXT('satu lagu bikin YouTube "naik kelas"', 540, 1850, 50, { f: 'KB', align: 'center' }, 12.2, 0.8);
+  MST(bez([170, 1868], [400, 1880], [700, 1876], [910, 1864]), { col: PINK, w: 9 }, 13.05, 0.15);
 }
-function paper() {
+// camera: follows the pen, then pulls back to show the whole page
+const CK = [[0, 540, 560, 1.12], [1.6, 540, 600, 1.12], [2.3, 470, 800, 1.18], [4.3, 470, 800, 1.18], [4.8, 610, 800, 1.18], [6.3, 610, 860, 1.18], [7.2, 560, 1200, 1.15],
+  [7.6, 540, 1420, 1.12], [10.0, 540, 1420, 1.12], [10.4, 540, 1640, 1.12], [12.1, 540, 1640, 1.12], [12.6, 540, 1620, 1.1], [13.5, 540, 960, 1.0], [15, 540, 960, 1.0]];
+function cam(t) { let i = 0; while (i < CK.length - 2 && t > CK[i + 1][0]) i++; const a = CK[i], b = CK[i + 1], u = eio((t - a[0]) / (b[0] - a[0])); return { x: lerp(a[1], b[1], u), y: lerp(a[2], b[2], u), z: lerp(a[3], b[3], u) }; }
+let GRAIN = null;
+function makeGrain() { GRAIN = document.createElement('canvas'); GRAIN.width = W; GRAIN.height = H; const g = GRAIN.getContext('2d'); SEED = 9; for (let i = 0; i < 26000; i++) { g.fillStyle = `rgba(90,80,60,${rr(0.015, 0.05)})`; g.fillRect(rr(0, W), rr(0, H), rr(0.8, 2.6), rr(0.8, 2.6)); } }
+function paper(c) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
-  SEED = 9; for (let i = 0; i < 26000; i++) { ctx.fillStyle = `rgba(90,80,60,${rr(0.015, 0.05)})`; ctx.fillRect(rr(0, W), rr(0, H), rr(0.8, 2.6), rr(0.8, 2.6)); }
-  ctx.fillStyle = DOT; for (let y = 13; y < H; y += 26) for (let x = 13; x < W; x += 26) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, TAU); ctx.fill(); }
+  ctx.setTransform(c.z, 0, 0, c.z, W / 2 - c.x * c.z, H / 2 - c.y * c.z);
+  ctx.drawImage(GRAIN, 0, 0);
+  const x0 = c.x - W / 2 / c.z, x1 = c.x + W / 2 / c.z, y0 = c.y - H / 2 / c.z, y1 = c.y + H / 2 / c.z;
+  ctx.fillStyle = DOT; for (let y = Math.floor(y0 / 26) * 26 + 13; y < y1 + 26; y += 26) for (let x = Math.floor(x0 / 26) * 26 + 13; x < x1 + 26; x += 26) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, TAU); ctx.fill(); }
 }
-window.DUR = 8;
-window.render = function (t) { BOIL = Math.floor(Math.round(t * FPS) / 2) % 3; paper(); for (const e of EL) { if (t < e.t0) continue; SEED = e.seed; e.draw(clamp((t - e.t0) / e.d)); } };
+const BEAT = 0.5, T_DANCE = 3.75;
+window.DUR = 15;
+window.render = function (t) {
+  const f = Math.round(t * FPS); BOIL = Math.floor(f / 2) % 3;
+  const c = cam(t); paper(c);
+  const tq = Math.floor(t * 12) / 12, bt = tq - T_DANCE, beat = Math.floor(bt / BEAT), ph = (bt % BEAT) / BEAT;
+  for (const e of EL) {
+    if (t < e.t0) continue;
+    SEED = e.seed;
+    if (e.grp === 'd' && bt > 0) {   // the doodle dances: switches leg each beat and hops
+      const hop = Math.sin(Math.PI * ph) * 22, fl = beat % 2 ? -1 : 1;
+      ctx.save(); ctx.translate(290, 1135 - hop); ctx.scale(fl, 1); ctx.translate(-290, -1135); e.draw(clamp((t - e.t0) / e.d)); ctx.restore();
+    } else e.draw(clamp((t - e.t0) / e.d));
+  }
+};
+window.TEXTS = () => [];
 (async () => {
+  document.documentElement.style.background = document.body.style.background = PAPER;
   GLY = await (await fetch('glyphs.json')).json();
   await Promise.all(['KB', 'PH'].map(f => document.fonts.load(`40px ${f}`, 'Ag')));
-  buildPage();
-  window.render(+(new URLSearchParams(location.search).get('t') || 8));
+  makeGrain(); buildPage();
+  window.EV = EL.filter(e => e.kind !== 'fill').map(e => ({ t: +e.t0.toFixed(4), type: e.kind, d: +e.d.toFixed(4) }));
+  for (let tt = T_DANCE; tt < 14; tt += BEAT) window.EV.push({ t: +tt.toFixed(3), type: 'tick' });   // feet on the beat (quiet)
+  [[0.7, 'whoosh'], [5.05, 'pop'], [9.85, 'stamp'], [10.6, 'boing'], [11.6, 'ding'], [13.05, 'whoosh']].forEach(([t, type]) => window.EV.push({ t, type }));
+  const q = new URLSearchParams(location.search).get('t'); window.render(q ? +q : 0);
   window.READY = true;
 })();
 </script>

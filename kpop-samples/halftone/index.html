@@ -1,10 +1,10 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:AB;src:url(../fonts/archivo-black-latin-400-normal.woff2)}
-@font-face{font-family:BF;src:url(../fonts/bagel-fat-one-latin-400-normal.woff2)}
-@font-face{font-family:JM;font-weight:800;src:url(../fonts/jetbrains-mono-latin-800-normal.woff2)}
-@font-face{font-family:JM;font-weight:400;src:url(../fonts/jetbrains-mono-latin-400-normal.woff2)}
+@font-face{font-family:AB;src:url(fonts/archivo-black-latin-400-normal.woff2)}
+@font-face{font-family:BF;src:url(fonts/bagel-fat-one-latin-400-normal.woff2)}
+@font-face{font-family:JM;font-weight:800;src:url(fonts/jetbrains-mono-latin-800-normal.woff2)}
+@font-face{font-family:JM;font-weight:400;src:url(fonts/jetbrains-mono-latin-400-normal.woff2)}
 html,body{margin:0;background:#222}canvas{display:block}
 </style></head><body>
 <canvas id="c" width="1080" height="1920"></canvas>
@@ -19,7 +19,7 @@ function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - x
   const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
 
 // ---------- paper ----------
-function paper() {
+function paperRaw() {
   ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
   const img = ctx.getImageData(0, 0, W, H), d = img.data;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -72,8 +72,8 @@ function stamp(str, sub, x, y, size, col, rot) {
 const OL = 8;
 function shape(path, fill) { ctx.fillStyle = fill; ctx.fill(path); ctx.lineWidth = OL; ctx.strokeStyle = C.navy; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(path); }
 function P(cmds) { const p = new Path2D(cmds); return p; }
-function dancer(cx, fy, k) {
-  ctx.save(); ctx.translate(cx, fy); ctx.scale(k, k);
+function dancer(cx, fy, k, flip = 1) {
+  ctx.save(); ctx.translate(cx, fy); ctx.scale(k * flip, k);
   // back leg (planted, knee bent)
   shape(P('M-40,-330 C-70,-250 -110,-200 -100,-120 L-120,-20 L-70,-14 L-58,-120 C-40,-190 -10,-240 10,-300 Z'), C.navy);
   shape(P('M-150,-30 C-150,-55 -115,-58 -70,-50 L-55,-18 C-55,0 -150,4 -150,-30 Z'), '#111');
@@ -125,59 +125,115 @@ function burst(x, y, r, n, fill, rot) {
   p.closePath(); ctx.fillStyle = fill; ctx.fill(p); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.lineJoin = 'round'; ctx.stroke(p);
 }
 
-function render() {
-  paper();
-  // --- halftone layers ---
-  halftone(C.pink, 24, .26, (x, y) => clamp(1.15 - Math.hypot(x - 540, y - 960) / 420) * 1.05);          // spotlight behind the dancer
-  halftone(C.cobalt, 22, -.35, (x, y) => clamp((y - 1500) / 420) * .95);                                     // floor fade
-  halftone(C.yel, 26, .6, (x, y) => clamp(1 - Math.hypot(x - 880, y - 560) / 210) * .9);                      // sun dot top right
-  halftone(C.navy, 18, .1, (x, y) => clamp((90 - Math.min(x, W - x)) / 90) * .35);                           // edge burn
-
-  // --- HUD ---
-  ctx.fillStyle = C.navy; ctx.fillRect(0, 0, W, 104);
-  ctx.font = '800 30px JM'; ctx.fillStyle = C.cream; ctx.textBaseline = 'middle';
-  ctx.fillText('BERKAS K-POP  No. 001', 44, 54); ctx.textAlign = 'right'; ctx.fillText('SEOUL · 2012', W - 44, 54); ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  // chapter chip
-  ctx.save(); ctx.translate(70, 175); ctx.rotate(-.04); ctx.fillStyle = C.yel; rrect(0, -44, 330, 62, 31); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.navy; ctx.stroke();
-  ctx.font = '800 32px JM'; ctx.fillStyle = C.navy; ctx.fillText('BAB 1 · VIRAL', 30, 0); ctx.restore();
-
-  // --- headline (misregistered) ---
-  slab('GANGNAM', 535, 390, 168, C.navy, C.pink, -.05, 'AB', 11);
-  slab('STYLE', 520, 600, 236, C.pink, C.cobalt, -.05, 'AB', 11);
-
-  // --- dancer ---
-  speedLines(540, 1050);
-  dancer(560, 1530, 1.0);
-  // ground shadow
-  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(27,33,71,.35)'; ctx.beginPath(); ctx.ellipse(560, 1532, 230, 26, 0, 0, TAU); ctx.fill(); ctx.restore();
-  // sound burst
-  burst(210, 790, 120, 12, C.yel, .1);
-  ctx.save(); ctx.translate(210, 800); ctx.rotate(-.12); ctx.font = '58px BF'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('OPPA!', 0, 18); ctx.restore();
-
-  // --- evidence tag: first to 1 billion ---
-  stamp('1 MILIAR', 'PERTAMA DI YOUTUBE · 21.12.2012', 870, 1215, 56, C.cobalt, .14);
-
-  // --- counter card ---
-  ctx.save(); ctx.translate(540, 1640); ctx.rotate(.015);
-  ctx.fillStyle = C.navy; rrect(-470 + 12, -112 + 12, 940, 210, 26); ctx.fill();
-  ctx.fillStyle = C.cream; rrect(-470, -112, 940, 210, 26); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.stroke();
-  ctx.font = '800 30px JM'; ctx.fillStyle = C.pink; ctx.fillText('VIEWS · BATAS 32-BIT', -430, -60);
-  ctx.font = '800 118px JM'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('2.147.483.647', 0, 60);
-  ctx.restore();
-  stamp('OVERFLOW!', null, 815, 1548, 58, C.red, -.12);
-
-  // --- caption pill (subtitle) ---
-  const words = [['YouTube', true], [' sampai harus', false]], l2 = 'upgrade gara-gara satu lagu.';
-  ctx.save(); ctx.translate(540, 1810);
-  ctx.fillStyle = C.navy; rrect(-470, -66, 940, 132, 66); ctx.fill();
-  ctx.font = '800 44px JM'; ctx.textAlign = 'left';
-  let tw = words.reduce((a, [w]) => a + ctx.measureText(w).width, 0), x = -tw / 2;
-  for (const [w, hi] of words) { ctx.fillStyle = hi ? C.yel : C.cream; ctx.fillText(w, x, -10); x += ctx.measureText(w).width; }
-  ctx.fillStyle = C.cream; ctx.textAlign = 'center'; ctx.fillText(l2, 0, 44);
-  ctx.restore();
-
-  vignette();
+// ---------- timeline (15 s, 120 bpm) ----------
+window.DUR = 15;
+const BEAT = 0.5, eo = x => 1 - Math.pow(1 - clamp(x), 3), eob = x => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const SEG = [
+  { t0: 0, chip: 'BAB 1 · VIRAL', cap: [['2012. ', 0], ['Dunia', 1], [' joget naik kuda.', 0]] },
+  { t0: 3.6, chip: 'BAB 2 · REKOR', cap: [['Pertama tembus ', 0], ['1 MILIAR', 1], [' views.', 0]] },
+  { t0: 7.2, chip: 'BAB 3 · MENTOK', cap: [['Angkanya naik... sampai ', 0], ['mentok', 1], ['.', 0]] },
+  { t0: 10.8, chip: 'BAB 4 · UPGRADE', cap: [['YouTube', 1], [' terpaksa upgrade ', 0], ['64-bit', 1], ['.', 0]] },
+];
+const SLAMS = [[0.05, 14], [0.35, 18], [3.6, 10], [10.0, 22], [11.3, 10]];
+const T_DANCE = 0.8, T_OPPA = 1.8, T_BIL = 3.6, T_CARD = 7.2, T_CNT0 = 7.4, T_OVER = 10.0, T_FLIP = 11.0, T_UP = 11.3;
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+let PAPERC = null;
+function paper() {
+  if (!PAPERC) { paperRaw(); PAPERC = document.createElement('canvas'); PAPERC.width = W; PAPERC.height = H; PAPERC.getContext('2d').drawImage(cv, 0, 0); }
+  ctx.drawImage(PAPERC, 0, 0);
 }
-document.fonts.load('40px AB').then(() => Promise.all([document.fonts.load('40px BF'), document.fonts.load('800 40px JM')])).then(() => { render(); window.READY = true; });
+function pop(t, t0, d = 0.25) { return t < t0 ? 0 : eob((t - t0) / d); }
+function slamK(t, t0, d = 0.18) { const p = clamp((t - t0) / d); return { a: t < t0 ? 0 : Math.min(1, p * 3), k: 1 + 1.6 * (1 - eo(p)) }; }
+
+function render(t) {
+  const tq = Math.floor(t * 12 + 1e-6) / 12;                         // characters animate on twos
+  const seg = SEG.filter(s => t >= s.t0).pop();
+  let sx = 0, sy = 0;
+  for (const [t0, a] of SLAMS) { const u = t - t0; if (u >= 0 && u < .35) { const f = a * Math.exp(-u * 10); sx += Math.sin(t0 * 99 + tq * 90) * f; sy += Math.cos(t0 * 77 + tq * 70) * f; } }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(sx, sy);
+  paper();
+  const bt = t - T_DANCE, beat = Math.max(0, Math.floor(bt / BEAT)), ph = bt > 0 ? (bt % BEAT) / BEAT : 0, pulse = bt > 0 ? Math.exp(-ph * 6) : 0;
+  // spotlight grows in, then breathes on the beat
+  const R = 430 * eo((t - .5) / .8) * (1 + .07 * pulse);
+  if (R > 5) halftone(C.pink, 24, .26, (x, y) => clamp(1.15 - Math.hypot(x - 540, y - 960) / R) * 1.05);
+  halftone(C.cobalt, 22, -.35, (x, y) => clamp((y - 1500) / 420) * .95);
+  const Rs = 210 * (1 + .1 * Math.sin(tq * 3));
+  halftone(C.yel, 26, .6, (x, y) => clamp(1 - Math.hypot(x - 880, y - 560) / Rs) * .9);
+  halftone(C.navy, 18, .1, (x, y) => clamp((90 - Math.min(x, W - x)) / 90) * .35);
+
+  // HUD + chapter chip (pops on every new chapter)
+  ctx.fillStyle = C.navy; ctx.fillRect(-40, -40, W + 80, 144);
+  ctx.font = '800 30px JM'; ctx.fillStyle = C.cream; ctx.textBaseline = 'middle';
+  ctx.fillText('BERKAS K-POP  No. 001', 44, 54); ctx.textAlign = 'right'; ctx.fillText('SEOUL · 2012', W - 44, 54); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const ck = .85 + .15 * pop(t, seg.t0, .2);
+  ctx.save(); ctx.translate(70, 175); ctx.rotate(-.04); ctx.scale(ck, ck); ctx.font = '800 32px JM'; const cw = ctx.measureText(seg.chip).width + 60;
+  ctx.fillStyle = C.yel; rrect(0, -44, cw, 62, 31); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.navy; ctx.stroke(); ctx.fillStyle = C.navy; ctx.fillText(seg.chip, 30, 0); ctx.restore();
+
+  // headline slams
+  for (const [str, x, y, size, col, sh, t0] of [['GANGNAM', 535, 390, 168, C.navy, C.pink, .05], ['STYLE', 520, 600, 236, C.pink, C.cobalt, .35]]) {
+    const s = slamK(t, t0); if (!s.a) continue;
+    ctx.save(); ctx.globalAlpha = s.a; ctx.translate(x, y); ctx.scale(s.k, s.k); slab(str, 0, 0, size, col, sh, -.05, 'AB', 11); ctx.restore();
+  }
+
+  // dancer: pops in, then the horse-ride hop: switches leg every beat, hops up on the off-beat
+  const ak = pop(t, T_DANCE, .3);
+  if (ak > 0) {
+    const hop = bt > 0 ? Math.sin(Math.PI * Math.floor(ph * 6) / 6) : 0, flip = beat % 2 ? -1 : 1;
+    if (bt > 0 && Math.floor(tq * 6) % 2) speedLines(540, 1050 - hop * 20);
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(27,33,71,.35)'; ctx.beginPath(); ctx.ellipse(560, 1532, 230 * (1 - hop * .25) * ak, 26, 0, 0, TAU); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(560, 1530); ctx.rotate(flip * .03 * hop); ctx.scale(ak, ak * (1 + .03 * pulse)); ctx.translate(-560, -1530 - hop * 46);
+    dancer(560, 1530, 1.0, flip); ctx.restore();
+  }
+  // OPPA! burst
+  const ok = pop(t, T_OPPA, .25);
+  if (ok > 0) { const w = Math.sin(tq * 9) * .06; burst(210, 790, 120 * ok, 12, C.yel, .1 + w);
+    ctx.save(); ctx.translate(210, 800); ctx.rotate(-.12 + w); ctx.scale(ok, ok); ctx.font = '58px BF'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('OPPA!', 0, 18); ctx.restore(); }
+  // 1 BILLION stamp
+  const sb = slamK(t, T_BIL);
+  if (sb.a) { ctx.save(); ctx.globalAlpha = sb.a; ctx.translate(870, 1215); ctx.scale(sb.k, sb.k); stamp('1 MILIAR', 'PERTAMA DI YOUTUBE · 21.12.2012', 0, 0, 56, C.cobalt, .14); ctx.restore(); }
+
+  // counter card: slides up, counts, overflows, flips to 64-bit
+  if (t >= T_CARD) {
+    const cy = 1640 + 420 * (1 - eo((t - T_CARD) / .4));
+    let fy = 1; if (t >= T_FLIP && t < T_FLIP + .3) fy = Math.abs(Math.cos(Math.PI * (t - T_FLIP) / .3)); const after = t >= T_FLIP + .15;
+    ctx.save(); ctx.translate(540, cy); ctx.rotate(.015); ctx.scale(1, Math.max(.02, fy));
+    ctx.fillStyle = C.navy; rrect(-470 + 12, -112 + 12, 940, 210, 26); ctx.fill();
+    const flash = t >= T_OVER && t < T_FLIP && Math.floor((t - T_OVER) * 10) % 2 === 0;
+    ctx.fillStyle = flash ? '#FFD9D2' : C.cream; rrect(-470, -112, 940, 210, 26); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.stroke();
+    ctx.font = '800 30px JM'; ctx.fillStyle = after ? C.cobalt : C.pink; ctx.textAlign = 'left';
+    ctx.fillText(after ? 'VIEWS · BATAS BARU 64-BIT' : 'VIEWS · BATAS 32-BIT', -430, -60);
+    ctx.textAlign = 'center';
+    if (!after) { const n = 2147000000 + Math.round(483647 * eo((t - T_CNT0) / (T_OVER - T_CNT0)) ** 1); ctx.font = '800 118px JM'; ctx.fillStyle = t >= T_OVER ? C.red : C.navy; ctx.fillText(fmt(Math.min(n, 2147483647)), 0, 60); }
+    else { ctx.font = '800 54px JM'; ctx.fillStyle = C.navy; ctx.fillText('9.223.372.036.854.775.807', 0, 46); }
+    ctx.restore();
+  }
+  // stamps over the card
+  if (t >= T_OVER && t < T_FLIP) { const s = slamK(t, T_OVER); ctx.save(); ctx.globalAlpha = s.a; ctx.translate(815, 1548); ctx.scale(s.k, s.k); stamp('OVERFLOW!', null, 0, 0, 58, C.red, -.12); ctx.restore(); }
+  if (t >= T_UP) { const s = slamK(t, T_UP); ctx.save(); ctx.globalAlpha = s.a; ctx.translate(800, 1548); ctx.scale(s.k, s.k); stamp('UPGRADE!', null, 0, 0, 58, C.cobalt, -.1); ctx.restore(); }
+  // halftone confetti after the upgrade
+  if (t >= T_UP) {
+    const cols = [C.pink, C.yel, C.cobalt];
+    for (let i = 0; i < 70; i++) { const x = hash(i, 3) * W, y = -60 + (tq - T_UP) * (260 + hash(i, 4) * 340) + hash(i, 5) * 500 - 500, r = 8 + hash(i, 6) * 14;
+      if (y < -30 || y > H) continue; ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cols[i % 3]; ctx.beginPath(); ctx.arc(x + Math.sin(tq * 3 + i) * 20, y, r, 0, TAU); ctx.fill(); ctx.restore(); }
+  }
+  // caption pill (subtitle) — pops on every change
+  const pk = .9 + .1 * pop(t, seg.t0, .15);
+  ctx.save(); ctx.translate(540, 1810); ctx.scale(pk, pk);
+  ctx.fillStyle = C.navy; rrect(-470, -54, 940, 108, 54); ctx.fill();
+  ctx.font = '800 44px JM'; ctx.textAlign = 'left';
+  const tw = seg.cap.reduce((a, [w]) => a + ctx.measureText(w).width, 0); let x = -tw / 2;
+  for (const [w, hi] of seg.cap) { ctx.fillStyle = hi ? C.yel : C.cream; ctx.fillText(w, x, 15); x += ctx.measureText(w).width; }
+  ctx.restore();
+  vignette();
+  ctx.restore();
+}
+// sound events for the mix
+const EV = [{ t: .05, type: 'slam' }, { t: .35, type: 'slam' }, { t: T_DANCE, type: 'pop' }, { t: T_OPPA, type: 'boing' }, { t: T_BIL - .25, type: 'whoosh' }, { t: T_BIL, type: 'stamp' },
+  { t: T_CARD, type: 'whoosh' }, { t: T_OVER, type: 'stamp' }, { t: T_OVER, type: 'alarm' }, { t: T_FLIP, type: 'flip' }, { t: T_UP, type: 'stamp' }, { t: T_UP, type: 'ding' }];
+for (let tt = T_CNT0; tt < T_OVER; tt += .07 + .1 * ((tt - T_CNT0) / (T_OVER - T_CNT0)) ** 2) EV.push({ t: +tt.toFixed(3), type: 'tick' });
+window.EV = EV;
+window.TEXTS = t => [];
+window.render = render;
+Promise.all([document.fonts.load('40px AB'), document.fonts.load('40px BF'), document.fonts.load('800 40px JM')]).then(() => { const q = new URLSearchParams(location.search).get('t'); render(q ? +q : 0); window.READY = true; });
 </script></body></html>

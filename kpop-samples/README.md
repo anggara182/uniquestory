@@ -6,6 +6,11 @@ Tiga contoh gambar vertikal 1080×1920. Semuanya digambar dengan kode (Canvas 2D
 - `pixel/`: Pixel RPG. Resolusi asli 180×320, diperbesar ×6. Font piksel diambil dari demo Lemo-Opuscar.
 - `sketch/`: Sketchnote ("buku catatan"). Helper pena dan marker serta `glyphs.json` diambil dari demo Lemo-Opuscar.
 
-Render ulang: `node shoot.mjs <halftone|pixel|sketch>` → `<dir>/sample.png`.
+## Video 15 detik
+`video-halftone.mp4`, `video-pixel.mp4` dan `video-sketch.mp4` (buku catatan versi berwarna). Ukuran 1080×1920, 24 fps, −14 LUFS, tanpa VO.
+Musik dan SFX disintesis dengan numpy di `mix.py` (progresi dan hook orisinal; gaya: electro, chiptune, pop).
+Build: `sh build.sh <halftone|pixel|sketch>` (butuh library Lemo-Opuscar di `$LIB`).
+
+Render gambar diam: `node shoot.mjs <halftone|pixel|sketch>` → `<dir>/sample.png`.
 
 Font dari npm @fontsource (OFL): Archivo Black, Bagel Fat One, JetBrains Mono, Kalam, Patrick Hand.
