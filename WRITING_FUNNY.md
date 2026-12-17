@@ -16,14 +16,14 @@ Dipakai bareng STYLE_GUIDE §13 (hook), §15 (menghibur & absurd), §16 (brainro
 - **Payoff di 3–5 detik terakhir** menutup loop hook — penonton yang dijanjiin harus dapet.
 - **Ending nyambung ke awal (loop)**: kalimat terakhir sengaja nyambung balik ke kalimat pertama / gambar pertama,
   dan video berhenti tepat di punch tanpa outro panjang → orang nggak sadar video ngulang, rewatch naik.
-  Ajakan komen digabung ke punch (pertanyaan pilihan), maksimal 1 kalimat, lalu SELESAI.
+  Format v3: ajakan komen pindah ke caption / komen yang di-pin; video selesai di punch yang nyambung ke hook.
 - **Nggak ada dead air.** Tes 1,5×: kalau dipercepat masih kerasa enak, pacing-nya aman. Tiap kalimat yang cuma
   "jembatan" dibuang. Tiap 2–4 detik ada perubahan visual (cut kamera, kartu, bubble, aksi karakter), tiap 5–8 detik
   ada beat lucu atau re-hook.
 - **Sound-off friendly**: banyak yang nonton tanpa suara → caption per kata (sudah), dan tiap joke harus kebaca dari
   visual/kartu juga, bukan cuma dari suara.
-- **Durasi**: retention dihitung persen. Aturan user ~90 s tetap, tapi isinya harus padat; kalau naskah cuma kuat
-  buat 70 s, lebih baik 70 s padat daripada 90 s melar.
+- **Durasi (format v3, 2026-12-17)**: 35–50 s buat satu fakta, 60–75 s buat cerita. Aturan ~90 s udah dicabut.
+  Lihat `FORMAT_V3.md`; template 90 detik di §3 dipadatin ke durasi itu (buang BAB/intermisi yang cuma ngisi).
 - **Cek pasca-posting**: lihat "Viewed vs Swiped away" dan grafik retensi; drop tajam = hook gagal atau segmen
   itu kepanjangan → catat di HOOKS.md biar nggak diulang.
 

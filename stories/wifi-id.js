@@ -1,5 +1,5 @@
 /* =========================================================================
- * stories/wifi-id.js — "Wi-Fi Itu Singkatan Apa" (3D, ~90 s) · set gang
+ * stories/wifi-id.js — "Wi-Fi Itu Singkatan Apa" (3D, format v3: 35–50 s) · set gang
  * Facts: The 802.11b standard (IEEE, 1999) had an unmarketable name ("IEEE 802.11b Direct Sequence"). The Wireless
  * Ethernet Compatibility Alliance (WECA, founded 1999; renamed Wi-Fi Alliance in 2002) hired the brand agency Interbrand,
  * which proposed about ten names; "Wi-Fi" won, a play on "Hi-Fi" (high fidelity audio). It means nothing. Board members
@@ -17,7 +17,8 @@
     packs: ['bean', 'c3d'], voMode: 'continuous', vo: root.VO && root.VO['wifi-id'],
     world3d: { set: 'gang', res: 0.667, bloom: 0.32, opts: {} },
     caption: { mode: 'swap', size: 78, y: 0.77, lead: 0.13, chunk: 2, chunkChars: 14, stroke: 0.11, weight: 800 },
-    transition: { type: 'cut' }, autoWhoosh: false, fadeIn: 0.15, fadeOut: 0.7, vignette: 0.12, pacing: { voOffset: 0.15, cutLead: 0.08, endTail: 1.0 }, light: null,
+    transition: { type: 'cut' }, autoWhoosh: false, fadeIn: 0, fadeOut: 0, vignette: 0.12, pacing: { voOffset: 0.05, cutLead: 0.08, endTail: 0.3 }, light: null,
+    hookCard: {"text": "WI-FI ITU\nSINGKATAN *APA?*"},
     post: { tags: ['#wifi', '#faktaunik', '#teknologi', '#asalusul', '#internet'],
       caption: 'Wi-Fi itu singkatan dari… NGGAK ADA 😶 Bukan Wireless Fidelity.\n\n1999: nama teknisnya "IEEE 802.11b" bikin ngantuk, jadi agensi Interbrand nyodorin 10 nama. Yang menang: Wi-Fi, plesetan Hi-Fi. Slogan "Wireless Fidelity" cuma tempelan, dan salah satu pendirinya, Phil Belanger, ngaku itu kesalahan.\n\nKamu dari dulu ngiranya singkatan apa? 👇\n\n#wifi #faktaunik #teknologi #asalusul #internet #animasi #edukasi #reels' },
   };

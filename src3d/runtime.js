@@ -261,6 +261,9 @@ export async function init(S) {
       set.begin(); touched.clear(); motesReq = null; gradeReq = null; lightReq = null; fxReq = [];
       for (const o of lensHidden) o.visible = true; lensHidden.length = 0;
       pend.length = 0; lastActs = []; curSc = sc; curBase = tg - lt; corr = null; densReq = null; storyAreas.clear();
+      // format v3 hook card: the safe band starts under the card while it is up, then tilts back (ENG.hookFrame)
+      if (cam.userData.safe) { const sf = cam.userData.safe; sf._top0 ??= sf.top; const hf = window.ENG.hookFrame(S, tg);
+        const top = hf.k > 0 ? sf._top0 + (Math.max(sf._top0, hf.top) - sf._top0) * hf.k : sf._top0; if (top !== sf.top) { sf.top = top; cam.updateProjectionMatrix(); } }
       sc.world(api, lt, tg, sc, cam);
       cam.userData.corridor = corr; cam.userData.corrNow = corr ? KIT.corrNow(cam, cam.aspect, safeK()) : null;
       flushActors(tg, tg - lt);

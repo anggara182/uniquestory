@@ -6,7 +6,9 @@
 //   node tools/repliz.mjs remove <scheduleId>
 // Auth: REPLIZ_ACCESS_KEY / REPLIZ_SECRET_KEY (Basic). The header goes to curl on stdin (-K -),
 // never on the command line, so the keys can't leak into logs or `ps`.
-// --to: an alias from TARGETS (default 'animation' = Animation Explained on Facebook + Kita Jelasin on Instagram).
+// --to: an alias from TARGETS (default 'animation' = Animation Explained on Facebook + Kita Jelasin on Instagram, plus any
+//   TikTok / YouTube account whose name matches, once connected in Repliz). --platform facebook|instagram|tiktok|youtube limits it.
+// Format v3: posts are NOT flagged as AI-generated (the animation is hand-coded); pass --ai to set the flag.
 // Default time: the next 19:00 Asia/Jakarta. Uploads are remembered in out/<id>/repliz.json.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, statSync } from 'node:fs';
@@ -16,8 +18,10 @@ import { loadStory } from './load-story.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://api.repliz.com/public';
-const TARGETS = { animation: /animation explained|explained animation|kita jelasin/i }; // FB 'Animation Explained' + IG 'Kita Jelasin' (renamed from Animation Explained)
-const DEFAULT_TAGS = ['#faktaunik', '#sejarah', '#kisahnyata', '#animasi', '#edukasi', '#ceritasejarah', '#faktamenarik', '#reels'];
+const TARGETS = { animation: /animation explained|explained animation|kita jelasin/i }; // TikTok/YouTube accounts named 'Kita Jelasin' join automatically
+const PLATFORMS = ['facebook', 'instagram', 'tiktok', 'youtube']; // FB 'Animation Explained' + IG 'Kita Jelasin' (renamed from Animation Explained)
+// format v3: 3–5 tags, topic first (story post.tags), then the niche. No #reels/#kisahnyata spam.
+const DEFAULT_TAGS = ['#faktaunik', '#faktamenarik', '#kitajelasin'];
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const flag = (k) => process.argv.includes(`--${k}`);
 
@@ -70,13 +74,21 @@ function nextJakarta(hour = 19) { // next HH:00 in UTC+7, as ISO with offset
   const jj = new Date(d.getTime() + 7 * 3600e3), p = (n) => String(n).padStart(2, '0');
   return `${jj.getUTCFullYear()}-${p(jj.getUTCMonth() + 1)}-${p(jj.getUTCDate())}T${p(hour)}:00:00+07:00`;
 }
+/** YouTube Shorts title: S.post.ytTitle, else the cover text (tools/thumbs.d) flattened, else the title; + #Shorts */
+function ytTitle(S) {
+  let t = (S.post && S.post.ytTitle) || '';
+  if (!t) { const f = path.join(root, 'tools/thumbs.d', `${S.id}.json`); if (existsSync(f)) t = JSON.parse(readFileSync(f, 'utf8')).text.replace(/\*/g, '').replace(/\n/g, ' '); }
+  t = (t || S.title).replace(/\s+/g, ' ').trim();
+  return (t.length > 90 ? t.slice(0, 89) + '…' : t) + ' #Shorts';
+}
 /** caption from the story: S.post.caption wins; otherwise hook + title + CTA + hashtags */
 function caption(S) {
   const post = S.post || {};
   if (post.caption) return post.caption;
   const hook = (S.scenes[0].text || '').replace(/\*/g, '').trim();
   const tags = [...new Set([...(post.tags || []), ...DEFAULT_TAGS])].join(' ');
-  return `${hook}\n\n${S.title}: kisah nyata yang terdengar mustahil.\n\nFollow untuk kisah unik lainnya 👀\n\n${tags}`;
+  const line = post.line ? `\n\n${post.line}` : '';
+  return `${hook}${line}\n\n${tags}`;
 }
 
 const cmd = process.argv[2];
@@ -106,8 +118,8 @@ if (cmd === 'accounts') {
   const at = arg('at', nextJakarta(19)), to = arg('to', 'animation');
   const re = TARGETS[to] || new RegExp(to, 'i');
   const only = arg('platform'); // facebook | instagram (e.g. to finish a half-done post without duplicating the other)
-  const accounts = api('GET', '/account?page=1&limit=100').docs.filter((a) => re.test(a.name) && ['facebook', 'instagram'].includes(a.type) && a.isConnected && (!only || a.type === only));
-  if (!accounts.length) throw new Error(`no connected Facebook/Instagram account matches "${to}"`);
+  const accounts = api('GET', '/account?page=1&limit=100').docs.filter((a) => re.test(a.name) && PLATFORMS.includes(a.type) && a.isConnected && (!only || a.type === only));
+  if (!accounts.length) throw new Error(`no connected account matches "${to}"`);
   const text = caption(S);
   console.log(`story   ${id} · ${S.title}\ncover   ${path.relative(root, poster)}\nwhen    ${at}\nto      ${accounts.map((a) => `${a.type}:${a.name}`).join(', ')}\ncaption ---\n${text}\n---`);
   if (flag('dry')) { console.log('(dry run: nothing uploaded or scheduled)'); process.exit(0); }
@@ -120,9 +132,10 @@ if (cmd === 'accounts') {
   rec.schedules = rec.schedules || [];
   for (const a of accounts) {
     const body = {
-      title: S.title, description: text, type: 'reel', accountId: a._id, scheduleAt: at,
+      // FB/IG = reel; TikTok/YouTube = video (YouTube needs a title: the cover text + #Shorts, ≤ 100 chars)
+      title: a.type === 'youtube' ? ytTitle(S) : a.type === 'tiktok' ? '' : S.title, description: text, type: ['facebook', 'instagram'].includes(a.type) ? 'reel' : 'video', accountId: a._id, scheduleAt: at,
       medias: [{ type: 'video', url: rec.video.url, ...(rec.poster ? { thumbnail: rec.poster.url, customThumbnail: true } : {}) }],
-      additionalInfo: { isAiGenerated: true, isShareToFeed: true }, replies: [], topic: '',
+      additionalInfo: { isAiGenerated: flag('ai'), isShareToFeed: true }, replies: [], topic: '',
     };
     const s = api('POST', '/schedule', body);
     let sid = s && (s._id || s.id);

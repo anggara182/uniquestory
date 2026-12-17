@@ -209,7 +209,7 @@ Facts stay exact; the *telling* is absurd and funny.
 - **Genre switches** for a beat: prank, film horor, credits ("figuran" vs "pemeran utama"), paket kurir, grup WhatsApp keluarga.
 - **A visual gag every 5–8 s**: a Glass gag card (`C3D.panel` + a drawn object: watermelon, phone chat, lift indicator, iced-tea glass, stamp "ZONK"/"DITUNDA"), a funny `say` bubble, comic SFX (boing, scratch, pop).
 - **Ending**: a callback that jabs the viewer in an absurd way + a playful either/or comment question.
-- Still: second person, re-hooks, short rhythm, ~90 s (≈ 215 words).
+- Still: second person, re-hooks, short rhythm. Length now follows FORMAT_V3.md (35–50 s / 60–75 s).
 
 
 ## 16. Brainrot-absurd (house style for new videos from 2026-12-02)
@@ -227,7 +227,7 @@ crowds reacting over the top. Build them as reusable 3D gag props (src3d/gags.js
 - Escalation ladder: each beat bigger and dumber than the last, ending on the most absurd image.
 - Meme-timed SFX on beats (thump, scratch, boing, whoosh), hard cuts on the joke word.
 **C. Guard rails.** Every absurd beat must carry or set up a true fact; no invented quotes, numbers or events; real people
-are not mocked (absurdity hits the situation, objects and the viewer). Still ~90 s, second person, comment-bait ending.
+are not mocked (absurdity hits the situation, objects and the viewer). Second person; length and ending follow FORMAT_V3.md (loop back to the hook, no "tim A/B" closer).
 
 
 ## 17. Visual "rame" (reference look, user rule from 2026-12-02)
@@ -268,3 +268,7 @@ standard crop points) and built into `KIT.shot` (`src3d/kit.js` `compose()`), us
 - **QA**: `render.mjs --guides` draws the red safe frame and a yellow rule-of-thirds grid inside it; `--compose0`
   renders the old centred framing for a before/after.
 
+
+
+## 19. Format v3 (user rule, 2026-12-17)
+See `FORMAT_V3.md`: topic tests, 35–50 s / 60–75 s, answer at ≥ 65 %, loop ending, banned hook template, hook card + no fade on frame 0, set rotation, cover tag only when true, posting rules. It overrides any older length/ending rule in this guide.

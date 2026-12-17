@@ -1,4 +1,6 @@
 # Hook log
+**Format v3 (2026-12-17):** the template "X yang kamu … tiap hari… [twist]" (and "Kalimat … kamu … awalnya …") is BANNED for the next 10 videos; it opened ~15 of 31 scripts. The first sentence must name the subject, and the subject must be on screen at frame 0. See FORMAT_V3.md §4.
+
 Check before writing a new script. Do not repeat a type used in the last 3 videos, nor a formula used in the last 5.
 
 | Date | Story | Type | Hook |

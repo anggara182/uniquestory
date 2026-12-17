@@ -44,6 +44,7 @@ for (const id of ids) {
     S.chunks = []; S.words = []; // no burnt-in caption on the cover
     for (const s2 of S.scenes) if (s2.blurCam) s2.camera = s2.blurCam; // covers use the clean framing: no hype cuts/pulses
     if (cfg.noOverlay) for (const s2 of S.scenes) s2.overlay = null; // cover without data cards/maps
+    S.hookCard = null; // the cover draws its own title
     S.hype = null; // no beat bounce / flash on the cover (timeline keeps the hype tempo)
     const img = new Image(); img.src = 'data:image/png;base64,' + window.APP.frame(sc.start + lt, 'image/png');
     await img.decode();
@@ -53,12 +54,14 @@ for (const id of ids) {
     let g = c.createLinearGradient(0, 120, 0, 1100); g.addColorStop(0, 'rgba(12,14,22,.70)'); g.addColorStop(0.55, 'rgba(12,14,22,.42)'); g.addColorStop(1, 'rgba(12,14,22,0)');
     c.fillStyle = g; c.fillRect(0, 0, 1080, 1100);
     g = c.createRadialGradient(540, 1000, 500, 540, 1000, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
-    // "KISAH NYATA" tag
+    // optional tag (format v3: only when it is true for the story, e.g. 'KISAH NYATA' for history, 'SAINS', 'MITOS'); none by default
     c.font = '900 44px Inter, "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const tag = cfg.tag || 'KISAH NYATA', tw = c.measureText(tag).width + 56;
-    c.save(); c.translate(540, 330); c.rotate(-0.025);
-    c.fillStyle = '#e0303a'; c.strokeStyle = '#1c1a20'; c.lineWidth = 6; c.beginPath(); c.roundRect(-tw / 2, -40, tw, 80, 14); c.fill(); c.stroke();
-    c.fillStyle = '#ffffff'; c.fillText(tag, 0, 3); c.restore();
+    const tag = cfg.tag || '', tw = c.measureText(tag).width + 56;
+    if (tag) {
+      c.save(); c.translate(540, 330); c.rotate(-0.025);
+      c.fillStyle = '#e0303a'; c.strokeStyle = '#1c1a20'; c.lineWidth = 6; c.beginPath(); c.roundRect(-tw / 2, -40, tw, 80, 14); c.fill(); c.stroke();
+      c.fillStyle = '#ffffff'; c.fillText(tag, 0, 3); c.restore();
+    }
     // title: lines split on \n, *word* = highlight; auto-shrink to fit 960 px
     const lines = (cfg.text || S.title.toUpperCase()).split('\n');
     const segs = (l) => l.split(/(\*[^*]+\*)/).filter(Boolean).map((s) => ({ s: s.replace(/\*/g, ''), hi: s.startsWith('*') }));

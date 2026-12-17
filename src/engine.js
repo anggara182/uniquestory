@@ -617,9 +617,78 @@
     const grainAmt = inTrans ? lerp(g0, g1, k) : g1;
     const gfps = sc.grainFps ?? sc.fps ?? story.grainFps ?? story.fps;
     const grainF = Math.floor(t * gfps + 1e-6);
-    const fi = story.fadeIn ?? 0.4, fo = story.fadeOut ?? 0.6;
+    // format v3: no fade from/to black by default (frame 0 must already sell the video; the end loops into the hook)
+    const fi = story.fadeIn ?? 0, fo = story.fadeOut ?? 0;
     const fade = Math.max(fi > 0 ? 1 - t / fi : 0, fo > 0 ? 1 - (story.duration - t) / fo : 0, 0);
-    return { t, i, sc, inTrans, k, lin: inTrans ? lt / trans : 1, tr: trObj, grainAmt, grainF, fade, cap: captionState(story, t), scale };
+    return { t, i, sc, inTrans, k, lin: inTrans ? lt / trans : 1, tr: trObj, grainAmt, grainF, fade, hook: hookState(story, t), cap: captionState(story, t), scale };
+  }
+
+  /**
+   * Hook card (format v3): the cover title burnt into the first seconds, so a viewer
+   * scrolling with sound off reads the promise on frame 0. story.hookCard =
+   * { text: 'LINE\nWITH *HIGHLIGHT*', tag?: 'FAKTA', until?: seconds | 'word', out?: 0.25 }.
+   * Fully visible from t = 0 (no build-in), then lifts away over `out` seconds.
+   * Returns 0 (hidden) … 1 (full), quantised so frameKey stays stable.
+   */
+  function hookState(story, t) {
+    const hc = story.hookCard; if (!hc || !hc.text) return 0;
+    let until = hc.until;
+    if (typeof until === 'string') { const s0 = story.scenes[0]; until = s0 && s0.wt ? s0.start + s0.wt(until) : 2.8; }
+    if (!(until > 0)) until = Math.min(story.scenes[0] ? story.scenes[0].end : 2.8, 3.2);
+    const out = hc.out ?? 0.25;
+    if (t <= until) return 1;
+    return Math.round(clamp(1 - (t - until) / out) * 200) / 200;
+  }
+
+  /**
+   * How far the 3D safe frame should make room for the hook card (0 … 1): 1 while the card is up,
+   * then a smooth 0.7 s tilt back so the subject settles into the normal band (no pop). The band
+   * the card covers, as a fraction of the frame height, is returned in .top.
+   */
+  function hookFrame(story, t) {
+    const hc = story.hookCard; if (!hc || !hc.text || hc.reframe === false) return { k: 0, top: 0 };
+    const out = hc.out; hc.out = 0.7; const k0 = hookState(story, t); hc.out = out;
+    const n = String(hc.text).split('\n').length, size = hc.size || 112;
+    const top = (250 + (hc.tag ? 120 : 0) + (n - 1) * size * 1.08 + size * 0.62 + 40) / 1920;
+    return { k: ease.inOut(k0), top };
+  }
+
+  function drawHookCard(ctx, story, k) {
+    if (!(k > 0)) return;
+    const hc = story.hookCard, W = story.width, sx = W / 1080;
+    const e = ease.inOut(k), lift = (1 - e) * 60;
+    ctx.save();
+    ctx.scale(sx, sx); ctx.translate(0, -lift); ctx.globalAlpha = e;
+    // legibility: soft dark band behind the title (same look as the cover)
+    const g = ctx.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, 'rgba(12,14,22,.62)'); g.addColorStop(0.6, 'rgba(12,14,22,.30)'); g.addColorStop(1, 'rgba(12,14,22,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 900 + lift);
+    const font = (sz) => `900 ${sz}px Inter, "Arial Black", sans-serif`;
+    ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    let y = 250;
+    if (hc.tag) {
+      ctx.font = font(40); ctx.textAlign = 'center';
+      const tw = ctx.measureText(hc.tag).width + 52;
+      ctx.save(); ctx.translate(540, y); ctx.rotate(-0.025);
+      ctx.fillStyle = hc.tagCol || '#e0303a'; ctx.strokeStyle = '#1c1a20'; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(-tw / 2, -36, tw, 72, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.fillText(hc.tag, 0, 3); ctx.restore();
+      y += 120;
+    }
+    const lines = String(hc.text).split('\n');
+    const segs = (l) => l.split(/(\*[^*]+\*)/).filter(Boolean).map((s) => ({ s: s.replace(/\*/g, ''), hi: s.startsWith('*') }));
+    const width = (l, sz) => { ctx.font = font(sz); return segs(l).reduce((a, p) => a + ctx.measureText(p.s).width, 0); };
+    let size = hc.size || 112;
+    while (size > 64 && lines.some((l) => width(l, size) > 960)) size -= 4;
+    const lh = size * 1.08;
+    lines.forEach((l, i) => {
+      const yy = y + i * lh, wTot = width(l, size); let x = 540 - wTot / 2;
+      ctx.font = font(size); ctx.textAlign = 'left';
+      for (const p of segs(l)) {
+        ctx.lineWidth = size * 0.2; ctx.strokeStyle = '#1c1a20'; ctx.strokeText(p.s, x, yy);
+        ctx.fillStyle = p.hi ? '#ffd23f' : '#ffffff'; ctx.fillText(p.s, x, yy);
+        x += ctx.measureText(p.s).width;
+      }
+    });
+    ctx.restore();
   }
 
   /**
@@ -630,7 +699,7 @@
   function frameKey(story, t, scale = 1) {
     const f = frameState(story, t, scale);
     if (f.inTrans || !f.sc.fps) return null;
-    return [f.i, sceneTime(story, f.sc, f.t), scale, f.grainAmt > 0.001 ? `${f.grainAmt}@${f.grainF}` : '-', f.fade,
+    return [f.i, sceneTime(story, f.sc, f.t), scale, f.grainAmt > 0.001 ? `${f.grainAmt}@${f.grainF}` : '-', f.fade, f.hook,
       f.cap ? `${f.cap.idx}:${f.cap.pop}:${f.cap.hi ?? ''}` : '-'].join('|');
   }
 
@@ -746,6 +815,7 @@
       ctx.fillStyle = `rgba(0,0,0,${f.fade})`;
       ctx.fillRect(0, 0, W, H);
     }
+    drawHookCard(ctx, story, f.hook);
     drawCaption(ctx, story, f.cap);
     ctx.restore();
   }
@@ -780,5 +850,5 @@
     return [o.x, o.y - (o.jump || 0) - k * s];
   }
 
-  root.ENG = { hypePose, beatAt, focus, act, clamp, lerp, seg, ease, rnd, noise1, keys, buildTimeline, resolveCues, camera, render, sceneAt, sceneTime, frameKey, tokenize, wordWeight, endsPhrase, idNumber, shotCam };
+  root.ENG = { hookFrame, hypePose, beatAt, focus, act, clamp, lerp, seg, ease, rnd, noise1, keys, buildTimeline, resolveCues, camera, render, sceneAt, sceneTime, frameKey, tokenize, wordWeight, endsPhrase, idNumber, shotCam };
 })(typeof window !== 'undefined' ? window : globalThis);
