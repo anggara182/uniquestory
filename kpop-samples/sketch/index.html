@@ -374,7 +374,6 @@ function buildPage() {
   SC.forEach((sc, k) => {
     OX = sc.ox; OY = sc.oy; const T = sc.t + .08;
     tape(160, 30, 170, -0.08, [LILAC, MINT, PINK][k % 3], 0); tape(930, 34, 150, 0.06, [MINT, STICKY, LILAC][k % 3], 0);
-    TXT(`catatan k-pop #2  ·  hal. ${k + 1}`, 70 + OX, 110 + OY, 40, { f: 'PH', col: INK2 }, 0, 0.01);
     BUILD[sc.n](T, k);
   });
 }
