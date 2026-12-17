@@ -55,3 +55,10 @@ Check before writing a new script. Do not repeat a type used in the last 3 video
 | 2026-12-15 | merinding-id (minggu 3) | viewer's goosebumps reframed as growing fur that's gone | Kamu merinding denger lagu galau? Itu badan kamu lagi nyoba ngembangin bulu. Bulu yang udah nggak ada. |
 | 2026-12-15 | helium-id (minggu 3) | "you know the trick, but the reason is wrong" | Hirup helium, suara kamu jadi cempreng kayak tupai. Tapi pita suara kamu? Getarannya sama aja. |
 | 2026-12-15 | gelitik-id (minggu 3) | live experiment ordered on the viewer ("Sekarang.") | Coba gelitikin ketek kamu sendiri. Sekarang. Nggak geli, kan? Otak kamu udah spoiler duluan. |
+| 2026-12-17 | daendels-id (format v3, minggu 4) | cost question on a road the viewer drives (Pantura) | Seribu kilometer jalan. Dibangun kilat. Tanpa ekskavator. Tanpa gaji. |
+| 2026-12-17 | pedas-id (format v3, minggu 4) | "not hot for whom?" — flip the viewer's assumption | Cabe rawit ini bisa bikin kamu nangis. Buat burung ini? Kayak makan kacang. |
+| 2026-12-17 | sanering-id (format v3, minggu 4) | overnight loss: sleep rich, wake poor | Kamu tidur megang uang seribu. Bangun-bangun, nilainya tinggal seratus. |
+| 2026-12-17 | run-id (format v3, minggu 4) | absurd trade teaser (island ↔ ?) | Ada pulau di Indonesia yang pernah dituker sama Manhattan. Iya. New York. |
+| 2026-12-17 | kebelet-id (format v3, minggu 4) | viewer's own body betrays them at the door | Kamu tahan pipis sepanjang jalan. Aman. Begitu kunci nyolok ke pintu rumah? Darurat. |
+| 2026-12-17 | polisi-id (format v3, minggu 4) | mundane object + unexpected genius inventor | Polisi tidur di gang rumah kamu, yang nemuin pemenang hadiah Nobel. |
+| 2026-12-17 | nakamura-id (format v3, minggu 4) | war over, one soldier still guarding (time-gap shock) | Perang Dunia Kedua udah selesai dua puluh sembilan tahun. Tapi di hutan Maluku, masih ada satu tentara yang jaga. |

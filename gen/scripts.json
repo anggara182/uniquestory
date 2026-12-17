@@ -1791,5 +1791,298 @@
     "Jadi kalau mau geli, kamu butuh orang lain. Atau robot yang *telat*. Kayak ojol kamu."
    ]
   ]
+ },
+ "daendels-id": {
+  "title": "Jalan Seribu Kilometer Dibayar Nyawa",
+  "set": "desa",
+  "music": "mystery",
+  "scenes": [
+   [
+    "hook",
+    "Seribu kilometer jalan. Dibangun kilat. Tanpa ekskavator. Tanpa *gaji*."
+   ],
+   [
+    "mudik",
+    "Ini jalan yang kamu lewatin tiap mudik. Pantura. Macet, panas, klakson *telolet*."
+   ],
+   [
+    "daendels",
+    "Tahun delapan belas nol delapan. Jawa dipegang gubernur jenderal baru: Herman Willem *Daendels*."
+   ],
+   [
+    "takut",
+    "Dia parno Inggris bakal nyerbu. Tentaranya harus bisa pindah cepet, dari ujung ke ujung *Jawa*."
+   ],
+   [
+    "perintah",
+    "Perintahnya: bikin jalan. Dari Anyer di Banten, sampai Panarukan di Jawa *Timur*."
+   ],
+   [
+    "duit",
+    "Duitnya? Hampir nggak ada. Solusinya: kerja *paksa*."
+   ],
+   [
+    "rodi",
+    "Rakyat dikerahin lewat para bupati. Cangkul, linggis, tangan kosong. Bukit cadas *dipahat*."
+   ],
+   [
+    "korban",
+    "Berapa yang mati? Nggak ada yang nyatet pasti. Perkiraannya ribuan. Ada yang nyebut dua belas *ribu*."
+   ],
+   [
+    "cepat",
+    "Hasilnya? Perjalanan yang dulu sebulan lebih, jadi sekitar *seminggu*."
+   ],
+   [
+    "inggris",
+    "Dan Inggris? Tetep dateng, tahun delapan belas sebelas. Jalannya malah kepake *mereka*."
+   ],
+   [
+    "akhir",
+    "Jadi pas kamu ngeluh macet di Pantura, inget. Jalan itu dibayar pake nyawa. Bukan pake *gaji*."
+   ]
+  ]
+ },
+ "pedas-id": {
+  "title": "Cabe Nggak Pedes Buat Burung",
+  "set": "gang",
+  "music": "curious",
+  "scenes": [
+   [
+    "hook",
+    "Cabe rawit ini bisa bikin kamu nangis. Buat burung ini? Kayak makan *kacang*."
+   ],
+   [
+    "sakit",
+    "Pedes itu sebenernya bukan rasa. Itu rasa *sakit*."
+   ],
+   [
+    "tipu",
+    "Zat namanya kapsaisin nempel ke sensor panas di lidah kamu. Otak kamu ketipu. Dikira mulut kamu *kebakar*."
+   ],
+   [
+    "senjata",
+    "Nah, ini gilanya. Pedesnya itu senjata. Buat ngusir *tikus*."
+   ],
+   [
+    "tikus",
+    "Tikus ngunyah bijinya sampai hancur. Bijinya nggak bisa *tumbuh*."
+   ],
+   [
+    "burung",
+    "Burung? Nggak kegangu pedesnya. Bijinya ditelen utuh, keluar lagi, terus ketanem di tempat *baru*."
+   ],
+   [
+    "akhir",
+    "Jadi cabe milih kurirnya sendiri. Kamu nggak kepilih. Makanya kamu nangis. Burungnya? Masih makan *kacang*."
+   ]
+  ]
+ },
+ "sanering-id": {
+  "title": "Tidur Punya Seribu, Bangun Tinggal Seratus",
+  "set": "jakarta",
+  "music": "mystery",
+  "scenes": [
+   [
+    "hook",
+    "Kamu tidur megang uang seribu. Bangun-bangun, nilainya tinggal *seratus*."
+   ],
+   [
+    "bukan",
+    "Nggak dicopet. Nggak dirampok. Ini kebijakan *negara*."
+   ],
+   [
+    "tanggal",
+    "Dua puluh lima Agustus, sembilan belas lima puluh sembilan. Jam enam pagi, aturannya *berlaku*."
+   ],
+   [
+    "uang",
+    "Uang lima ratus, jadi lima puluh. Uang seribu, jadi seratus. Sembilan puluh persen nilainya, ilang dalam *semalem*."
+   ],
+   [
+    "kenapa",
+    "Kenapa? Uang yang beredar kebanyakan. Harga-harga naik terus. Pemerintah mau nyedot uangnya *balik*."
+   ],
+   [
+    "bank",
+    "Tapi tunggu. Yang nabung di bank juga kena. Simpanan di atas dua puluh lima ribu, sebagian besar lebihnya *dibekuin*."
+   ],
+   [
+    "utang",
+    "Diganti surat utang negara. Jangka waktunya? Empat puluh *tahun*."
+   ],
+   [
+    "motor",
+    "Bayangin. Kamu nabung buat beli motor. Duitnya baru balik pas kamu udah *pensiun*."
+   ],
+   [
+    "akhir",
+    "Jadi kalau nenek kamu lebih percaya emas daripada bank, itu bukan kuno. Itu trauma. Dari orang yang pernah tidur megang uang *seribu*."
+   ]
+  ]
+ },
+ "run-id": {
+  "title": "Pulau Kecil yang Dituker Manhattan",
+  "set": "pesisir",
+  "music": "curious",
+  "scenes": [
+   [
+    "hook",
+    "Ada pulau di Indonesia yang pernah dituker sama Manhattan. Iya. *New York*."
+   ],
+   [
+    "kecil",
+    "Namanya Pulau Run. Di Banda, Maluku. Panjangnya cuma sekitar tiga *kilometer*."
+   ],
+   [
+    "pala",
+    "Tapi di sana tumbuh salah satu rempah paling mahal di dunia waktu itu: *pala*."
+   ],
+   [
+    "harga",
+    "Di Banda harganya murah. Begitu nyampe Eropa, harganya *meroket*."
+   ],
+   [
+    "rebutan",
+    "Inggris pegang Pulau Run. Belanda mau monopoli semua pala. Jadilah rebutan. Sampai *perang*."
+   ],
+   [
+    "breda",
+    "Tahun enam belas enam puluh tujuh, Perjanjian Breda. Belanda dapet Pulau Run. Inggris dapet pulau kecil di Amerika: *Manhattan*."
+   ],
+   [
+    "menang",
+    "Waktu itu? Belanda ngerasa dapet *jackpot*."
+   ],
+   [
+    "sekarang",
+    "Sekarang, Manhattan isinya gedung pencakar langit. Pulau Run? Masih pulau kecil yang sepi, penuh pohon *pala*."
+   ],
+   [
+    "akhir",
+    "Jadi kalau kamu liat New York di film, inget. Itu kembalian dari pulau *pala*."
+   ]
+  ]
+ },
+ "kebelet-id": {
+  "title": "Kebelet Pas Nyampe Pintu Rumah",
+  "set": "gang",
+  "music": "bright",
+  "scenes": [
+   [
+    "hook",
+    "Kamu tahan pipis sepanjang jalan. Aman. Begitu kunci nyolok ke pintu rumah? *Darurat*."
+   ],
+   [
+    "nama",
+    "Itu bukan perasaan kamu doang. Dokter sampai ngasih nama: latchkey *urgency*."
+   ],
+   [
+    "pavlov",
+    "Inget anjing Pavlov? Denger bel, ngiler. Kamu? Liat pintu, *kebelet*."
+   ],
+   [
+    "latih",
+    "Bertahun-tahun, tiap pulang, kamu langsung ke kamar mandi. Otak kamu nyatet: pintu rumah sama dengan *toilet*."
+   ],
+   [
+    "sinyal",
+    "Jadi pas kunci nyolok, otak kirim sinyal duluan. Kandung kemih kamu dikasih tau: udah boleh *lepas*."
+   ],
+   [
+    "pemicu",
+    "Pemicunya bisa macem-macem. Suara air ngalir. Masuk mobil. Ngelewatin *toilet*."
+   ],
+   [
+    "latihan",
+    "Peneliti nyoba ngelatih ulang otaknya pakai mindfulness. Hasil awalnya, kebeletnya *berkurang*."
+   ],
+   [
+    "akhir",
+    "Jadi yang bikin kamu kebelet bukan air minumnya. Tapi pintu rumah kamu sendiri. Dan sekarang, kerasa nggak? Pintunya *manggil*."
+   ]
+  ]
+ },
+ "polisi-id": {
+  "title": "Polisi Tidur Ciptaan Pemenang Nobel",
+  "set": "simpang",
+  "music": "bright",
+  "scenes": [
+   [
+    "hook",
+    "Polisi tidur di gang rumah kamu, yang nemuin pemenang hadiah *Nobel*."
+   ],
+   [
+    "compton",
+    "Arthur Compton. Fisikawan Amerika. Nobel Fisika tahun sembilan belas dua puluh *tujuh*."
+   ],
+   [
+    "atom",
+    "Dia juga ikut proyek bom atom di Perang Dunia *Kedua*."
+   ],
+   [
+    "kampus",
+    "Terus dia jadi rektor kampus di St. Louis. Dan di sana dia punya musuh baru: mobil *ngebut*."
+   ],
+   [
+    "solusi",
+    "Mobil ngebut lewat depan gedung kampusnya. Solusi orang jenius? Bikin *gundukan*."
+   ],
+   [
+    "pasang",
+    "Tahun sembilan belas lima puluh tiga, gundukan pertamanya dipasang. Mobil terpaksa *pelan*."
+   ],
+   [
+    "nama",
+    "Orang Inggris nyebutnya sleeping policeman. Kita? Polisi *tidur*."
+   ],
+   [
+    "akhir",
+    "Jadi tiap motor kamu nge-jedug di polisi tidur, inget. Yang bikin pinggang kamu sakit itu otak *Nobel*."
+   ]
+  ]
+ },
+ "nakamura-id": {
+  "title": "Tentara Terakhir di Hutan Morotai",
+  "set": "pesisir",
+  "music": "mystery",
+  "scenes": [
+   [
+    "hook",
+    "Perang Dunia Kedua udah selesai dua puluh sembilan tahun. Tapi di hutan Maluku, masih ada satu tentara yang *jaga*."
+   ],
+   [
+    "morotai",
+    "Pulau Morotai, Maluku Utara. Tahun sembilan belas tujuh puluh *empat*."
+   ],
+   [
+    "pilot",
+    "Seorang pilot ngeliat sesuatu yang aneh dari udara: gubuk kecil di tengah *hutan*."
+   ],
+   [
+    "cari",
+    "Kedutaan Jepang minta tolong. TNI Angkatan Udara masuk hutan. Desember, mereka nemuin dia: Teruo *Nakamura*."
+   ],
+   [
+    "bertahan",
+    "Hampir tiga puluh tahun dia bertahan di hutan. Bertahun-tahun di antaranya, *sendirian*."
+   ],
+   [
+    "twist",
+    "Tapi ini plot twist-nya. Dia bukan orang Jepang. Dia orang Taiwan. Suku *Amis*."
+   ],
+   [
+    "pulang",
+    "Dia nggak dikirim ke Jepang. Dia dipulangin ke Taiwan. Di sana dia dipanggil pakai nama yang baru dia *denger*."
+   ],
+   [
+    "onoda",
+    "Bandingin sama Hiroo Onoda, yang nyerah di Filipina beberapa bulan sebelumnya. Onoda pulang disambut kayak *pahlawan*."
+   ],
+   [
+    "akhir",
+    "Nakamura? Jaga hampir tiga puluh tahun, buat negara yang nggak bawa dia *pulang*."
+   ]
+  ]
  }
 }

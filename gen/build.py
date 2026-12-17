@@ -31,7 +31,7 @@ js=f"""/* ======================================================================
   const S = {{
     ...root.STYLE.base(), id: '{sid}', lang: 'id', title: '{d['title']}',
     packs: ['bean', 'c3d'], voMode: 'continuous', vo: root.VO && root.VO['{sid}'],
-    world3d: {{ set: '{d['set']}', res: 0.667, bloom: 0.32, opts: {ns.get('OPTS','{}')} }},
+    world3d: {{ set: '{d['set']}', res: 0.667, bloom: 0.32, opts: {ns.get('OPTS','{}')}{ns.get('W3D','')} }},
     caption: {{ mode: 'swap', size: 78, y: 0.77, lead: 0.13, chunk: 2, chunkChars: 14, stroke: 0.11, weight: 800 }},
     transition: {{ type: 'cut' }}, autoWhoosh: false, fadeIn: 0, fadeOut: 0, vignette: 0.12, pacing: {{ voOffset: 0.05, cutLead: 0.08, endTail: 0.3 }}, light: null,
     hookCard: {HCJS},
