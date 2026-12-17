@@ -10,7 +10,7 @@ HELPERS = open('/home/user/uniquestory/gen/minggu_helpers.txt').read() + open('/
   const LK = { KAMU: { robe: '#2fb86a', outfit: 'tee', hair: 'mop', hairColor: '#1a1414', bottom: '#2a2a30', hat: 'helm' },
     AC: { robe: '#2a2a34', outfit: 'suit', hair: 'side', hairColor: '#d8d4cc', bottom: '#2a2a34', mustache: true, glasses: true } };
   const JX = 300, PX = JX - 24.0, PZ = 7.0, A = 115, PT = mkPT(PX, PZ, A), RY = RYA(A);
-  const kota = (W, lt, tg) => { W.preset('jkt', lt, tg); W.lanes(false, true); W.lampu({ r: 1, n: Math.max(1, 30 - Math.floor(lt)) }); rame(W, { sun: 4.4 }); W.focus(PX, PZ, 16); };
+  const kota = (W, lt, tg) => { W.preset('jkt', lt, tg); W.lanes(false, true); W.lampu({ r: 1, n: Math.max(1, 30 - Math.floor(lt)) }); W.ramai('sepi'); rame(W, { sun: 4.4 }); W.focus(PX, PZ, 16); };
   const bd = (W, key, text, p, s, o = {}) => board(W, key, text, p, s, { ...o, ry: RY });
   const kamu = (W, o, r = -0.7, d = 0, turn = 0.4) => act(W, 'kamu', LK.KAMU, PT(r, d), o, 1.55, FC(A, turn));
   const ac = (W, o, r = 0.4, d = 0.3, turn = -0.4) => act(W, 'ac', LK.AC, PT(r, d), o, 1.66, FC(A, turn));
@@ -38,9 +38,9 @@ WORLD = {
    "ac(W, { expr: lt > sc.wt('jenius') ? 'smug' : 'angry', anim: [{ t: 0, a: 'facepalm' }, { t: sc.wt('jenius'), a: 'pointUp' }, { t: t1, a: 'present' }] }, -0.8, 0.3, 0.6);"
    "bd(W, 's_gd', 'SOLUSI: GUNDUKAN 💡', PT(0.2, 1.1, 2.6), pop(sc, lt, 'gundukan'), { ...YEL, w: 2.2 });"
    "hm(W, cam, lt, sc, { who: 'ac', size: 'fs', az: A + 6 }, { who: 'ac', prop: 'gd', size: 'ws', az: A - 2 }, sc.wt('jenius'));",
- 'pasang': "kota(W, lt, tg); hump(W); const b = ride(W, 'mt', lt, 0.3, 4.5, -2.6, 2.6, -0.7, '#c8323a'); ac(W, { expr: 'laugh', anim: [{ t: 0, a: 'rubHands' }, { t: sc.wt('pelan'), a: 'thumbsUp' }] }, -0.9, 0.1, 0.5);"
+ 'pasang': "kota(W, lt, tg); hump(W); const b = ride(W, 'mt', lt, 0.3, 4.5, -2.6, 2.6, -0.7, '#c8323a'); ac(W, { expr: 'laugh', anim: [{ t: 0, a: 'rubHands' }, { t: sc.wt('pelan'), a: 'thumbsUp' }] }, -0.9, 0.6, 0.5);"
    "bd(W, 'p_53', '1953 · GUNDUKAN PERTAMA', PT(0.2, 1.2, 2.6), pop(sc, lt, 'Tahun'), { ...NAVY, w: 2.6 }); bd(W, 'p_pl', 'TERPAKSA PELAN 🐢', PT(0.2, 1.2, 2.05), pop(sc, lt, 'pelan'), { ...GRN, w: 1.9 });"
-   "hd(W, cam, lt, sc, { who: 'ac', prop: 'gd', size: 'fs', az: A + 6 }, { size: 'ws', az: A - 4 });",
+   "hd(W, cam, lt, sc, { who: 'ac', prop: 'gd', size: 'fs', az: A - 12 }, { size: 'ws', az: A - 20 });",
  'nama': "kota(W, lt, tg); hump(W); const p = PT(0.6, 0.9); W.actor('pol', { robe: '#3a4a6a', outfit: 'uniform', hat: 'bobby', hairColor: '#5a3a2a', bottom: '#2a2a34' }, p[0], p[2], { expr: 'sleepy', sit: true, anim: 'sitSlump', say: lt > sc.wt('policeman') ? 'Zzz…' : undefined }, { h: 1.6, dir: FC(A, -0.3) });"
    "kamu(W, { expr: lt > sc.wt('tidur') ? 'laugh' : 'calm', anim: [{ t: 0, a: 'idle' }, { t: sc.wt('Kita'), a: 'point' }, { t: sc.wt('tidur'), a: 'laughBig' }] }, -0.8, 0.2, 0.5);"
    "bd(W, 'n_uk', '🇬🇧 SLEEPING POLICEMAN', PT(0.1, 1.2, 2.7), pop(sc, lt, 'sleeping'), { ...NAVY, w: 2.5 }); bd(W, 'n_id', '🇮🇩 POLISI TIDUR', PT(0.1, 1.2, 2.15), pop(sc, lt, 'Polisi'), { ...RED, w: 2.0 });"
