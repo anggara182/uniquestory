@@ -2,14 +2,17 @@
 import json
 OFF = 0.3
 W = json.load(open('vo/words.json'))
-G = [(5, 'Kamu pasti pernah joget ini.', 'joget'), (4, 'Naik kuda. Gangnam Style.', 'Gangnam Style.'), (6, 'Gangnam itu kawasan elit di Seoul.', 'kawasan elit'),
-     (4, 'Lagunya nyindir gaya hidup', 'nyindir'), (4, 'orang kaya di sana.', 'orang kaya'), (6, 'Rilis Juli 2012.', 'Juli 2012.'), (2, 'Langsung meledak.', 'meledak.'),
-     (5, 'Billboard? Nyangkut di peringkat 2.', 'peringkat 2.'), (1, 'Berminggu-minggu.', 'Berminggu-minggu.'), (6, 'Sekjen PBB? Ikut joget naik kuda.', 'Sekjen PBB?'),
-     (5, 'Desember 2012,', 'Desember 2012,'), (5, 'jadi video pertama di YouTube', 'pertama'), (5, 'yang tembus 1 miliar views.', '1 miliar'),
-     (4, 'Tapi angkanya nggak berhenti.', 'nggak berhenti.'), (4, 'Naik terus... sampai mentok', 'mentok'), (6, 'di 2,14 miliar.', '2,14 miliar.'),
-     (5, 'Itu batas maksimal penghitung YouTube.', 'batas maksimal'), (3, 'Sistemnya nggak kuat.', 'nggak kuat.'), (4, 'Akhirnya YouTube terpaksa upgrade', 'upgrade'),
-     (5, 'ke 64-bit.', '64-bit.'), (2, 'Batas barunya?', ''), (2, '9 kuintiliun.', '9 kuintiliun.'), (6, 'Satu lagu, bikin YouTube ganti sistem.', 'ganti sistem.'),
-     (1, 'Kamu?', 'Kamu?'), (5, 'Ganti nada dering aja males.', 'males.')]
+G = [(6, 'Anak orang kaya dari Gangnam ini', 'orang kaya'), (5, 'disiapin buat nerusin perusahaan ayahnya.', 'perusahaan ayahnya.'),
+     (5, 'Dikirim kuliah bisnis ke Amerika.', 'kuliah bisnis'), (4, 'Satu semester, dia keluar.', 'keluar.'), (3, 'Sisa uang kuliahnya?', 'uang kuliahnya?'),
+     (3, 'Dibeliin alat musik.', 'alat musik.'), (3, 'Masuk sekolah musik,', 'sekolah musik,'), (5, 'cuma 5 kali masuk kelas.', '5 kali'),
+     (3, 'Dua-duanya nggak lulus.', 'nggak lulus.'), (5, 'Pulang ke Korea, dia debut.', 'debut.'), (3, 'Albumnya kena denda,', 'kena denda,'),
+     (3, 'dianggap nggak pantas.', 'nggak pantas.'), (3, 'Lalu wajib militer.', 'wajib militer.'), (5, 'Ketahuan sering bolos buat manggung,', 'bolos'),
+     (5, 'dia disuruh wajib militer lagi.', 'lagi.'), (2, 'Dua kali.', 'Dua kali.'), (8, '30 malam dia nyoba joget gaya binatang.', '30 malam'),
+     (3, 'Gajah, monyet, kanguru.', 'kanguru.'), (2, 'Kanguru kelambatan.', 'kelambatan.'), (2, 'Akhirnya: kuda.', 'kuda.'),
+     (5, 'Juli 2012,', 'Juli 2012,'), (4, 'umur 34,', 'umur 34,'), (2, 'lagunya rilis.', 'rilis.'), (1, 'Desember,', 'Desember,'),
+     (4, 'jadi video pertama', 'pertama'), (4, 'yang tembus 1 miliar views.', '1 miliar'), (3, 'Lalu angkanya mentok,', 'mentok,'),
+     (5, 'sampai YouTube harus ganti sistem.', 'ganti sistem.'), (3, 'Pria itu PSY.', 'PSY.'), (6, 'Dulu uang kuliahnya dibeliin alat musik.', 'alat musik.'),
+     (6, 'Sekarang satu lagunya bikin YouTube upgrade.', 'upgrade.'), (5, 'Kamu mau kisah siapa lagi?', 'siapa lagi?'), (2, 'Komen ya.', 'Komen')]
 i, cues = 0, []
 for n, txt, hi in G:
     ws = W[i:i + n]; i += n

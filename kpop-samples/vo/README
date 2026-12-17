@@ -1,10 +1,10 @@
-Versi 2 (naskah lebih padat, 105 kata)
-vo/raw/req.json         naskah + setelan (ElevenLabs eleven_v4, suara Adrianleoh c7qhpQfip2KUutIXYbRI, language id, speed 1,15)
-vo/raw/full.mp3         SATU take (endpoint with-timestamps), 47,36 s
+Versi 3 (kisah PSY, rumus "kisah tokoh": nama disembunyikan sampai akhir, 128 kata)
+vo/raw/req.json         naskah + setelan (ElevenLabs eleven_v4, suara Adrianleoh c7qhpQfip2KUutIXYbRI, language id, speed 1,05)
+vo/raw/full.mp3         SATU take (endpoint with-timestamps), 59,4 s
 vo/raw/align.json       timing per karakter dari take itu
-vo/raw/words_tight.json timing kata setelah jeda dipangkas (maks 0,16 s)
-vo/vo.wav               take dengan jeda dipangkas (45,1 s) lalu atempo ×1,25 → 36,1 s, 48 kHz mono (tidak di-commit, dibuat ulang dengan ffmpeg)
-vo/words.json           timing per kata (words_tight / 1,25)
-vo/cues.py              → halftone/vo.js + sketch/vo.js (timing kata + subtitle, waktu film = waktu VO + 0,3 s)
-vo/v1/                  take versi 1 (36,2 s, ×1,15)
+vo/raw/words_raw.json   timing per kata dari align
+vo/vo.wav               jeda > 0,3 s dipangkas (56,9 s) lalu atempo ×1,08 → 52,7 s (±2,4 kata/s), 48 kHz mono (tidak di-commit)
+vo/words.json           timing per kata setelah pangkas + tempo
+vo/cues.py              → halftone/vo.js + sketch/vo.js (waktu film = waktu VO + 0,3 s)
+vo/v1/, vo/v2/          take versi sebelumnya (fakta Gangnam Style)
 Cek ucapan: transkrip ElevenLabs Scribe cocok dengan naskah.
