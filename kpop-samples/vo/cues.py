@@ -2,11 +2,13 @@
 import json
 OFF = 0.3
 W = json.load(open('vo/words.json'))
-G = [(5, 'Kamu pasti pernah joget ini.', 'joget'), (3, 'Iya. Naik kuda.', 'Naik kuda.'), (2, 'Gangnam Style.', 'Gangnam Style.'),
-     (6, 'Rilis Juli 2012.', 'Juli 2012.'), (3, 'Lima bulan kemudian,', ''), (5, 'jadi video pertama di YouTube', 'pertama'),
-     (5, 'yang tembus 1 miliar views.', '1 miliar'), (4, 'Tapi angkanya nggak berhenti.', 'nggak berhenti.'), (4, 'Naik terus... sampai mentok.', 'mentok.'),
-     (18, '2.147.483.647', '2.147.483.647'), (6, 'Itu angka maksimal penghitung views YouTube.', 'maksimal'),
-     (4, 'Akhirnya YouTube terpaksa upgrade', 'upgrade'), (5, 'ke 64-bit.', '64-bit.'), (6, 'Satu lagu, bikin YouTube ganti sistem.', 'ganti sistem.'),
+G = [(5, 'Kamu pasti pernah joget ini.', 'joget'), (4, 'Naik kuda. Gangnam Style.', 'Gangnam Style.'), (6, 'Gangnam itu kawasan elit di Seoul.', 'kawasan elit'),
+     (4, 'Lagunya nyindir gaya hidup', 'nyindir'), (4, 'orang kaya di sana.', 'orang kaya'), (6, 'Rilis Juli 2012.', 'Juli 2012.'), (2, 'Langsung meledak.', 'meledak.'),
+     (5, 'Billboard? Nyangkut di peringkat 2.', 'peringkat 2.'), (1, 'Berminggu-minggu.', 'Berminggu-minggu.'), (6, 'Sekjen PBB? Ikut joget naik kuda.', 'Sekjen PBB?'),
+     (5, 'Desember 2012,', 'Desember 2012,'), (5, 'jadi video pertama di YouTube', 'pertama'), (5, 'yang tembus 1 miliar views.', '1 miliar'),
+     (4, 'Tapi angkanya nggak berhenti.', 'nggak berhenti.'), (4, 'Naik terus... sampai mentok', 'mentok'), (6, 'di 2,14 miliar.', '2,14 miliar.'),
+     (5, 'Itu batas maksimal penghitung YouTube.', 'batas maksimal'), (3, 'Sistemnya nggak kuat.', 'nggak kuat.'), (4, 'Akhirnya YouTube terpaksa upgrade', 'upgrade'),
+     (5, 'ke 64-bit.', '64-bit.'), (2, 'Batas barunya?', ''), (2, '9 kuintiliun.', '9 kuintiliun.'), (6, 'Satu lagu, bikin YouTube ganti sistem.', 'ganti sistem.'),
      (1, 'Kamu?', 'Kamu?'), (5, 'Ganti nada dering aja males.', 'males.')]
 i, cues = 0, []
 for n, txt, hi in G:

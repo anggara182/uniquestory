@@ -13,7 +13,7 @@ html,body{margin:0;background:#222}canvas{display:block}
 // Sample frame — Halftone Dossier, topic "Gangnam Style" (vertical 1080×1920). Pure Canvas 2D, deterministic.
 const W = 1080, H = 1920, TAU = Math.PI * 2;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const C = { paper: '#F3E8CF', paper2: '#E9D9B6', navy: '#1B2147', cobalt: '#2B4FD8', pink: '#F0418C', yel: '#FFD23A', red: '#E0362C', cream: '#FFF6E0', sky: '#8FD3F0', skin: '#F6C9A0' };
+const C = { mint: '#7ED9A6', grey: '#B9B4A8', paper: '#F3E8CF', paper2: '#E9D9B6', navy: '#1B2147', cobalt: '#2B4FD8', pink: '#F0418C', yel: '#FFD23A', red: '#E0362C', cream: '#FFF6E0', sky: '#8FD3F0', skin: '#F6C9A0' };
 let S = 7; const rnd = () => { S = S + 0x6D2B79F5 | 0; let t = Math.imul(S ^ S >>> 15, 1 | S); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
@@ -71,6 +71,8 @@ function stamp(str, sub, x, y, size, col, rot) {
 }
 // ---------- the dancer (generic cartoon, not a likeness) — thick outlines, glossy shades ----------
 const OL = 8;
+let DS = { jacket: '#8FD3F0', lapel: '#6DB7DA', hair: '#1A1A22', shades: true };
+const DS_OPPA = DS, DS_DIPLO = { jacket: '#3A3F5C', lapel: '#2A2E48', hair: '#D8D8D8', shades: false };
 function shape(path, fill) { ctx.fillStyle = fill; ctx.fill(path); ctx.lineWidth = OL; ctx.strokeStyle = C.navy; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(path); }
 function P(cmds) { const p = new Path2D(cmds); return p; }
 function dancer(cx, fy, k, flip = 1) {
@@ -82,17 +84,17 @@ function dancer(cx, fy, k, flip = 1) {
   shape(P('M20,-320 C70,-260 120,-230 150,-200 L120,-120 L170,-104 L190,-200 C170,-250 110,-300 60,-345 Z'), C.navy);
   shape(P('M108,-130 C110,-150 150,-150 196,-128 L200,-100 C170,-90 108,-96 108,-130 Z'), '#111');
   // jacket (pale sky blue tux) + tails
-  shape(P('M-95,-600 C-130,-520 -130,-400 -110,-310 L-70,-290 L0,-330 L70,-290 L110,-310 C130,-400 130,-520 95,-600 C50,-625 -50,-625 -95,-600 Z'), C.sky);
+  shape(P('M-95,-600 C-130,-520 -130,-400 -110,-310 L-70,-290 L0,-330 L70,-290 L110,-310 C130,-400 130,-520 95,-600 C50,-625 -50,-625 -95,-600 Z'), DS.jacket);
   // shirt + lapels
   shape(P('M-38,-612 L0,-470 L38,-612 Z'), C.cream);
-  shape(P('M-40,-612 L-6,-470 L-58,-520 L-74,-600 Z'), '#6DB7DA');
-  shape(P('M40,-612 L6,-470 L58,-520 L74,-600 Z'), '#6DB7DA');
+  shape(P('M-40,-612 L-6,-470 L-58,-520 L-74,-600 Z'), DS.lapel);
+  shape(P('M40,-612 L6,-470 L58,-520 L74,-600 Z'), DS.lapel);
   ctx.fillStyle = C.navy; [[-.0, -440], [0, -395]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); });
   // bow tie
   shape(P('M0,-600 L-40,-622 L-40,-580 Z M0,-600 L40,-622 L40,-580 Z'), '#111');
   // arms: both forward, wrists crossed in front of the chest (holding invisible reins)
-  shape(P('M-92,-585 C-150,-540 -130,-470 -60,-455 L40,-470 L36,-505 L-50,-498 C-70,-505 -70,-540 -60,-560 Z'), C.sky);
-  shape(P('M92,-585 C150,-540 130,-470 60,-455 L-40,-478 L-36,-512 L50,-498 C70,-505 70,-540 60,-560 Z'), C.sky);
+  shape(P('M-92,-585 C-150,-540 -130,-470 -60,-455 L40,-470 L36,-505 L-50,-498 C-70,-505 -70,-540 -60,-560 Z'), DS.jacket);
+  shape(P('M92,-585 C150,-540 130,-470 60,-455 L-40,-478 L-36,-512 L50,-498 C70,-505 70,-540 60,-560 Z'), DS.jacket);
   // white gloves / hands
   shape(P('M30,-512 C60,-520 80,-498 70,-476 C60,-458 30,-460 26,-480 Z'), C.cream);
   shape(P('M-30,-520 C-60,-528 -80,-506 -70,-484 C-60,-466 -30,-468 -26,-488 Z'), C.cream);
@@ -102,10 +104,14 @@ function dancer(cx, fy, k, flip = 1) {
   // ears
   shape(P('M-92,-735 C-118,-740 -118,-695 -90,-690 Z'), C.skin); shape(P('M92,-735 C118,-740 118,-695 90,-690 Z'), C.skin);
   // hair: tall slick quiff
-  shape(P('M-96,-760 C-110,-840 -60,-890 10,-885 C70,-905 120,-870 110,-820 C118,-790 104,-765 94,-755 C80,-800 40,-815 -10,-805 C-50,-800 -80,-790 -96,-760 Z'), '#1A1A22');
+  shape(P('M-96,-760 C-110,-840 -60,-890 10,-885 C70,-905 120,-870 110,-820 C118,-790 104,-765 94,-755 C80,-800 40,-815 -10,-805 C-50,-800 -80,-790 -96,-760 Z'), DS.hair);
   ctx.strokeStyle = '#5A6080'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-30, -860); ctx.quadraticCurveTo(30, -875, 80, -850); ctx.stroke();
   // big round black shades with gloss
-  for (const sx of [-1, 1]) {
+  if (!DS.shades) {   // a different, original character: round clear glasses, dot eyes
+    for (const sx of [-1, 1]) { const p = new Path2D(); p.ellipse(sx * 40, -735, 30, 26, 0, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill(p); ctx.lineWidth = 6; ctx.strokeStyle = C.navy; ctx.stroke(p);
+      ctx.fillStyle = C.navy; ctx.beginPath(); ctx.arc(sx * 40, -733, 7, 0, TAU); ctx.fill(); }
+  }
+  if (DS.shades) for (const sx of [-1, 1]) {
     const p = new Path2D(); p.ellipse(sx * 44, -735, 42, 34, 0, 0, TAU); shape(p, '#111');
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(sx * 44 - 14, -748, 11, 7, -.5, 0, TAU); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(sx * 44 + 16, -720, 5, 0, TAU); ctx.fill();
@@ -126,140 +132,260 @@ function burst(x, y, r, n, fill, rot) {
   p.closePath(); ctx.fillStyle = fill; ctx.fill(p); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.lineJoin = 'round'; ctx.stroke(p);
 }
 
-// ---------- timeline: every beat sits on a VO word (vo.js, wt = word start in film time) ----------
+// ================= scenes: ~15 short beats, each cut lands on a VO word; whip-pan transitions =================
 window.DUR = window.VODUR;
-const BEAT = 0.5, eo = x => 1 - Math.pow(1 - clamp(x), 3), eob = x => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-const T_DANCE = 0.15, T_NK = wt('Naik'), T_G = wt('Gangnam'), T_S = wt('Style'), T_RIL = wt('Rilis'), T_BIL = wt('satu'), T_CARD = wt('Tapi'), T_CNT0 = wt('Naik', 2), T_OVER = wt('mentok'),
-  T_D = [wt('Dua'), wt('seratus'), wt('empat', 2), wt('enam')], T_MAX = wt('maksimal'), T_FLIP = wt('upgrade'), T_UP = wt('bit'), T_KAMU = wt('Kamu', 2), T_MALES = wt('males');
-const CHIPS = [[0, 'BAB 1 · VIRAL'], [wt('Lima'), 'BAB 2 · REKOR'], [T_CARD, 'BAB 3 · MENTOK'], [wt('Akhirnya'), 'BAB 4 · UPGRADE'], [wt('Satu'), 'EPILOG']];
-const SLAMS = [[T_G, 14], [T_S, 18], [T_BIL, 10], [T_OVER, 22], [T_UP, 10], [T_MALES, 12]];
+const BEAT = 0.5, eo = x => 1 - Math.pow(1 - clamp(x), 3), eob = x => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); }, eio = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 let PAPERC = null;
-function paper() {
-  if (!PAPERC) { paperRaw(); PAPERC = document.createElement('canvas'); PAPERC.width = W; PAPERC.height = H; PAPERC.getContext('2d').drawImage(cv, 0, 0); }
-  ctx.drawImage(PAPERC, 0, 0);
-}
+function paper() { if (!PAPERC) { paperRaw(); PAPERC = document.createElement('canvas'); PAPERC.width = W; PAPERC.height = H; PAPERC.getContext('2d').drawImage(cv, 0, 0); } ctx.drawImage(PAPERC, 0, 0); }
 function pop(t, t0, d = 0.25) { return t < t0 ? 0 : eob((t - t0) / d); }
 function slamK(t, t0, d = 0.18) { const p = clamp((t - t0) / d); return { a: t < t0 ? 0 : Math.min(1, p * 3), k: 1 + 1.6 * (1 - eo(p)) }; }
-function phone(x, y, rot, k) {   // gag: the viewer's phone, ringtone still on default
+function slamStamp(t, t0, str, sub, x, y, size, col, rot) { const s = slamK(t, t0); if (!s.a) return; ctx.save(); ctx.globalAlpha = s.a; ctx.translate(x, y); ctx.scale(s.k, s.k); stamp(str, sub, 0, 0, size, col, rot); ctx.restore(); }
+function slamSlab(t, t0, str, x, y, size, col, sh, rot = -.05, font = 'AB') { const s = slamK(t, t0); if (!s.a) return; ctx.save(); ctx.globalAlpha = s.a; ctx.translate(x, y); ctx.scale(s.k, s.k); slab(str, 0, 0, size, col, sh, rot, font, Math.round(size / 20)); ctx.restore(); }
+function dots(col, step, ang, dens, op = 'multiply') { ctx.save(); ctx.globalCompositeOperation = op; halftone(col, step, ang, dens); ctx.restore(); }
+function bgPaper() { paper(); }
+function bgColor(col, dotCol, dens, op = 'multiply') { ctx.fillStyle = col; ctx.fillRect(-60, -60, W + 120, H + 120); ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = .55; ctx.drawImage(PAPERC, 0, 0); ctx.restore(); if (dotCol) dots(dotCol, 24, .26, dens, op); }
+const radial = (cx, cy, r, k = 1.1) => (x, y) => clamp(k - Math.hypot(x - cx, y - cy) / r);
+function hopOf(t, t0 = 0, stop = 1e9) { const tq = Math.floor(Math.min(t, stop) * 12) / 12, bt = tq - t0; if (bt < 0) return { hop: 0, flip: 1 }; const ph = (bt % BEAT) / BEAT, b = Math.floor(bt / BEAT); return { hop: t >= stop ? 0 : Math.sin(Math.PI * Math.floor(ph * 6) / 6), flip: b % 2 ? -1 : 1 }; }
+function drawDancer(t, x, fy, k, ds = DS_OPPA, t0 = 0, stop = 1e9) {
+  const { hop, flip } = hopOf(t, t0, stop); DS = ds;
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(27,33,71,.3)'; ctx.beginPath(); ctx.ellipse(x, fy + 2, 230 * k * (1 - hop * .25), 26 * k, 0, 0, TAU); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(x, fy - hop * 46 * k); ctx.rotate(flip * .03 * hop); ctx.translate(-x, -fy); dancer(x, fy, k, flip); ctx.restore(); DS = DS_OPPA;
+}
+function card(x, y, w, h, fill = C.cream, r = 26, sh = 12) { ctx.fillStyle = C.navy; rrect(x + sh, y + sh, w, h, r); ctx.fill(); ctx.fillStyle = fill; rrect(x, y, w, h, r); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.stroke(); }
+function txt(s, x, y, size, col, font = 'AB', align = 'center', weight = '') { ctx.font = `${weight}${size}px ${font}`; ctx.fillStyle = col; ctx.textAlign = align; ctx.fillText(s, x, y); ctx.textAlign = 'left'; }
+function confetti(t, t0, n = 60) { const cols = [C.pink, C.yel, C.cobalt, C.mint]; const tq = Math.floor(t * 12) / 12; for (let i = 0; i < n; i++) { const y = -60 + (tq - t0) * (300 + hash(i, 4) * 400) + hash(i, 5) * 400 - 400, x = hash(i, 3) * W + Math.sin(tq * 3 + i) * 20; if (y < -30 || y > H) continue; ctx.fillStyle = cols[i % 4]; ctx.beginPath(); ctx.arc(x, y, 9 + hash(i, 6) * 12, 0, TAU); ctx.fill(); } }
+function building(x, y, w, h, fill, seed) {
+  ctx.fillStyle = fill; ctx.fillRect(x, y - h, w, h); ctx.lineWidth = 6; ctx.strokeStyle = C.navy; ctx.strokeRect(x, y - h, w, h);
+  for (let wy = y - h + 24; wy < y - 30; wy += 46) for (let wx = x + 18; wx < x + w - 30; wx += 40) { ctx.fillStyle = hash(wx + seed, wy) > .45 ? C.yel : C.navy; ctx.fillRect(wx, wy, 18, 24); }
+}
+function bill(x, y, rot, k = 1) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k); ctx.fillStyle = C.mint; rrect(-90, -45, 180, 90, 8); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.navy; ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 28, 0, TAU); ctx.stroke(); txt('₩', 0, 14, 40, C.navy, 'JM', 'center', '800 '); ctx.restore(); }
+function diamond(x, y, k) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); const p = P('M-90,-40 L-50,-90 L50,-90 L90,-40 L0,90 Z'); shape(p, '#9FE8F5'); ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-90, -40); ctx.lineTo(90, -40); ctx.moveTo(-30, -90); ctx.lineTo(-40, -40); ctx.lineTo(0, 90); ctx.lineTo(40, -40); ctx.lineTo(30, -90); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-40, -62, 14, 7, -.5, 0, TAU); ctx.fill(); ctx.restore(); }
+function crown(x, y, k) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); shape(P('M-80,30 L-90,-50 L-45,-10 L0,-70 L45,-10 L90,-50 L80,30 Z'), C.yel); ctx.fillStyle = C.pink; [-45, 0, 45].forEach(cx => { ctx.beginPath(); ctx.arc(cx, 8, 10, 0, TAU); ctx.fill(); }); ctx.restore(); }
+function server(x, y, k, t, panic) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  card(-170, -260, 340, 520, '#C9CDD8', 24, 14);
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = '#8D93A6'; rrect(-140, -220 + i * 120, 280, 90, 10); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.navy; ctx.stroke();
+    for (let j = 0; j < 3; j++) { ctx.fillStyle = panic ? (Math.floor(t * 8 + i + j) % 2 ? C.red : '#5a0d0d') : (Math.floor(t * 4 + i * 2 + j) % 3 ? C.mint : '#2c5a3e'); ctx.beginPath(); ctx.arc(70 + j * 24, -175 + i * 120, 8, 0, TAU); ctx.fill(); } }
+  // face
+  ctx.fillStyle = C.cream; [-60, 0].forEach(ex => { ctx.beginPath(); ctx.ellipse(ex - 20, -170 + 120, 22, panic ? 26 : 20, 0, 0, TAU); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.navy; ctx.stroke(); ctx.fillStyle = C.navy; ctx.beginPath(); ctx.arc(ex - 20 + (panic ? Math.sin(t * 30) * 4 : 0), -166 + 120, 8, 0, TAU); ctx.fill(); ctx.fillStyle = C.cream; });
+  ctx.strokeStyle = C.navy; ctx.lineWidth = 6; ctx.beginPath(); if (panic) { ctx.moveTo(-90, 20); for (let i = 0; i <= 6; i++) ctx.lineTo(-90 + i * 15, 20 + (i % 2 ? -10 : 10)); } else { ctx.moveTo(-80, 10); ctx.quadraticCurveTo(-50, 30, -20, 10); } ctx.stroke();
+  if (panic) for (let i = 0; i < 3; i++) { const d = ((t * 1.6 + i / 3) % 1); ctx.fillStyle = '#9FE8F5'; ctx.globalAlpha = 1 - d; ctx.beginPath(); ctx.ellipse(150 + i * 20, -260 + d * 200, 10, 16, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+  ctx.restore();
+}
+function smoke(x, y, t, n = 7) { const tq = Math.floor(t * 12) / 12; for (let i = 0; i < n; i++) { const d = (tq * .7 + i / n) % 1; ctx.fillStyle = `rgba(90,90,100,${.75 * (1 - d)})`; ctx.beginPath(); ctx.arc(x + Math.sin(i * 2.3 + d * 3) * 60 * d, y - d * 420, 40 + d * 90, 0, TAU); ctx.fill(); } }
+
+// ---------- scene timing (cuts on words) ----------
+const SC = [
+  ['hook', wt('Kamu')], ['title', wt('Naik')], ['seoul', wt('Gangnam', 2)], ['rich', wt('Lagunya')], ['calendar', wt('Rilis')], ['chart', wt('Billboard')],
+  ['un', wt('Sekjen')], ['video', wt('Desember')], ['graph', wt('Tapi')], ['wall', wt('mentok')], ['server', wt('Itu')], ['upgrade', wt('Akhirnya')],
+  ['bignum', wt('Batas')], ['finale', wt('Satu')], ['phone', wt('Kamu', 2)]].map(([n, t], i) => ({ n, t: i ? t : 0 }));
+const TR = 0.2;   // whip transition length
+const DRAW = {
+  hook(t, lt) {
+    bgColor(C.pink, C.yel, radial(540, 1100, 650));
+    drawDancer(t, 540, 2500, 2.3, DS_OPPA, 0);
+    if (Math.floor(t * 6) % 2) speedLines(540, 900);
+    const k = pop(t, .9, .25); if (k > 0) { ctx.save(); ctx.translate(840, 560); ctx.rotate(.15); ctx.scale(k, k); burst(0, 0, 120, 10, C.yel, .2); txt('?!', 0, 30, 90, C.navy, 'BF'); ctx.restore(); }
+  },
+  title(t, lt, t0) {
+    bgPaper(); dots(C.pink, 24, .26, radial(540, 1050, 520 * (1 + .06 * Math.exp(-((t % BEAT) / BEAT) * 6))));
+    drawDancer(t, 560, 1560, .95, DS_OPPA, t0);
+    slamSlab(t, wt('Gangnam'), 'GANGNAM', 535, 420, 168, C.navy, C.pink);
+    slamSlab(t, wt('Style'), 'STYLE', 520, 630, 236, C.pink, C.cobalt);
+    const k = pop(t, t0, .25); if (k > 0) { ctx.save(); ctx.translate(200, 900); ctx.scale(k, k); burst(0, 0, 130, 12, C.yel, .1 + Math.sin(t * 9) * .05); txt('NAIK', 0, -6, 44, C.navy, 'BF'); txt('KUDA!', 0, 38, 44, C.navy, 'BF'); ctx.restore(); }
+  },
+  seoul(t, lt, t0) {
+    bgColor('#BFE3F5', C.cobalt, (x, y) => clamp((y - 1150) / 500) * .5);
+    slamSlab(t, t0 + .05, 'SEOUL', 540, 360, 190, C.navy, C.pink, -.04);
+    ctx.fillStyle = '#5BA7E0'; ctx.fillRect(-60, 1430, W + 120, 170); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.beginPath(); ctx.moveTo(-60, 1430); ctx.lineTo(W + 60, 1430); ctx.moveTo(-60, 1600); ctx.lineTo(W + 60, 1600); ctx.stroke();
+    for (let i = 0; i < 6; i++) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 5; const x = ((i * 190 + t * 60) % 1200) - 60; ctx.beginPath(); ctx.moveTo(x, 1500 + (i % 2) * 40); ctx.lineTo(x + 70, 1500 + (i % 2) * 40); ctx.stroke(); }
+    txt('SUNGAI HAN', 180, 1580, 30, C.cream, 'JM', 'center', '800 ');
+    const B = [[30, 520, C.cream], [180, 700, C.pink], [330, 860, C.yel], [500, 640, C.cream], [640, 980, C.mint], [800, 720, C.pink], [930, 600, C.cream]];
+    B.forEach(([x, h, f], i) => { const k = eob((lt - i * .03) / .3); building(x, 1430, 140, h * k, f, i); });
+    // the pin drops on Gangnam (south of the river: it lands on the near bank)
+    const d = eob((lt - .25) / .3); if (lt > .25) { ctx.save(); ctx.translate(710, 1590 - 600 * (1 - d)); shape(P('M0,0 C-60,-90 -90,-130 -90,-180 C-90,-240 -50,-280 0,-280 C50,-280 90,-240 90,-180 C90,-130 60,-90 0,0 Z'), C.red); ctx.fillStyle = C.cream; ctx.beginPath(); ctx.arc(0, -185, 36, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = C.navy; rrect(520, 1612, 390, 74, 37); ctx.fill(); txt('GANGNAM', 715, 1664, 46, C.yel, 'JM', 'center', '800 '); }
+    slamStamp(t, wt('elit'), 'KAWASAN ELIT', null, 330, 1110, 58, C.red, -.12);
+  },
+  rich(t, lt, t0) {
+    bgColor(C.yel, C.pink, radial(540, 1000, 700, .9));
+    for (let i = 0; i < 14; i++) { const y = ((lt * (420 + hash(i, 1) * 300) + hash(i, 2) * 1900) % 2100) - 150; bill(hash(i, 3) * W, y, lt * (hash(i, 4) - .5) * 4 + i, .9); }
+    diamond(260, 1180, 1.2 + .05 * Math.sin(t * 6));
+    drawDancer(t, 640, 1540, .8, DS_OPPA, t0);
+    crown(640, 1540 - 900 * .8 - 20 - hopOf(t, t0).hop * 46 * .8, .9);
+    slamStamp(t, wt('nyindir'), 'SINDIRAN!', null, 540, 520, 96, C.red, -.1);
+    slamStamp(t, wt('orang'), 'GAYA HIDUP', 'ORANG KAYA GANGNAM', 330, 760, 54, C.navy, .1);
+  },
+  calendar(t, lt, t0) {
+    const boom = wt('meledak'), bk = t >= boom;
+    bgPaper(); dots(bk ? C.red : C.cobalt, 24, .26, bk ? radial(540, 1000, 900 * eo((t - boom) / .3)) : radial(540, 1000, 600, .7));
+    const sh = bk && t - boom < .4 ? Math.sin(t * 90) * 14 : 0;
+    ctx.save(); ctx.translate(540 + sh, 980); ctx.rotate(-.05 + (bk ? .08 * eo((t - boom) / .2) : 0)); const k = eob(lt / .3); ctx.scale(k, k);
+    card(-330, -400, 660, 760, C.cream, 30, 16); ctx.fillStyle = C.pink; rrect(-330, -400, 660, 170, [30, 30, 0, 0]); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.stroke();
+    for (const rx of [-200, 0, 200]) { ctx.fillStyle = C.navy; rrect(rx - 14, -440, 28, 80, 14); ctx.fill(); }
+    txt('JULI', 0, -275, 110, C.cream); txt('2012', 0, 40, 230, C.navy);
+    for (let i = 0; i < 21; i++) { const cx = -260 + (i % 7) * 87, cy = 140 + Math.floor(i / 7) * 70; ctx.lineWidth = 4; ctx.strokeRect(cx, cy, 66, 52); }
+    ctx.lineWidth = 9; ctx.strokeStyle = C.red; ctx.beginPath(); ctx.arc(-260 + 1 * 87 + 33, 140 + 2 * 70 + 26, 44, 0, TAU); ctx.stroke();   // 15 July circled
+    ctx.restore();
+    if (bk) { const s = eob((t - boom) / .25); ctx.save(); ctx.translate(560, 560); ctx.scale(s, s); burst(0, 0, 260, 14, C.yel, .2); burst(0, 0, 170, 10, C.pink, .5); txt('BOOM!', 0, 40, 120, C.navy, 'BF'); ctx.restore(); }
+  },
+  chart(t, lt, t0) {
+    bgColor(C.navy, C.cobalt, radial(540, 900, 900, .8), 'source-over');
+    ctx.save(); ctx.translate(540, 960); const k = eob(lt / .3); ctx.scale(k, k);
+    card(-430, -560, 860, 1060, C.cream);
+    txt('TANGGA LAGU AS', 0, -470, 50, C.navy, 'JM', 'center', '800 ');
+    const wob = Math.max(0, Math.sin(t * 7)) * -26;
+    const rows = [['#1', '? ? ?', C.grey, 0], ['#2', 'GANGNAM STYLE', C.pink, wob], ['#3', '. . .', C.paper2, 0], ['#4', '. . .', C.paper2, 0]];
+    rows.forEach(([n, s, f, dy], i) => { const y = -400 + i * 210 + dy; ctx.fillStyle = f; rrect(-380, y, 760, 170, 20); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.navy; ctx.stroke(); txt(n, -300, y + 115, 90, C.navy); txt(s, 90, y + 110, i === 1 ? 54 : 56, i === 1 ? C.cream : C.navy, 'AB'); });
+    // the up arrow bumping into #1
+    ctx.save(); ctx.translate(330, -180 + wob); shape(P('M-30,40 L-30,-10 L-60,-10 L0,-80 L60,-10 L30,-10 L30,40 Z'), C.yel); ctx.restore();
+    ctx.restore();
+    slamStamp(t, wt('Berminggu'), 'MASIH #2', 'BERMINGGU-MINGGU', 700, 1560, 80, C.red, -.12);
+  },
+  un(t, lt, t0) {
+    bgColor('#CFE6F7', C.cobalt, (x, y) => clamp((y - 1300) / 500) * .7);
+    card(140, 300, 800, 220, C.cobalt, 30, 14); txt('MARKAS PBB', 540, 445, 92, C.cream);
+    ctx.fillStyle = '#7A5634'; rrect(60, 1540, 960, 60, 10); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.navy; ctx.stroke();
+    drawDancer(t, 330, 1540, .82, DS_DIPLO, t0); drawDancer(t, 770, 1540, .82, DS_OPPA, t0);
+    txt('SEKJEN PBB', 330, 1660, 44, C.navy, 'JM', 'center', '800 ');
+    slamStamp(t, wt('Ikut'), 'IKUT JOGET!', null, 540, 640, 84, C.red, .06);
+  },
+  video(t, lt, t0) {
+    bgColor('#FFE8A0', C.pink, radial(540, 960, 800, .7));
+    ctx.save(); ctx.translate(540, 820); const k = eob(lt / .3); ctx.scale(k, k);
+    card(-440, -330, 880, 600, '#22263F');
+    ctx.save(); ctx.beginPath(); ctx.rect(-430, -320, 860, 500); ctx.clip(); ctx.fillStyle = C.pink; ctx.fillRect(-430, -320, 860, 500); halftoneLocal(); drawDancer(t, 0, 420, .62, DS_OPPA, t0); ctx.restore();
+    ctx.fillStyle = '#555'; ctx.fillRect(-400, 210, 800, 16); ctx.fillStyle = C.red; ctx.fillRect(-400, 210, 800 * clamp(lt / 2.2), 16); ctx.beginPath(); ctx.arc(-400 + 800 * clamp(lt / 2.2), 218, 18, 0, TAU); ctx.fill();
+    ctx.restore();
+    const n = Math.round(1e9 * eo((t - t0) / Math.max(.3, wt('miliar') - t0)));
+    card(110, 1200, 860, 190, C.cream); txt(fmt(Math.min(n, 1e9)), 540, 1325, 96, C.navy, 'JM', 'center', '800 '); txt('VIEWS', 540, 1375, 30, C.pink, 'JM', 'center', '800 ');
+    slamStamp(t, wt('satu'), '1 MILIAR', 'VIDEO PERTAMA · 21.12.2012', 560, 1560, 74, C.cobalt, -.08);
+  },
+  graph(t, lt, t0) {
+    bgPaper();
+    ctx.strokeStyle = 'rgba(27,33,71,.15)'; ctx.lineWidth = 3; for (let x = 120; x < W; x += 90) { ctx.beginPath(); ctx.moveTo(x, 300); ctx.lineTo(x, 1600); ctx.stroke(); } for (let y = 300; y < 1600; y += 90) { ctx.beginPath(); ctx.moveTo(120, y); ctx.lineTo(1000, y); ctx.stroke(); }
+    ctx.strokeStyle = C.navy; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(120, 280); ctx.lineTo(120, 1600); ctx.lineTo(1010, 1600); ctx.stroke();
+    ['1 M', '1,5 M', '2 M'].forEach((s, i) => txt(s, 110, 1300 - i * 380, 34, C.navy, 'JM', 'right', '800 '));
+    const p = clamp(lt / 1.6), pts = []; for (let i = 0; i <= 60 * p; i++) { const u = i / 60; pts.push([140 + u * 800, 1560 - Math.pow(u, 1.6) * 980 - Math.sin(u * 20) * 20 * (1 - u)]); }
+    if (pts.length > 1) { ctx.strokeStyle = C.pink; ctx.lineWidth = 16; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+      const [x, y] = pts[pts.length - 1]; ctx.save(); ctx.translate(x, y); ctx.rotate(-1.0); shape(P('M-30,-70 C-30,-120 0,-150 0,-150 C0,-150 30,-120 30,-70 L30,20 L-30,20 Z'), C.cream); ctx.fillStyle = C.red; ctx.beginPath(); ctx.arc(0, -70, 12, 0, TAU); ctx.fill();
+        if (Math.floor(t * 12) % 2) shape(P('M-22,24 L0,90 L22,24 Z'), C.yel); ctx.restore(); }
+    slamSlab(t, wt('Naik', 2), 'NAIK TERUS', 560, 420, 120, C.navy, C.yel, -.05);
+  },
+  wall(t, lt, t0) {
+    bgColor('#FFD6CF', C.red, radial(540, 900, 900, .85));
+    ctx.fillStyle = C.navy; ctx.fillRect(-60, 560, W + 120, 70); txt('BATAS 32-BIT', 540, 612, 46, C.yel, 'JM', 'center', '800 ');
+    ctx.strokeStyle = C.navy; ctx.lineWidth = 6; if (lt > .4) { ctx.beginPath(); ctx.moveTo(400, 630); ctx.lineTo(440, 700); ctx.lineTo(420, 760); ctx.moveTo(640, 630); ctx.lineTo(610, 720); ctx.lineTo(660, 790); ctx.stroke(); }
+    const up = eo(lt / .4), y = 1250 - 480 * up + (lt > .4 ? Math.sin(t * 60) * 8 * Math.exp(-(lt - .4) * 5) : 0);
+    ctx.save(); ctx.translate(540, y); card(-480, -120, 960, 240, lt > .4 && Math.floor(t * 10) % 2 ? '#FFE3DE' : C.cream);
+    const n = Math.min(2147483647, Math.round(2e9 + 147483647 * eo(lt / .4))); txt(fmt(n), 0, 50, 116, lt > .4 ? C.red : C.navy, 'JM', 'center', '800 '); ctx.restore();
+    slamStamp(t, t0 + .4, 'OVERFLOW!', null, 560, 1380, 110, C.red, -.1);
+    slamSlab(t, wt('dua', 6), '2,14 MILIAR', 540, 1650, 120, C.navy, C.pink, -.03);
+  },
+  server(t, lt, t0) {
+    const panic = t >= wt('Sistemnya');
+    bgColor(C.navy, panic ? C.red : C.cobalt, radial(540, 1000, 900, .8), 'source-over');
+    if (panic) smoke(540, 700, t);
+    server(540 + (panic ? Math.sin(t * 50) * 6 : 0), 1060, 1.35, t, panic);
+    slamSlab(t, wt('maksimal'), 'MAKSIMAL', 540, 400, 150, C.cream, C.pink, -.04);
+    slamStamp(t, wt('nggak', 2), 'ERROR', 'SISTEM NGGAK KUAT', 540, 1600, 100, C.red, .08);
+  },
+  upgrade(t, lt, t0) {
+    bgColor('#D6F5E3', C.mint, radial(540, 960, 800, .9));
+    slamSlab(t, t0 + .05, 'UPGRADE', 540, 440, 170, C.navy, C.mint, -.04);
+    card(90, 800, 900, 300, C.cream);
+    const p = clamp((t - wt('upgrade')) / Math.max(.3, wt('bit') - wt('upgrade')));
+    ctx.fillStyle = '#ddd'; rrect(140, 960, 800, 70, 35); ctx.fill(); ctx.fillStyle = C.mint; if (p > 0) { rrect(140, 960, 800 * p, 70, 35); ctx.fill(); } ctx.lineWidth = 6; ctx.strokeStyle = C.navy; rrect(140, 960, 800, 70, 35); ctx.stroke();
+    txt(`${Math.round(p * 100)}%`, 540, 1009, 44, C.navy, 'JM', 'center', '800 ');
+    txt('32-BIT', 260, 910, 60, p >= 1 ? C.grey : C.navy); txt('▶', 540, 905, 60, C.navy, 'JM'); txt('64-BIT', 820, 910, 60, p >= 1 ? C.cobalt : C.grey);
+    if (p >= 1) { ctx.strokeStyle = C.red; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(150, 890); ctx.lineTo(370, 880); ctx.stroke(); }
+    slamStamp(t, wt('bit'), 'BERES!', '64-BIT · DES 2014', 560, 1400, 100, C.cobalt, -.1);
+  },
+  bignum(t, lt, t0) {
+    bgColor(C.cobalt, C.yel, radial(540, 1000, 900, .6), 'source-over');
+    const L = ['9.223.372.', '036.854.', '775.807'], per = .12; let k = 0;
+    L.forEach((s, r) => { let out = ''; for (const ch of s) { if (lt > k * per * .5) out += ch; k++; } slab(out, 540, 620 + r * 230, 170, C.cream, C.navy, -.03, 'AB', 9); });
+    txt('VIEWS', 540, 1300, 60, C.yel, 'JM', 'center', '800 ');
+    slamSlab(t, wt('Sembilan'), '9 KUINTILIUN', 540, 1560, 130, C.yel, C.pink, -.06);
+    slamSlab(t, t0, 'BATAS BARU:', 540, 380, 90, C.yel, C.navy, -.03, 'JM');
+  },
+  finale(t, lt, t0) {
+    bgPaper(); dots(C.pink, 24, .26, radial(540, 900, 600));
+    server(330, 1400, .75, t, false); server(750, 1400, .75, t, false); server(540, 1050, .75, t, false);
+    drawDancer(t, 540, 860, .52, DS_OPPA, t0); crown(540, 860 - 470 - hopOf(t, t0).hop * 24, .6);
+    confetti(t, t0);
+    slamSlab(t, t0 + .05, '1 LAGU', 540, 330, 170, C.pink, C.navy, -.05);
+    slamStamp(t, wt('ganti', 1), 'GANTI SISTEM', null, 540, 1720, 80, C.cobalt, .06);
+  },
+  phone(t, lt, t0) {
+    bgColor(C.yel, C.pink, radial(540, 1000, 800, .8));
+    drawDancer(t, 250, 1650, .55, DS_OPPA, 0, t0); txt('?!', 300, 1050, 90, C.navy, 'BF');
+    const k = eob(lt / .3); phone(620, 1100 + (1 - k) * 900, -.08, 1.9);
+    slamStamp(t, wt('males'), 'MALES', null, 620, 1230, 130, C.red, -.18);
+    slamSlab(t, t0, 'KAMU?', 540, 420, 200, C.navy, C.pink, -.06);
+  },
+};
+let _hl = null;
+function halftoneLocal() { dots(C.navy, 22, .3, (x, y) => .25); }
+function phone(x, y, rot, k) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(k, k);
   ctx.fillStyle = C.navy; rrect(-95 + 10, -160 + 10, 190, 320, 30); ctx.fill();
-  ctx.fillStyle = '#2A2F5A'; rrect(-95, -160, 190, 320, 30); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.stroke();
+  ctx.fillStyle = '#2A2F5A'; rrect(-95, -160, 190, 320, 30); ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = C.navy; ctx.stroke();
   ctx.fillStyle = C.cream; rrect(-78, -130, 156, 250, 12); ctx.fill();
-  ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.font = '800 22px JM'; ctx.fillText('NADA DERING', 0, -80);
-  ctx.fillStyle = C.pink; rrect(-66, -56, 132, 54, 10); ctx.fill(); ctx.fillStyle = C.cream; ctx.font = '800 26px JM'; ctx.fillText('DEFAULT', 0, -20);
-  ctx.fillStyle = C.navy; ctx.font = '800 20px JM'; ctx.fillText('sejak 2012', 0, 30);
+  txt('NADA DERING', 0, -80, 20, C.navy, 'JM', 'center', '800 ');
+  ctx.fillStyle = C.pink; rrect(-66, -56, 132, 54, 10); ctx.fill(); txt('DEFAULT', 0, -20, 24, C.cream, 'JM', 'center', '800 ');
+  txt('sejak 2012', 0, 30, 20, C.navy, 'JM', 'center', '800 ');
   ctx.beginPath(); ctx.arc(0, 140, 10, 0, TAU); ctx.fillStyle = C.cream; ctx.fill();
   ctx.restore();
 }
 function caption(t) {
   const c = window.CUES.filter(c => t >= c.t0).pop(); if (!c || t > c.t1) return;
-  const pk = .9 + .1 * pop(t, c.t0, .15), parts = [];
+  const pk = .9 + .1 * pop(t, c.t0, .12), parts = [];
   if (c.hi) { const j = c.text.indexOf(c.hi); parts.push([c.text.slice(0, j), 0], [c.hi, 1], [c.text.slice(j + c.hi.length), 0]); } else parts.push([c.text, 0]);
   ctx.save(); ctx.translate(540, 1810); ctx.scale(pk, pk);
-  let fs = 44; ctx.font = `800 ${fs}px JM`; let tw = ctx.measureText(c.text).width; if (tw > 860) { fs = Math.floor(44 * 860 / tw); ctx.font = `800 ${fs}px JM`; tw = ctx.measureText(c.text).width; }
-  ctx.fillStyle = C.navy; rrect(-470, -54, 940, 108, 54); ctx.fill();
+  let fs = 48; ctx.font = `800 ${fs}px JM`; let tw = ctx.measureText(c.text).width; if (tw > 860) { fs = Math.floor(fs * 860 / tw); ctx.font = `800 ${fs}px JM`; tw = ctx.measureText(c.text).width; }
+  ctx.fillStyle = C.navy; rrect(-tw / 2 - 50, -54, tw + 100, 108, 54); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.cream; ctx.stroke();
   ctx.textAlign = 'left'; let x = -tw / 2;
   for (const [w, hi] of parts) { ctx.fillStyle = hi ? C.yel : C.cream; ctx.fillText(w, x, fs * .34); x += ctx.measureText(w).width; }
   ctx.restore();
 }
-
+function hud(t, k) {
+  ctx.fillStyle = C.navy; ctx.fillRect(-60, -60, W + 120, 164);
+  ctx.font = '800 30px JM'; ctx.fillStyle = C.cream; ctx.textBaseline = 'middle'; ctx.fillText('BERKAS K-POP  No. 001', 44, 54);
+  ctx.textAlign = 'right'; ctx.fillStyle = C.yel; ctx.fillText(`BUKTI ${String(k + 1).padStart(2, '0')}/${SC.length}`, W - 44, 54); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const p = clamp((t - SC[k].t) / .2); ctx.fillStyle = C.pink; ctx.fillRect(0, 98, W * ((k + p) / SC.length), 8);
+}
+function drawScene(k, t, dx) { const s = SC[k]; ctx.save(); ctx.translate(dx, 0); DRAW[s.n](t, t - s.t, s.t); ctx.restore(); }
+const SLAMT = [];
 function render(t) {
-  const tq = Math.floor(t * 12 + 1e-6) / 12;                         // characters animate on twos
-  let sx = 0, sy = 0;
-  for (const [t0, a] of SLAMS) { const u = t - t0; if (u >= 0 && u < .35) { const f = a * Math.exp(-u * 10); sx += Math.sin(t0 * 99 + tq * 90) * f; sy += Math.cos(t0 * 77 + tq * 70) * f; } }
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
-  ctx.save(); ctx.translate(sx, sy);
   paper();
-  const frozen = t >= T_KAMU, tb = frozen ? T_KAMU : t;
-  const bt = tb - T_DANCE, beat = Math.max(0, Math.floor(bt / BEAT)), ph = bt > 0 ? (bt % BEAT) / BEAT : 0, pulse = bt > 0 && !frozen ? Math.exp(-ph * 6) : 0;
-  const R = 430 * eo((t - .05) / .8) * (1 + .07 * pulse);
-  if (R > 5) halftone(C.pink, 24, .26, (x, y) => clamp(1.15 - Math.hypot(x - 540, y - 960) / R) * 1.05);
-  halftone(C.cobalt, 22, -.35, (x, y) => clamp((y - 1500) / 420) * .95);
-  const Rs = 210 * (1 + .1 * Math.sin(tq * 3));
-  halftone(C.yel, 26, .6, (x, y) => clamp(1 - Math.hypot(x - 880, y - 560) / Rs) * .9);
-  halftone(C.navy, 18, .1, (x, y) => clamp((90 - Math.min(x, W - x)) / 90) * .35);
-
-  // HUD + chapter chip
-  ctx.fillStyle = C.navy; ctx.fillRect(-40, -40, W + 80, 144);
-  ctx.font = '800 30px JM'; ctx.fillStyle = C.cream; ctx.textBaseline = 'middle';
-  ctx.fillText('BERKAS K-POP  No. 001', 44, 54); ctx.textAlign = 'right'; ctx.fillText('SEOUL · 2012', W - 44, 54); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const ch = CHIPS.filter(c => t >= c[0]).pop(), ck = .85 + .15 * pop(t, ch[0], .2);
-  ctx.save(); ctx.translate(70, 175); ctx.rotate(-.04); ctx.scale(ck, ck); ctx.font = '800 32px JM'; const cw = ctx.measureText(ch[1]).width + 60;
-  ctx.fillStyle = C.yel; rrect(0, -44, cw, 62, 31); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.navy; ctx.stroke(); ctx.fillStyle = C.navy; ctx.fillText(ch[1], 30, 0); ctx.restore();
-
-  for (const [str, x, y, size, col, sh, t0] of [['GANGNAM', 535, 390, 168, C.navy, C.pink, T_G], ['STYLE', 520, 600, 236, C.pink, C.cobalt, T_S]]) {
-    const s = slamK(t, t0); if (!s.a) continue;
-    ctx.save(); ctx.globalAlpha = s.a; ctx.translate(x, y); ctx.scale(s.k, s.k); slab(str, 0, 0, size, col, sh, -.05, 'AB', 11); ctx.restore();
+  let k = 0; while (k < SC.length - 1 && t >= SC[k + 1].t) k++;
+  const u = (t - SC[k].t) / TR, dir = k % 2 ? -1 : 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (k > 0 && u < 1) {
+    const e = eio(u);
+    drawScene(k - 1, t, -dir * W * e);
+    drawScene(k, t, dir * W * (1 - e));
+    // motion streaks across the seam
+    ctx.save(); ctx.globalAlpha = .5 * Math.sin(Math.PI * u); ctx.fillStyle = C.cream; for (let i = 0; i < 14; i++) { const y = hash(i, k) * H; ctx.fillRect(dir * W * (1 - e) - dir * 200 + (dir > 0 ? -400 : 0), y, 600, 6 + hash(i, 2) * 14); } ctx.restore();
+  } else {
+    const s = Math.max(0, 1 - (t - SC[k].t) / .25) * (k ? 1 : 0), zk = 1 + .04 * s;   // little settle-in punch after each cut
+    ctx.save(); ctx.translate(540, 960); ctx.scale(zk, zk); ctx.translate(-540, -960); drawScene(k, t, 0); ctx.restore();
   }
-
-  // dancer
-  const ak = pop(t, T_DANCE, .3);
-  if (ak > 0) {
-    const hop = bt > 0 && !frozen ? Math.sin(Math.PI * Math.floor(ph * 6) / 6) : 0, flip = beat % 2 ? -1 : 1;
-    if (bt > 0 && !frozen && Math.floor(tq * 6) % 2) speedLines(540, 1050 - hop * 20);
-    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(27,33,71,.35)'; ctx.beginPath(); ctx.ellipse(560, 1532, 230 * (1 - hop * .25) * ak, 26, 0, 0, TAU); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.translate(560, 1530); ctx.rotate(flip * .03 * hop); ctx.scale(ak, ak * (1 + .03 * pulse)); ctx.translate(-560, -1530 - hop * 46);
-    dancer(560, 1530, 1.0, flip); ctx.restore();
-    if (frozen) { ctx.save(); ctx.font = '70px BF'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; const k = pop(t, T_KAMU, .2); ctx.translate(760, 690); ctx.rotate(.15); ctx.scale(k * 1.4, k * 1.4); ctx.fillText('?!', 0, 0); ctx.restore(); }
-  }
-  // NAIK KUDA! burst
-  const ok = pop(t, T_NK, .25);
-  if (ok > 0) { const w = frozen ? 0 : Math.sin(tq * 9) * .06; burst(210, 790, 130 * ok, 12, C.yel, .1 + w);
-    ctx.save(); ctx.translate(210, 790); ctx.rotate(-.12 + w); ctx.scale(ok, ok); ctx.font = '44px BF'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('NAIK', 0, -6); ctx.fillText('KUDA!', 0, 38); ctx.restore(); }
-  // release-date stamp
-  const sr = slamK(t, T_RIL);
-  if (sr.a && t < T_KAMU) { ctx.save(); ctx.globalAlpha = sr.a; ctx.translate(200, 1180); ctx.scale(sr.k, sr.k); stamp('RILIS', '15 · 07 · 2012', 0, 0, 50, C.navy, -.14); ctx.restore(); }
-  // 1 BILLION stamp
-  const sb = slamK(t, T_BIL);
-  if (sb.a) { ctx.save(); ctx.globalAlpha = sb.a; ctx.translate(870, 1215); ctx.scale(sb.k, sb.k); stamp('1 MILIAR', 'PERTAMA DI YOUTUBE · 21.12.2012', 0, 0, 56, C.cobalt, .14); ctx.restore(); }
-
-  // counter card
-  if (t >= T_CARD) {
-    const cy = 1640 + 420 * (1 - eo((t - T_CARD) / .4));
-    let fy = 1; if (t >= T_FLIP && t < T_FLIP + .3) fy = Math.abs(Math.cos(Math.PI * (t - T_FLIP) / .3)); const after = t >= T_FLIP + .15;
-    ctx.save(); ctx.translate(540, cy); ctx.rotate(.015); ctx.scale(1, Math.max(.02, fy));
-    ctx.fillStyle = C.navy; rrect(-470 + 12, -112 + 12, 940, 210, 26); ctx.fill();
-    const flash = t >= T_OVER && t < T_OVER + 1 && Math.floor((t - T_OVER) * 10) % 2 === 0;
-    ctx.fillStyle = flash ? '#FFD9D2' : C.cream; rrect(-470, -112, 940, 210, 26); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.stroke();
-    ctx.font = '800 30px JM'; ctx.textAlign = 'left';
-    const mx = t >= T_MAX && !after; ctx.fillStyle = after ? C.cobalt : mx ? (Math.floor((t - T_MAX) * 6) % 2 ? C.red : C.pink) : C.pink;
-    ctx.fillText(after ? 'VIEWS · BATAS BARU 64-BIT' : mx ? 'ANGKA MAKSIMAL · 32-BIT' : 'VIEWS · BATAS 32-BIT', -430, -60);
-    if (!after) {
-      const n = Math.min(2147483647, 2147000000 + Math.round(483647 * eo((t - T_CNT0) / (T_OVER - T_CNT0))));
-      const str = fmt(n), grp = str.split('.'); ctx.font = '800 118px JM'; const full = ctx.measureText(str).width; let x = -full / 2;
-      const act = T_D.filter(a => t >= a).length - 1;
-      grp.forEach((g, gi) => {
-        const gw = ctx.measureText(g).width;
-        if (t >= T_D[0] && gi <= act) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = gi === act && t < T_MAX ? C.yel : 'rgba(255,210,58,.45)'; rrect(x - 6, -40, gw + 12, 118, 12); ctx.fill(); ctx.restore(); }
-        ctx.fillStyle = t >= T_OVER ? C.red : C.navy; ctx.fillText(g, x, 60); x += gw;
-        if (gi < 3) { ctx.fillText('.', x, 60); x += ctx.measureText('.').width; }
-      });
-    } else { ctx.font = '800 54px JM'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('9.223.372.036.854.775.807', 0, 46); }
-    ctx.restore();
-  }
-  if (t >= T_OVER && t < T_FLIP) { const s = slamK(t, T_OVER); ctx.save(); ctx.globalAlpha = s.a; ctx.translate(815, 1530); ctx.scale(s.k, s.k); stamp('OVERFLOW!', null, 0, 0, 58, C.red, -.12); ctx.restore(); }
-  if (t >= T_UP) { const s = slamK(t, T_UP); ctx.save(); ctx.globalAlpha = s.a; ctx.translate(800, 1530); ctx.scale(s.k, s.k); stamp('UPGRADE!', null, 0, 0, 58, C.cobalt, -.1); ctx.restore(); }
-  if (t >= T_UP && t < T_KAMU) {
-    const cols = [C.pink, C.yel, C.cobalt];
-    for (let i = 0; i < 70; i++) { const x = hash(i, 3) * W, y = -60 + (tq - T_UP) * (260 + hash(i, 4) * 340) + hash(i, 5) * 500 - 500, r = 8 + hash(i, 6) * 14;
-      if (y < -30 || y > H) continue; ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = cols[i % 3]; ctx.beginPath(); ctx.arc(x + Math.sin(tq * 3 + i) * 20, y, r, 0, TAU); ctx.fill(); ctx.restore(); }
-  }
-  // the jab: your phone
-  if (t >= wt('Ganti')) { const k = eob((t - wt('Ganti')) / .3); phone(200, 1150 + (1 - k) * 700, -.1, 1); }
-  const sm = slamK(t, T_MALES); if (sm.a) { ctx.save(); ctx.globalAlpha = sm.a; ctx.translate(210, 1200); ctx.scale(sm.k, sm.k); stamp('MALES', null, 0, 0, 64, C.red, -.2); ctx.restore(); }
-
+  hud(t, k);
   caption(t);
   vignette();
-  ctx.restore();
 }
-// sound events + music markers for the mix
-const EV = [{ t: T_DANCE, type: 'pop' }, { t: T_NK, type: 'boing' }, { t: T_G, type: 'slam' }, { t: T_S, type: 'slam' }, { t: T_RIL, type: 'stamp' }, { t: T_BIL - .25, type: 'whoosh' }, { t: T_BIL, type: 'stamp' },
-  { t: T_CARD, type: 'whoosh' }, { t: T_OVER, type: 'stamp' }, { t: T_OVER, type: 'alarm' }, { t: T_FLIP, type: 'flip' }, { t: T_UP, type: 'stamp' }, { t: T_UP, type: 'ding' },
-  { t: wt('Ganti'), type: 'whoosh' }, { t: T_MALES, type: 'stamp' },
-  { t: 0, type: 'mus', name: 'in' }, { t: T_OVER - .5, type: 'mus', name: 'brk' }, { t: T_OVER, type: 'mus', name: 'drop' }, { t: T_KAMU, type: 'mus', name: 'end' }, { t: wt('males', 1, true) + .05, type: 'mus', name: 'btn' }];
-for (let tt = T_CNT0; tt < T_OVER; tt += .06 + .08 * ((tt - T_CNT0) / (T_OVER - T_CNT0)) ** 2) EV.push({ t: +tt.toFixed(3), type: 'tick' });
-T_D.forEach(t => EV.push({ t, type: 'pop' }));
+// sound + music markers
+const EV = [];
+SC.forEach((s, i) => { if (i) EV.push({ t: s.t - .12, type: 'whoosh' }); });
+[['Gangnam', 'slam'], ['Style', 'slam'], ['elit', 'stamp'], ['nyindir', 'stamp'], ['orang', 'stamp'], ['meledak', 'slam'], ['Berminggu', 'stamp'], ['Ikut', 'boing'], ['satu', 'stamp'], ['maksimal', 'slam'],
+ ['upgrade', 'slam'], ['bit', 'ding'], ['Sembilan', 'slam'], ['Satu', 'slam'], ['males', 'stamp']].forEach(([w, type]) => EV.push({ t: wt(w), type }));
+EV.push({ t: wt('nggak', 2), type: 'alarm' }, { t: wt('nggak', 2), type: 'stamp' }, { t: wt('mentok') + .4, type: 'stamp' }, { t: wt('mentok') + .4, type: 'alarm' }, { t: wt('Kamu', 2), type: 'boing' }, { t: 0.9, type: 'pop' }, { t: wt('Naik'), type: 'pop' });
+for (let tt = wt('Desember'); tt < wt('miliar'); tt += .08) EV.push({ t: +tt.toFixed(3), type: 'tick' });
+for (let tt = wt('mentok'); tt < wt('mentok') + .4; tt += .05) EV.push({ t: +tt.toFixed(3), type: 'tick' });
+EV.push({ t: 0, type: 'mus', name: 'in' }, { t: wt('mentok') - .45, type: 'mus', name: 'brk' }, { t: wt('mentok'), type: 'mus', name: 'drop' }, { t: wt('Kamu', 2), type: 'mus', name: 'end' }, { t: wt('males', 1, true) + .05, type: 'mus', name: 'btn' });
 window.EV = EV;
 window.TEXTS = t => [];
 window.render = render;

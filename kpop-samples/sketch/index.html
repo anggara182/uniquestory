@@ -253,129 +253,256 @@ function sparks(cx, cy, r1, r2, angs, t0, d = 0.12) {
 function bullet(x, y, t0) { const c = ell(x, y, 8, 8, 0, TAU, 20); MRK([c], { col: YEL, w: 8 }, t0 + 0.04, 0.05); return INK_(c, { closed: true, w: 2.2, amp: 0.3, passes: 1 }, t0, 0.06); }
 
 
-// ================= the page: Gangnam Style notes (colour), every stroke timed to a VO word =================
+// ================= Gangnam Style notebook (colour): one page per beat, the camera hops page to page =================
 const MK = (c, a) => rgba(c, a);
-const PINK = MK([255, 70, 150], .55), SKY = MK([70, 175, 240], .45), SKIN = MK([255, 180, 130], .5), NAVYM = MK([40, 60, 170], .6),
-  GREEN = MK([40, 200, 110], .5), ORANGE = MK([255, 130, 30], .6), MINT = MK([110, 215, 200], .22), LILAC = MK([170, 120, 240], .3), STICKY = MK([255, 225, 60], .85);
-function tape(x, y, w, rot, col, t0) { const p = [[-w / 2, -16], [w / 2, -16], [w / 2 + 4, 16], [-w / 2 - 3, 16]].map(([a, b]) => [x + a * Math.cos(rot) - b * Math.sin(rot), y + a * Math.sin(rot) + b * Math.cos(rot)]); MRK([p], { col, w: 14, edge: false }, t0, 0.08); }
-let T_DANCE = 0;
-function buildPage() {
-  // header
-  tape(150, 30, 160, -0.08, LILAC, 0); tape(950, 32, 150, 0.06, MINT, 0.05);
-  TXT('catatan k-pop #1', 70, 112, 46, { f: 'PH', col: INK2 }, 0.1, 0.4);
-  INK_(line(70, 140, 1010, 138), { w: 2, amp: 1, passes: 1, col: INK2 }, 0.45, 0.2);
-
-  // ---- hook: the dancer is drawn first ("Kamu pasti pernah joget ini.") ----
-  GRP = 'd'; const cx = 290, K = x => 0.35 + x * 0.8;
-  const head = ell(cx, 610, 72, 80); MRK([head], { col: SKIN, w: 16 }, K(.18), .08); INK_(head, { closed: true, w: 3.4 }, K(0), .18);
-  const quiff = bez([cx - 76, 590], [cx - 90, 470], [cx + 40, 450], [cx + 84, 560]);
-  FILL(quiff.concat([[cx + 70, 545], [cx - 66, 560]]), K(.2));
-  MRK([quiff.concat([[cx + 74, 560], [cx - 70, 585]])], { col: INKM(0.82), w: 14 }, K(.28), .08);
-  INK_(quiff, { w: 3.4 }, K(.2), .08);
-  for (const sx of [-1, 1]) { const g = ell(cx + sx * 33, 608, 30, 22); MRK([g], { col: INKM(0.85), w: 10, edge: false }, K(.4), .05); INK_(g, { closed: true, w: 3 }, K(.36), .05); }
-  INK_(bez([cx - 30, 650], [cx - 10, 672], [cx + 14, 672], [cx + 32, 650]), { w: 3 }, K(.46), .05);
-  MRK([ell(cx - 50, 648, 12, 8)], { col: PINK, w: 8, edge: false }, K(.5), .03); MRK([ell(cx + 52, 648, 12, 8)], { col: PINK, w: 8, edge: false }, K(.52), .03);
-  const jacket = [[cx - 80, 700], [cx + 80, 700], [cx + 100, 930], [cx + 20, 950], [cx - 20, 950], [cx - 100, 930]];
-  INK_(jacket, { closed: true, w: 3.4 }, K(.56), .14); MRK([jacket], { col: SKY, w: 18 }, K(.7), .14);
-  const shirt = [[cx - 30, 700], [cx, 800], [cx + 30, 700]]; FILL(shirt, K(.8)); INK_(shirt, { w: 3 }, K(.84), .05);
-  const bow = [[cx, 712], [cx - 26, 698], [cx - 26, 728], [cx, 712], [cx + 26, 698], [cx + 26, 728], [cx, 712]];
-  MRK([bow], { col: INKM(0.85), w: 8, edge: false }, K(.9), .04); INK_(bow, { w: 2.6 }, K(.88), .04);
-  INK_(bez([cx - 78, 710], [cx - 130, 780], [cx - 40, 840], [cx + 46, 800]), { w: 3.4 }, K(.94), .08);
-  INK_(bez([cx + 78, 710], [cx + 130, 780], [cx + 40, 840], [cx - 46, 800]), { w: 3.4 }, K(1.0), .08);
-  for (const sx of [-1, 1]) { const h = ell(cx + sx * 54, 798, 18, 16); FILL(h, K(1.08)); INK_(h, { closed: true, w: 3 }, K(1.08), .04); }
-  const legs = [[[cx - 50, 945], [cx - 74, 1030], [cx - 56, 1110]], [[cx - 14, 950], [cx - 30, 1030], [cx - 20, 1108]], [[cx + 20, 950], [cx + 100, 1000], [cx + 84, 1060]], [[cx + 56, 945], [cx + 128, 980], [cx + 120, 1050]]];
-  MRK([[[cx - 50, 945], [cx - 74, 1030], [cx - 56, 1110], [cx - 20, 1108], [cx - 30, 1030], [cx - 14, 950]]], { col: NAVYM, w: 12, edge: false }, K(1.3), .06);
-  MRK([[[cx + 20, 950], [cx + 100, 1000], [cx + 84, 1060], [cx + 120, 1050], [cx + 128, 980], [cx + 56, 945]]], { col: NAVYM, w: 12, edge: false }, K(1.32), .06);
-  legs.forEach((l, i) => INK_(l, { w: 3.6 }, K(1.12 + i * .04), .06));
-  for (const [x, y] of [[cx - 52, 1118], [cx + 112, 1062]]) { const s = ell(x, y, 38, 16); MRK([s], { col: INKM(0.8), w: 10, edge: false }, K(1.4), .04); INK_(s, { closed: true, w: 3 }, K(1.36), .04); }
+const PINK = MK([255, 70, 150], .55), SKY = MK([70, 175, 240], .45), SKIN = MK([255, 180, 130], .5), NAVYM = MK([40, 60, 170], .6), GREYM = MK([150, 150, 160], .45),
+  GREEN = MK([40, 200, 110], .5), ORANGE = MK([255, 130, 30], .6), MINT = MK([110, 215, 200], .3), LILAC = MK([170, 120, 240], .3), STICKY = MK([255, 225, 60], .85), RED = '#d62a2a', REDM = MK([230, 40, 40], .5);
+const PW = 1080, PH_ = 1920, GAP = 170, COLS = 3;
+const SC = [
+  ['hook', wt('Kamu')], ['title', wt('Naik')], ['seoul', wt('Gangnam', 2)], ['rich', wt('Lagunya')], ['calendar', wt('Rilis')], ['chart', wt('Billboard')],
+  ['un', wt('Sekjen')], ['video', wt('Desember')], ['graph', wt('Tapi')], ['wall', wt('mentok')], ['server', wt('Itu')], ['upgrade', wt('Akhirnya')],
+  ['bignum', wt('Batas')], ['finale', wt('Satu')], ['phone', wt('Kamu', 2)]].map(([n, t], i) => ({ n, t: i ? t : 0, ox: (i % COLS) * (PW + GAP) + (Math.floor(i / COLS) % 2 ? 60 : 0), oy: Math.floor(i / COLS) * (PH_ + GAP) }));
+let OX = 0, OY = 0;   // current page origin while building
+const o = pts => pts.map(([x, y]) => [x + OX, y + OY]);
+const pin = (s, x, y, size, opt, t0, d) => TXT(s, x + OX, y + OY, size, opt, t0, d);
+const ink = (pts, opt, t0, d) => INK_(o(pts), opt, t0, d);
+const mrk = (pts, opt, t0, d) => MRK([o(pts)], opt, t0, d);
+const mst = (pts, opt, t0, d) => MST(o(pts), opt, t0, d);
+function tape(x, y, w, rot, col, t0) { const p = [[-w / 2, -16], [w / 2, -16], [w / 2 + 4, 16], [-w / 2 - 3, 16]].map(([a, b]) => [x + a * Math.cos(rot) - b * Math.sin(rot), y + a * Math.sin(rot) + b * Math.cos(rot)]); mrk(p, { col, w: 14, edge: false }, t0, 0.06); }
+function sbox(x, y, w, h, t0, fill, d = .2) { const p = rrect(x, y, w, h, 24); if (fill) { FILL(o(p), t0); mrk(p, { col: fill, w: 18 }, t0 + d * .6, d * .6); } dropShadow(o(p), 9, 10, t0 + d); return ink(p, { closed: true, w: 3.2 }, t0, d); }
+function burstPts(cx, cy, r, n) { const p = []; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * TAU, rr2 = i % 2 ? r * .62 : r * (0.92 + 0.08 * Math.sin(i * 7)); p.push([cx + Math.cos(a) * rr2, cy + Math.sin(a) * rr2]); } return p; }
+// the dancer doodle (original character): s = scale, (x, y) = feet; dances once drawn (group transform at render)
+function doodleDancer(x, y, s, t0, sp = .55, opt = {}) {
+  const { jacket = SKY, hair = INKM(0.82), shades = true, dance = t0 + 1 } = opt;
+  const tf = pts => pts.map(([px, py]) => [x + (px - 290) * s, y + (py - 1135) * s]);
+  const I = (pts, op, a, d) => INK_(o(tf(pts)), { ...op, w: (op.w || 3.4) * Math.max(.8, s) }, t0 + a * sp, d * sp), M = (pts, op, a, d) => MRK([o(tf(pts))], op, t0 + a * sp, d * sp), F = (pts, a) => FILL(o(tf(pts)), t0 + a * sp);
+  GRP = { cx: x + OX, cy: y + OY, t0: dance, stop: opt.stop || 1e9 };
+  const cx = 290;
+  const head = ell(cx, 610, 72, 80); M(head, { col: SKIN, w: 16 }, .18, .08); I(head, { closed: true }, 0, .18);
+  const quiff = shades ? bez([cx - 76, 590], [cx - 90, 470], [cx + 40, 450], [cx + 84, 560]) : bez([cx - 74, 585], [cx - 70, 510], [cx + 60, 505], [cx + 74, 585]);
+  F(quiff.concat([[cx + 70, 545], [cx - 66, 560]]), .2); M(quiff.concat([[cx + 74, 560], [cx - 70, 585]]), { col: hair, w: 14 }, .28, .08); I(quiff, {}, .2, .08);
+  for (const sx of [-1, 1]) { const g = ell(cx + sx * 33, 608, shades ? 30 : 24, shades ? 22 : 20); if (shades) M(g, { col: INKM(0.85), w: 10, edge: false }, .4, .05); else M(ell(cx + sx * 33, 610, 6, 6), { col: INKM(0.9), w: 6, edge: false }, .4, .03); I(g, { closed: true, w: 3 }, .36, .05); }
+  I(bez([cx - 30, 650], [cx - 10, 672], [cx + 14, 672], [cx + 32, 650]), { w: 3 }, .46, .05);
+  M(ell(cx - 50, 648, 12, 8), { col: PINK, w: 8, edge: false }, .5, .03); M(ell(cx + 52, 648, 12, 8), { col: PINK, w: 8, edge: false }, .52, .03);
+  const jk = [[cx - 80, 700], [cx + 80, 700], [cx + 100, 930], [cx + 20, 950], [cx - 20, 950], [cx - 100, 930]];
+  I(jk, { closed: true }, .56, .14); M(jk, { col: jacket, w: 18 }, .7, .14);
+  const sh = [[cx - 30, 700], [cx, 800], [cx + 30, 700]]; F(sh, .8); I(sh, { w: 3 }, .84, .05);
+  const bow = [[cx, 712], [cx - 26, 698], [cx - 26, 728], [cx, 712], [cx + 26, 698], [cx + 26, 728], [cx, 712]]; M(bow, { col: INKM(0.85), w: 8, edge: false }, .9, .04); I(bow, { w: 2.6 }, .88, .04);
+  I(bez([cx - 78, 710], [cx - 130, 780], [cx - 40, 840], [cx + 46, 800]), {}, .94, .08); I(bez([cx + 78, 710], [cx + 130, 780], [cx + 40, 840], [cx - 46, 800]), {}, 1.0, .08);
+  for (const sx of [-1, 1]) { const h = ell(cx + sx * 54, 798, 18, 16); F(h, 1.08); I(h, { closed: true, w: 3 }, 1.08, .04); }
+  M([[cx - 50, 945], [cx - 74, 1030], [cx - 56, 1110], [cx - 20, 1108], [cx - 30, 1030], [cx - 14, 950]], { col: NAVYM, w: 12, edge: false }, 1.3, .06);
+  M([[cx + 20, 950], [cx + 100, 1000], [cx + 84, 1060], [cx + 120, 1050], [cx + 128, 980], [cx + 56, 945]], { col: NAVYM, w: 12, edge: false }, 1.32, .06);
+  [[[cx - 50, 945], [cx - 74, 1030], [cx - 56, 1110]], [[cx - 14, 950], [cx - 30, 1030], [cx - 20, 1108]], [[cx + 20, 950], [cx + 100, 1000], [cx + 84, 1060]], [[cx + 56, 945], [cx + 128, 980], [cx + 120, 1050]]].forEach((l, i) => I(l, { w: 3.6 }, 1.12 + i * .04, .06));
+  for (const [ex, ey] of [[cx - 52, 1118], [cx + 112, 1062]]) { const e = ell(ex, ey, 38, 16); M(e, { col: INKM(0.8), w: 10, edge: false }, 1.4, .04); I(e, { closed: true, w: 3 }, 1.36, .04); }
   GRP = null;
-  INK_(line(cx - 130, 1135, cx + 40, 1135), { w: 2.4, passes: 1 }, K(1.44), .05);
-  const note = (x, y, c, t0) => { INK_(line(x, y, x, y - 54), { w: 3 }, t0, .04); INK_(line(x, y - 54, x + 26, y - 44), { w: 3 }, t0 + .03, .03); const e = ell(x - 10, y, 13, 10, 0, TAU, 30, -0.4); MRK([e], { col: c, w: 8, edge: false }, t0 + .07, .03); INK_(e, { closed: true, w: 2.6 }, t0 + .05, .03); };
-  note(110, 760, PINK, K(1.5)); note(470, 520, ORANGE, K(1.56));
-  T_DANCE = wt('Naik');
-  TXT('"naik kuda"', cx, 1210, 50, { f: 'KB', align: 'center' }, wt('Naik'), 0.4);
-  TXT('gerakan khasnya', cx, 1262, 38, { f: 'PH', align: 'center', col: INK2 }, wt('kuda') + .25, 0.3);
-
-  // ---- title + release ----
-  ribbon(540, 255, 740, 124, 'GANGNAM STYLE', 88, wt('Gangnam') - .1, { arc: 5, fill: PINK, d: 0.35, td: 0.55 });
-  TXT('rilis: 15 Juli 2012', 1010, 112, 42, { f: 'PH', align: 'right', col: INK2 }, wt('Rilis'), 0.45);
-  TXT('lagu dari PSY, penyanyi Korea Selatan', 540, 405, 44, { f: 'PH', align: 'center' }, wt('belas') + .1, 0.5);
-
-  // ---- 1 billion box ----
-  const bx = rrect(560, 520, 450, 330, 28);
-  box(560, 520, 450, 330, wt('Lima'), 0.3); MRK([bx], { col: MINT, w: 20 }, wt('Lima') + .3, .15);
-  TXT('Desember 2012', 785, 600, 40, { f: 'PH', align: 'center', col: INK2 }, wt('kemudian'), 0.35);
-  TXT('views pertama', 785, 770, 46, { f: 'PH', align: 'center' }, wt('pertama'), 0.3);
-  TXT('di YouTube!', 785, 820, 46, { f: 'PH', align: 'center' }, wt('YouTube'), 0.3);
-  TXT('1 MILIAR', 785, 700, 92, { f: 'KB', align: 'center' }, wt('satu'), 0.45);
-  MRK([[[600, 640], [970, 632], [976, 712], [604, 718]]], { col: YEL, w: 22 }, wt('views') , 0.15);
-  sparks(1010, 520, 26, 62, [-1.9, -1.4, -0.9, -0.4], wt('views') + .15);
-  const tg = wt('views', 1, true) + .05;
-  inkArrow(bez([700, 880], [690, 960], [600, 1000], [470, 980]), { w: 3, head: 18 }, tg, 0.12);
-  TXT('ditonton', 560, 1080, 44, { f: 'PH', col: INK2, rot: -0.04 }, tg + .15, 0.15);
-  TXT('seluruh dunia', 560, 1130, 44, { f: 'PH', col: INK2, rot: -0.04 }, tg + .3, 0.2);
-  const gl = ell(890, 1090, 90, 90); INK_(gl, { closed: true, w: 3.2 }, tg + .2, 0.1); MRK([gl], { col: SKY, w: 16 }, tg + .3, 0.08);
-  MRK([[[835, 1040], [880, 1030], [905, 1070], [870, 1110], [840, 1090]]], { col: GREEN, w: 10, edge: false }, tg + .38, .04);
-  MRK([[[910, 1110], [950, 1100], [960, 1140], [925, 1160]]], { col: GREEN, w: 10, edge: false }, tg + .4, .04);
-  INK_(ell(890, 1090, 40, 90, -Math.PI / 2, Math.PI / 2 * 3), { w: 2.4, passes: 1 }, tg + .42, 0.05);
-  INK_(line(800, 1090, 980, 1090), { w: 2.4, passes: 1 }, tg + .46, 0.04);
-
-  // ---- counter: "naik terus... sampai mentok", then the number is written as it is read out ----
-  box(70, 1320, 940, 250, wt('Tapi'), 0.3);
-  TXT('batas penghitung views YouTube (32-bit):', 110, 1390, 42, { f: 'PH' }, wt('angkanya'), 0.9);
-  TXT('MENTOK!', 1000, 1392, 46, { f: 'KB', align: 'right', col: '#d22' }, wt('mentok'), 0.3);
-  const DG = [['2.', wt('Dua')], ['147.', wt('seratus')], ['483.', wt('empat', 2)], ['647', wt('enam')]];
-  { ctx.font = '118px KB'; const tot = ctx.measureText('2.147.483.647').width; let x = 540 - tot / 2;
-    DG.forEach(([g, t0], k) => { const end = k < 3 ? DG[k + 1][1] : wt('tujuh', 2, true); TXT(g, x, 1512, 118, { f: 'KB' }, t0, Math.max(.2, (end - t0) * .8)); x += ctx.measureText(g).width; }); }
-  MRK([[[130, 1430], [950, 1424], [954, 1528], [134, 1534]]], { col: PINK, w: 24 }, wt('Itu'), 0.25);
-  INK_(bez([110, 1555], [400, 1545], [700, 1560], [960, 1548]), { w: 3, passes: 1 }, wt('maksimal'), .2);
-
-  // ---- 32 → 64 ----
-  const b1 = rrect(90, 1625, 270, 110, 26); INK_(b1, { closed: true, w: 3.2 }, wt('penghitung'), 0.15); MRK([b1], { col: GRY2, w: 16 }, wt('penghitung') + .15, 0.1);
-  TXT('32-bit', 225, 1700, 64, { f: 'KB', align: 'center' }, wt('views', 2), 0.3);
-  INK_(line(110, 1640, 340, 1720), { w: 4, passes: 1, col: '#d22' }, wt('terpaksa'), 0.08); INK_(line(340, 1640, 110, 1720), { w: 4, passes: 1, col: '#d22' }, wt('terpaksa') + .1, 0.08);
-  fatArrow(400, 1680, 650, wt('upgrade'), { h: 34, hh: 44, hl: 48, col: ORANGE });
-  const b2 = rrect(690, 1625, 300, 110, 26); INK_(b2, { closed: true, w: 3.2 }, wt('enam', 2), 0.12); MRK([b2], { col: GREEN, w: 18 }, wt('enam', 2) + .12, 0.12);
-  dropShadow(b2, 9, 10, wt('bit') - .05);
-  TXT('64-bit', 840, 1700, 64, { f: 'KB', align: 'center' }, wt('puluh', 4), 0.4);
-  TXT('Des 2014', 525, 1758, 38, { f: 'PH', align: 'center', col: INK2 }, wt('bit') + .2, 0.3);
-  sparks(990, 1625, 22, 52, [-1.6, -1.1, -0.6], wt('bit') + .3);
-
-  // ---- punchline + the jab (a sticky note slapped on the page) ----
-  TXT('1 lagu = YouTube ganti sistem', 540, 1850, 54, { f: 'KB', align: 'center' }, wt('Satu'), 1.3);
-  MST(bez([200, 1868], [420, 1880], [700, 1876], [880, 1864]), { col: PINK, w: 9 }, wt('sistem'), 0.2);
-  const T_K = wt('Kamu', 2), sn = [[650, 960], [1000, 935], [1015, 1215], [662, 1236]];
-  dropShadow(sn, 10, 12, T_K); FILL(sn, T_K); MRK([sn], { col: STICKY, w: 26, ang: 0.3 }, T_K, 0.15);
-  TXT('kamu?', 690, 1040, 60, { f: 'KB', rot: -0.06 }, T_K + .1, 0.3);
-  TXT('ganti nada dering', 690, 1110, 44, { f: 'PH', rot: -0.06 }, wt('Ganti'), 0.7);
-  TXT('aja males.', 700, 1170, 50, { f: 'KB', rot: -0.06, col: '#d22' }, wt('aja'), 0.5);
+  return t0 + 1.45 * sp;
 }
-// camera: follows the pen, then pulls back (leaving room for the subtitle slip under the page)
-const CK = [[0, 390, 840, 1.45], [2.4, 390, 840, 1.45], [3.6, 540, 520, 1.12], [6.4, 540, 520, 1.12], [7.0, 620, 800, 1.18], [10.9, 620, 840, 1.18], [11.6, 560, 1200, 1.12], [12.2, 540, 1280, 1.12],
-  [21.6, 540, 1280, 1.12], [22.3, 540, 1420, 1.12], [26.8, 540, 1440, 1.1], [28.0, 540, 1030, .9], [40, 540, 1030, .9]];
-function cam(t) { let i = 0; while (i < CK.length - 2 && t > CK[i + 1][0]) i++; const a = CK[i], b = CK[i + 1], u = eio((t - a[0]) / (b[0] - a[0])); return { x: lerp(a[1], b[1], u), y: lerp(a[2], b[2], u), z: lerp(a[3], b[3], u) }; }
-let GRAIN = null;
-function makeGrain() { GRAIN = document.createElement('canvas'); GRAIN.width = W; GRAIN.height = H; const g = GRAIN.getContext('2d'); SEED = 9; for (let i = 0; i < 26000; i++) { g.fillStyle = `rgba(90,80,60,${rr(0.015, 0.05)})`; g.fillRect(rr(0, W), rr(0, H), rr(0.8, 2.6), rr(0.8, 2.6)); } }
-function paper(c) {
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
+function note(x, y, c, t0) { ink(line(x, y, x, y - 54), { w: 3 }, t0, .04); ink(line(x, y - 54, x + 26, y - 44), { w: 3 }, t0 + .03, .03); const e = ell(x - 10, y, 13, 10, 0, TAU, 30, -0.4); mrk(e, { col: c, w: 8, edge: false }, t0 + .07, .03); ink(e, { closed: true, w: 2.6 }, t0 + .05, .03); }
+function serverDoodle(x, y, s, t0, panic) {
+  const R = (a, b, w, h) => rrect(x + a * s, y + b * s, w * s, h * s, 14 * s);
+  const body = R(-150, -230, 300, 460); FILL(o(body), t0); ink(body, { closed: true, w: 3.4 }, t0, .15); mrk(body, { col: GREYM, w: 18 }, t0 + .15, .1);
+  for (let i = 0; i < 4; i++) { ink(R(-120, -200 + i * 108, 240, 80), { closed: true, w: 2.6, passes: 1 }, t0 + .2 + i * .03, .05); mrk(ell(x + 80 * s, y + (-160 + i * 108) * s, 10 * s, 10 * s), { col: panic ? REDM : GREEN, w: 8, edge: false }, t0 + .3 + i * .02, .02); }
+  ink(ell(x - 60 * s, y - 50 * s, 16 * s, 20 * s), { closed: true, w: 2.6 }, t0 + .35, .04); ink(ell(x - 10 * s, y - 50 * s, 16 * s, 20 * s), { closed: true, w: 2.6 }, t0 + .37, .04);
+  ink(panic ? [[x - 70 * s, y + 10 * s], [x - 55 * s, y], [x - 40 * s, y + 10 * s], [x - 25 * s, y], [x - 10 * s, y + 10 * s]] : bez([x - 70 * s, y], [x - 50 * s, y + 18 * s], [x - 30 * s, y + 18 * s], [x - 10 * s, y]), { w: 2.8 }, t0 + .4, .05);
+}
+function phoneDoodle(x, y, s, t0) {
+  const b = rrect(x - 130 * s, y - 230 * s, 260 * s, 460 * s, 36 * s); FILL(o(b), t0); ink(b, { closed: true, w: 3.6 }, t0, .15); mrk(b, { col: NAVYM, w: 16 }, t0 + .15, .1);
+  const scr = rrect(x - 105 * s, y - 190 * s, 210 * s, 350 * s, 12 * s); FILL(o(scr), t0 + .25); ink(scr, { closed: true, w: 2.6 }, t0 + .25, .08);
+  ink(ell(x, y + 200 * s, 12 * s, 12 * s), { closed: true, w: 2.6 }, t0 + .3, .03);
+}
+function buildPage() {
+  SC.forEach((sc, k) => {
+    OX = sc.ox; OY = sc.oy; const T = sc.t + .08;
+    tape(160, 30, 170, -0.08, [LILAC, MINT, PINK][k % 3], 0); tape(930, 34, 150, 0.06, [MINT, STICKY, LILAC][k % 3], 0);
+    TXT(`catatan k-pop #1  ·  hal. ${k + 1}`, 70 + OX, 110 + OY, 40, { f: 'PH', col: INK2 }, 0, 0.01);
+    BUILD[sc.n](T, k);
+  });
+}
+const BUILD = {
+  hook(T) {
+    doodleDancer(540, 1440, 1.55, T, .5, { dance: wt('ini') });
+    pin('joget ini?', 540, 340, 96, { f: 'KB', align: 'center' }, T + .5, .5);
+    mst(bez([330, 365], [480, 380], [620, 375], [760, 360]), { col: PINK, w: 10 }, T + 1.0, .15);
+    note(150, 760, PINK, T + .6); note(930, 700, ORANGE, T + .7);
+  },
+  title(T) {
+    ribbon(540 + OX, 300 + OY, 780, 140, 'GANGNAM STYLE', 98, wt('Gangnam') - .15, { arc: 6, fill: PINK, d: 0.25, td: 0.45 });
+    doodleDancer(540, 1400, 1.0, T, .3, { dance: T + .5 });
+    pin('"naik kuda"', 540, 1540, 70, { f: 'KB', align: 'center' }, T + .15, .3);
+    sparks(540 + OX, 900 + OY, 330, 400, [-2.8, -2.4, -.7, -.3], T + .4);
+  },
+  seoul(T) {
+    pin('SEOUL', 540, 330, 120, { f: 'KB', align: 'center' }, T, .3);
+    const river = bez([-20, 980], [300, 900], [700, 1080], [1100, 960]).concat(bez([1100, 1100], [700, 1220], [300, 1040], [-20, 1120]));
+    mrk(river, { col: SKY, w: 20 }, T + .15, .15); ink(bez([-20, 980], [300, 900], [700, 1080], [1100, 960]), { w: 3 }, T + .1, .12); ink(bez([-20, 1120], [300, 1040], [700, 1220], [1100, 1100]), { w: 3 }, T + .12, .12);
+    pin('sungai Han', 160, 1060, 40, { f: 'PH', col: INK2 }, T + .3, .2);
+    pin('utara', 220, 700, 44, { f: 'PH', col: INK2 }, T + .3, .15);
+    const gn = [[420, 1300], [880, 1260], [960, 1560], [500, 1620]]; mrk(gn, { col: PINK, w: 18 }, T + .45, .15); ink(gn, { closed: true, w: 3, dash: [14, 10] }, T + .4, .15);
+    pin('GANGNAM', 700, 1470, 74, { f: 'KB', align: 'center' }, T + .55, .3);
+    const pn = bez([700, 1380], [640, 1300], [630, 1250], [660, 1215]).concat(bez([740, 1215], [770, 1250], [760, 1300], [700, 1380])); mrk(pn, { col: REDM, w: 14 }, T + .9, .08); ink(pn, { closed: true, w: 3.2 }, T + .85, .1);
+    pin('kawasan elit!', 250, 1420, 60, { f: 'KB', align: 'center', col: RED, rot: -.05 }, wt('elit'), .35);
+    for (let i = 0; i < 5; i++) { const bx = 150 + i * 160, h = 120 + (i * 53) % 110; ink(rrect(bx, 860 - h, 100, h, 6), { closed: true, w: 2.6, passes: 1 }, T + .6 + i * .04, .05); }
+  },
+  rich(T) {
+    ribbon(540 + OX, 290 + OY, 640, 120, 'SINDIRAN!', 84, wt('nyindir') - .05, { arc: 5, fill: ORANGE, d: .25, td: .3 });
+    for (let i = 0; i < 4; i++) { const bx = 120 + i * 220, by = 560 + (i % 2) * 80, b = rrect(bx, by, 190, 100, 8); mrk(b, { col: GREEN, w: 16 }, T + .1 + i * .05, .06); ink(b, { closed: true, w: 3 }, T + i * .05, .08); pin('₩', bx + 95, by + 68, 52, { f: 'KB', align: 'center' }, T + .1 + i * .05, .05); }
+    const dm = [[300, 900], [380, 830], [520, 830], [600, 900], [450, 1080]]; mrk(dm, { col: SKY, w: 14 }, T + .35, .08); ink(dm, { closed: true, w: 3.2 }, T + .3, .1); ink([[300, 900], [600, 900]], { w: 2.6, passes: 1 }, T + .38, .04);
+    const cup = [[700, 860], [880, 860], [860, 1060], [720, 1060]]; mrk(cup, { col: ORANGE, w: 14 }, T + .45, .08); ink(cup, { closed: true, w: 3.2 }, T + .4, .1); ink(ell(900, 950, 34, 40, -1.4, 1.4), { w: 3 }, T + .48, .05);
+    pin('kopi mahal', 790, 1130, 42, { f: 'PH', align: 'center', col: INK2 }, T + .5, .15);
+    pin('gaya hidup', 540, 1350, 84, { f: 'KB', align: 'center' }, wt('gaya'), .3);
+    pin('orang kaya', 540, 1460, 84, { f: 'KB', align: 'center' }, wt('orang'), .3);
+    mrk([[300, 1395], [790, 1390], [790, 1480], [300, 1485]], { col: STICKY, w: 22 }, wt('kaya'), .12);
+    pin('di Gangnam', 540, 1560, 50, { f: 'PH', align: 'center', col: INK2 }, wt('sana'), .2);
+  },
+  calendar(T) {
+    const cal = rrect(190, 420, 700, 820, 30); FILL(o(cal), T); dropShadow(o(cal), 12, 14, T + .2); ink(cal, { closed: true, w: 3.6 }, T, .15);
+    const hd = [[190, 450], [890, 450], [890, 600], [190, 600]]; mrk(hd, { col: PINK, w: 20 }, T + .15, .1);
+    for (const rx of [330, 540, 750]) ink(rrect(rx - 12, 380, 24, 80, 12), { closed: true, w: 3 }, T + .2, .03);
+    pin('JULI', 540, 570, 100, { f: 'KB', align: 'center' }, T + .2, .2);
+    pin('2012', 540, 830, 190, { f: 'KB', align: 'center' }, wt('dua') - .05, .4);
+    for (let i = 0; i < 14; i++) ink(rrect(250 + (i % 7) * 85, 940 + Math.floor(i / 7) * 100, 62, 70, 6), { closed: true, w: 2.2, passes: 1 }, T + .5 + i * .01, .02);
+    ink(ell(250 + 85 + 31, 1040 + 35, 50, 46), { closed: true, w: 4, col: RED }, wt('belas'), .1);
+    const bp = burstPts(540, 1480, 300, 13); FILL(o(bp), wt('meledak')); mrk(bp, { col: STICKY, w: 22 }, wt('meledak') + .02, .1); mrk(burstPts(540, 1480, 190, 10), { col: ORANGE, w: 18 }, wt('meledak') + .1, .08); ink(bp, { closed: true, w: 3.4 }, wt('meledak'), .12);
+    pin('BOOM!', 540, 1525, 130, { f: 'KB', align: 'center' }, wt('meledak') + .1, .2);
+  },
+  chart(T) {
+    pin('tangga lagu AS', 540, 330, 84, { f: 'KB', align: 'center' }, T, .3);
+    const rows = [['#1', '???', GREYM], ['#2', 'Gangnam Style', PINK], ['#3', '...', null], ['#4', '...', null]];
+    rows.forEach(([n, s, c], i) => { const y = 440 + i * 230; sbox(90, y, 780, 190, T + .15 + i * .08, c, .12); pin(n, 150, y + 125, 90, { f: 'KB' }, T + .2 + i * .08, .1); pin(s, 540, y + 125, i === 1 ? 82 : 76, { f: 'KB', align: 'center' }, T + .25 + i * .08, .15); });
+    inkArrow(o([[950, 960], [950, 700]]), { w: 5, head: 26, col: RED }, wt('Nyangkut'), .12);
+    pin('nyangkut!', 940, 1030, 44, { f: 'KB', col: RED, align: 'center', rot: -.06 }, wt('Nyangkut') + .1, .25);
+    const sn = [[560, 1400], [960, 1380], [970, 1700], [570, 1715]]; dropShadow(o(sn), 10, 12, wt('Berminggu')); FILL(o(sn), wt('Berminggu')); mrk(sn, { col: STICKY, w: 24 }, wt('Berminggu'), .1);
+    pin('masih #2...', 765, 1500, 60, { f: 'KB', align: 'center', rot: -.04 }, wt('Berminggu') + .05, .3);
+    pin('berminggu-minggu', 765, 1600, 44, { f: 'PH', align: 'center', rot: -.04 }, wt('Berminggu') + .25, .3);
+  },
+  un(T) {
+    const sg = rrect(220, 270, 640, 170, 20); FILL(o(sg), T); mrk(sg, { col: SKY, w: 18 }, T + .1, .1); ink(sg, { closed: true, w: 3.4 }, T, .12);
+    pin('PBB', 540, 400, 120, { f: 'KB', align: 'center' }, T + .1, .2);
+    doodleDancer(320, 1420, .8, T + .1, .3, { jacket: NAVYM, hair: GREYM, shades: false, dance: wt('Ikut') });
+    doodleDancer(770, 1420, .8, T + .2, .3, { dance: wt('Ikut') });
+    ink(line(80, 1440, 1000, 1440), { w: 3, passes: 1 }, T + .5, .1);
+    pin('Sekjen PBB', 300, 1540, 56, { f: 'KB', align: 'center' }, T + .3, .25);
+    inkArrow(o(bez([300, 1490], [290, 1470], [300, 1460], [310, 1450])), { w: 3, head: 14 }, T + .55, .05);
+    pin('ikut joget!', 600, 620, 80, { f: 'KB', align: 'center', col: RED, rot: -.04 }, wt('Ikut'), .35);
+  },
+  video(T) {
+    pin('Desember 2012', 540, 300, 76, { f: 'KB', align: 'center' }, T, .4);
+    const pl = rrect(110, 400, 860, 520, 26); FILL(o(pl), T + .1); mrk(pl, { col: PINK, w: 20 }, T + .25, .1); ink(pl, { closed: true, w: 3.6 }, T + .1, .15); dropShadow(o(pl), 12, 14, T + .3);
+    const tri = [[480, 560], [480, 760], [640, 660]]; FILL(o(tri), T + .3); ink(tri, { closed: true, w: 3.6 }, T + .3, .08);
+    ink(line(160, 860, 920, 860), { w: 5, passes: 1 }, T + .35, .06); mrk([[160, 850], [880, 850], [880, 870], [160, 870]], { col: REDM, w: 10, edge: false }, T + .4, .1);
+    pin('video pertama', 540, 1080, 72, { f: 'KB', align: 'center' }, wt('pertama'), .3);
+    pin('di YouTube yang tembus', 540, 1170, 50, { f: 'PH', align: 'center' }, wt('YouTube'), .3);
+    mrk([[120, 1240], [960, 1232], [964, 1380], [124, 1386]], { col: STICKY, w: 24 }, wt('satu'), .12);
+    pin('1.000.000.000', 540, 1350, 120, { f: 'KB', align: 'center' }, wt('satu'), .4);
+    pin('views!', 540, 1460, 70, { f: 'KB', align: 'center' }, wt('views'), .2);
+    sparks(540 + OX, 1300 + OY, 470, 530, [-2.9, -2.5, -.6, -.2], wt('views') + .1);
+  },
+  graph(T) {
+    ink([[140, 320], [140, 1560], [960, 1560]], { w: 4 }, T, .15); arrowHead(140 + OX, 320 + OY, -Math.PI / 2, 22, { w: 4 }, T + .15);
+    pin('views', 170, 380, 46, { f: 'PH', col: INK2 }, T + .1, .15);
+    const g = []; for (let i = 0; i <= 40; i++) { const u = i / 40; g.push([170 + u * 760, 1520 - Math.pow(u, 1.6) * 1000 + Math.sin(u * 18) * 18 * (1 - u)]); }
+    mst(g, { col: PINK, w: 14 }, T + .3, Math.max(.5, wt('sampai') - T - .3)); ink(g, { w: 3, passes: 1 }, T + .3, Math.max(.5, wt('sampai') - T - .3));
+    pin('naik terus...', 420, 700, 84, { f: 'KB', align: 'center', rot: -.08 }, wt('Naik', 2), .45);
+    pin('nggak berhenti', 440, 800, 50, { f: 'PH', align: 'center', col: INK2, rot: -.08 }, wt('berhenti'), .3);
+  },
+  wall(T) {
+    mrk([[60, 520], [1020, 520], [1020, 600], [60, 600]], { col: REDM, w: 18 }, T, .1); ink(line(60, 600, 1020, 600), { w: 6, passes: 1 }, T, .1);
+    pin('batas 32-bit', 540, 500, 60, { f: 'KB', align: 'center', col: RED }, T + .05, .2);
+    ink([[420, 600], [450, 680], [430, 740]], { w: 3, col: RED }, T + .2, .05); ink([[660, 600], [630, 690], [670, 760]], { w: 3, col: RED }, T + .22, .05);
+    pin('MENTOK!', 540, 900, 150, { f: 'KB', align: 'center', col: RED, rot: -.04 }, T + .05, .3);
+    sbox(90, 1020, 900, 230, T + .3, null, .15);
+    pin('2.147.483.647', 540, 1180, 118, { f: 'KB', align: 'center' }, T + .35, .5);
+    pin('= 2,14 miliar', 540, 1450, 96, { f: 'KB', align: 'center' }, wt('dua', 6), .5);
+    mrk([[220, 1385], [860, 1380], [862, 1470], [222, 1474]], { col: STICKY, w: 22 }, wt('miliar', 2), .12);
+  },
+  server(T) {
+    pin('batas maksimal', 540, 320, 90, { f: 'KB', align: 'center' }, wt('batas'), .35);
+    pin('penghitung YouTube', 540, 420, 56, { f: 'PH', align: 'center' }, wt('penghitung'), .3);
+    serverDoodle(540, 950, 1.3, T + .1, false);
+    const p = wt('Sistemnya');
+    for (let i = 0; i < 4; i++) ink(ell(430 + i * 70, 560 - i * 30, 46, 36), { closed: true, w: 2.6, passes: 1 }, p + i * .05, .06);
+    mrk(ell(480, 520, 120, 60), { col: GREYM, w: 16, edge: false }, p + .2, .08);
+    for (const [dx, dy] of [[250, 700], [270, 760], [-260, 720]]) { const d = ell(540 + dx, 950 - 300 + dy - 700 + 300, 12, 18); mrk(d, { col: SKY, w: 8, edge: false }, p + .1, .03); ink(d, { closed: true, w: 2.4 }, p + .1, .03); }
+    const er = rrect(260, 1380, 560, 170, 20); mrk(er, { col: REDM, w: 18 }, wt('nggak', 2), .1); ink(er, { closed: true, w: 4, col: RED }, wt('nggak', 2), .1);
+    pin('ERROR!', 540, 1505, 120, { f: 'KB', align: 'center', col: RED }, wt('nggak', 2) + .05, .2);
+  },
+  upgrade(T) {
+    pin('terpaksa upgrade', 540, 340, 86, { f: 'KB', align: 'center' }, T + .05, .45);
+    const b1 = rrect(90, 620, 330, 170, 26); mrk(b1, { col: GREYM, w: 16 }, T + .3, .08); ink(b1, { closed: true, w: 3.2 }, T + .2, .1);
+    pin('32-bit', 255, 735, 78, { f: 'KB', align: 'center' }, T + .3, .2);
+    ink(line(110, 640, 400, 770), { w: 5, passes: 1, col: RED }, wt('terpaksa'), .06); ink(line(400, 640, 110, 770), { w: 5, passes: 1, col: RED }, wt('terpaksa') + .07, .06);
+    OXY(() => fatArrow(450 + OX, 705 + OY, 640 + OX, wt('upgrade'), { h: 36, hh: 48, hl: 50, col: ORANGE }));
+    const b2 = rrect(670, 620, 330, 170, 26); dropShadow(o(b2), 9, 10, wt('enam') + .1); mrk(b2, { col: GREEN, w: 18 }, wt('enam') + .1, .1); ink(b2, { closed: true, w: 3.2 }, wt('enam'), .1);
+    pin('64-bit', 835, 735, 78, { f: 'KB', align: 'center' }, wt('enam'), .4);
+    pin('Desember 2014', 540, 1000, 56, { f: 'PH', align: 'center', col: INK2 }, wt('bit') - .1, .3);
+    sparks(1000 + OX, 620 + OY, 22, 60, [-1.7, -1.2, -.7], wt('bit'));
+    doodleDancer(540, 1580, .55, T + .2, .3, { dance: T + .8 });
+  },
+  bignum(T) {
+    pin('batas barunya?', 540, 340, 84, { f: 'KB', align: 'center' }, T, .35);
+    ['9.223.372.', '036.854.', '775.807'].forEach((s, i) => pin(s, 540, 640 + i * 200, 150, { f: 'KB', align: 'center' }, T + .25 + i * .2, .25));
+    mrk([[90, 1170], [990, 1160], [994, 1320], [94, 1330]], { col: PINK, w: 26 }, wt('Sembilan'), .12);
+    pin('9 KUINTILIUN', 540, 1290, 120, { f: 'KB', align: 'center' }, wt('Sembilan'), .5);
+    pin('(nggak bakal penuh)', 540, 1440, 50, { f: 'PH', align: 'center', col: INK2 }, wt('kuintiliun') + .2, .3);
+  },
+  finale(T) {
+    pin('1 lagu', 540, 360, 130, { f: 'KB', align: 'center' }, T, .3);
+    serverDoodle(330, 1330, .6, T + .1, false); serverDoodle(750, 1330, .6, T + .15, false); serverDoodle(540, 1060, .6, T + .2, false);
+    doodleDancer(540, 920, .42, T + .3, .25, { dance: T + .7 });
+    pin('= YouTube ganti sistem', 540, 1620, 66, { f: 'KB', align: 'center' }, wt('bikin'), .5);
+    mst(bez([170, 1640], [400, 1655], [700, 1650], [910, 1636]), { col: PINK, w: 10 }, wt('sistem'), .15);
+    sparks(540 + OX, 700 + OY, 300, 360, [-2.6, -2.1, -1.05, -.5], T + .6);
+  },
+  phone(T) {
+    pin('kamu?', 540, 380, 160, { f: 'KB', align: 'center' }, T, .3);
+    phoneDoodle(560, 1020, 1.3, T + .15);
+    pin('nada dering:', 560, 850, 44, { f: 'PH', align: 'center' }, wt('Ganti'), .2);
+    mrk([[440, 890], [680, 885], [682, 960], [442, 965]], { col: PINK, w: 18 }, wt('nada'), .08);
+    pin('default', 560, 945, 60, { f: 'KB', align: 'center' }, wt('nada'), .25);
+    pin('sejak 2012', 560, 1040, 40, { f: 'PH', align: 'center', col: INK2 }, wt('dering'), .2);
+    const sn = [[600, 1250], [990, 1220], [1005, 1520], [615, 1545]]; dropShadow(o(sn), 10, 12, wt('aja')); FILL(o(sn), wt('aja')); mrk(sn, { col: STICKY, w: 26 }, wt('aja'), .1);
+    pin('males.', 805, 1420, 96, { f: 'KB', align: 'center', col: RED, rot: -.06 }, wt('males'), .35);
+    doodleDancer(240, 1560, .5, T + .2, .25, { dance: 1e9 });
+    pin('?!', 300, 1020, 90, { f: 'KB', align: 'center' }, T + .4, .1);
+  },
+};
+function OXY(f) { f(); }
+// camera: hop to the next page (zoom out mid-way), then settle; pages lie on a desk
+function camAt(t) {
+  let k = 0; while (k < SC.length - 1 && t >= SC[k + 1].t) k++;
+  const P = i => ({ x: SC[i].ox + PW / 2, y: SC[i].oy + PH_ / 2 - 40 });
+  const u = k > 0 ? clamp((t - SC[k].t + .05) / .32) : 1, a = P(Math.max(0, k - 1)), b = P(k), e = eio(u);
+  const settle = .94 + .03 * eo(clamp((t - SC[k].t) / 3));          // slow push-in while the page fills
+  return { k, x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: u < 1 ? lerp(.94, .94, e) - .32 * Math.sin(Math.PI * u) : settle };
+}
+let GRAIN = null, DESK = null;
+function makeGrain() { GRAIN = document.createElement('canvas'); GRAIN.width = 512; GRAIN.height = 512; const g = GRAIN.getContext('2d'); SEED = 9; for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(90,80,60,${rr(0.015, 0.05)})`; g.fillRect(rr(0, 512), rr(0, 512), rr(0.8, 2.6), rr(0.8, 2.6)); } }
+function desk(c) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#CDBFA6'; ctx.fillRect(0, 0, W, H);
   ctx.setTransform(c.z, 0, 0, c.z, W / 2 - c.x * c.z, H / 2 - c.y * c.z);
-  ctx.drawImage(GRAIN, 0, 0);
   const x0 = c.x - W / 2 / c.z, x1 = c.x + W / 2 / c.z, y0 = c.y - H / 2 / c.z, y1 = c.y + H / 2 / c.z;
-  ctx.fillStyle = DOT; for (let y = Math.floor(y0 / 26) * 26 + 13; y < y1 + 26; y += 26) for (let x = Math.floor(x0 / 26) * 26 + 13; x < x1 + 26; x += 26) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, TAU); ctx.fill(); }
-  if (c.z < 1) { ctx.strokeStyle = 'rgba(80,80,92,.25)'; ctx.lineWidth = 3; ctx.strokeRect(0, 0, W, H); }   // the page edge when pulled back
+  ctx.strokeStyle = 'rgba(120,95,60,.18)'; ctx.lineWidth = 4; for (let y = Math.floor(y0 / 60) * 60; y < y1; y += 60) { ctx.beginPath(); ctx.moveTo(x0, y + Math.sin(y) * 10); ctx.bezierCurveTo(x0 + 400, y + 15, x1 - 400, y - 15, x1, y); ctx.stroke(); }
+  for (const sc of SC) {
+    if (sc.ox > x1 || sc.ox + PW < x0 || sc.oy > y1 || sc.oy + PH_ < y0) continue;
+    ctx.fillStyle = 'rgba(60,45,25,.25)'; ctx.fillRect(sc.ox + 14, sc.oy + 18, PW, PH_);
+    ctx.fillStyle = PAPER; ctx.fillRect(sc.ox, sc.oy, PW, PH_);
+    ctx.save(); ctx.beginPath(); ctx.rect(sc.ox, sc.oy, PW, PH_); ctx.clip();
+    ctx.fillStyle = ctx.createPattern(GRAIN, 'repeat'); ctx.fillRect(sc.ox, sc.oy, PW, PH_);
+    ctx.fillStyle = DOT; for (let y = sc.oy + 13; y < sc.oy + PH_; y += 26) { if (y < y0 - 26 || y > y1 + 26) continue; for (let x = sc.ox + 13; x < sc.ox + PW; x += 26) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, TAU); ctx.fill(); } }
+    ctx.restore();
+  }
 }
-// subtitles: a paper slip taped at the bottom of the frame (screen space); keyword in pink marker
 function subtitles(t) {
   const L = window.CUES.find(c => t >= c.t0 && t < c.t1); if (!L) return;
-  const a = clamp(Math.min((t - L.t0) / 0.15, (L.t1 - t) / 0.15)), rise = (1 - eo(clamp((t - L.t0) / 0.25))) * 8;
+  const a = clamp(Math.min((t - L.t0) / 0.1, (L.t1 - t) / 0.1)), rise = (1 - eo(clamp((t - L.t0) / 0.2))) * 8;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
-  let fs = 54; ctx.font = `${fs}px KB`; let tw = ctx.measureText(L.text).width; if (tw > 900) { fs = Math.floor(fs * 900 / tw); ctx.font = `${fs}px KB`; tw = ctx.measureText(L.text).width; }
-  const cw = tw + 80, ch = 104, x0 = W / 2 - cw / 2, y0 = H - 40 - ch + rise;
-  ctx.fillStyle = 'rgba(80,80,92,0.16)'; ctx.fill(pathOf(rrect(x0 + 5, y0 + 7, cw, ch, 10)));
+  let fs = 56; ctx.font = `${fs}px KB`; let tw = ctx.measureText(L.text).width; if (tw > 900) { fs = Math.floor(fs * 900 / tw); ctx.font = `${fs}px KB`; tw = ctx.measureText(L.text).width; }
+  const cw = tw + 80, ch = 108, x0 = W / 2 - cw / 2, y0 = H - 60 - ch + rise;
+  ctx.fillStyle = 'rgba(60,45,25,0.25)'; ctx.fill(pathOf(rrect(x0 + 6, y0 + 8, cw, ch, 10)));
   ctx.fillStyle = PAPER; ctx.fill(pathOf(rrect(x0, y0, cw, ch, 10))); ctx.strokeStyle = 'rgba(40,40,50,.5)'; ctx.lineWidth = 2; ctx.stroke(pathOf(rrect(x0, y0, cw, ch, 10)));
   ctx.save(); ctx.translate(x0 + 30, y0 + 2); ctx.rotate(-0.16); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = LILAC; ctx.fillRect(-36, -12, 72, 24); ctx.restore();
   ctx.save(); ctx.translate(x0 + cw - 30, y0 + 2); ctx.rotate(0.14); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = MINT; ctx.fillRect(-36, -12, 72, 24); ctx.restore();
-  let x = W / 2 - tw / 2; const yb = y0 + ch / 2 + fs * .32;
+  const x = W / 2 - tw / 2, yb = y0 + ch / 2 + fs * .32;
   if (L.hi) { const j = L.text.indexOf(L.hi), pre = L.text.slice(0, j), hw = ctx.measureText(L.hi).width, px = x + ctx.measureText(pre).width;
     ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = PINK; ctx.fillRect(px - 4, yb - fs * .55, hw + 8, fs * .62); ctx.restore(); }
   ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(L.text, x, yb);
@@ -385,27 +512,28 @@ const BEAT = 0.5;
 window.DUR = window.VODUR;
 window.render = function (t) {
   const f = Math.round(t * FPS); BOIL = Math.floor(f / 2) % 3;
-  const c = cam(t); paper(c);
-  const T_STOP = wt('Kamu', 2), tb = Math.min(t, T_STOP), tq = Math.floor(tb * 12) / 12, bt = tq - T_DANCE, beat = Math.floor(bt / BEAT), ph = (bt % BEAT) / BEAT;
+  const c = camAt(t); desk(c);
+  const tq = Math.floor(t * 12) / 12;
   for (const e of EL) {
     if (t < e.t0) continue;
-    SEED = e.seed;
-    if (e.grp === 'd' && bt > 0) {   // the doodle dances (and freezes on "Kamu?")
-      const hop = t >= T_STOP ? 0 : Math.sin(Math.PI * ph) * 22, fl = beat % 2 ? -1 : 1;
-      ctx.save(); ctx.translate(290, 1135 - hop); ctx.scale(fl, 1); ctx.translate(-290, -1135); e.draw(clamp((t - e.t0) / e.d)); ctx.restore();
+    SEED = e.seed; const g = e.grp;
+    if (g && tq > g.t0) {
+      const tt = Math.min(tq, g.stop), bt = tt - g.t0, ph = (bt % BEAT) / BEAT, beat = Math.floor(bt / BEAT), hop = tq >= g.stop ? 0 : Math.sin(Math.PI * ph) * 22 * (g.k || 1), fl = beat % 2 ? -1 : 1;
+      ctx.save(); ctx.translate(g.cx, g.cy - hop); ctx.scale(fl, 1); ctx.translate(-g.cx, -g.cy); e.draw(clamp((t - e.t0) / e.d)); ctx.restore();
     } else e.draw(clamp((t - e.t0) / e.d));
   }
   subtitles(t);
 };
-window.TEXTS = t => { const L = window.CUES.find(c => t >= c.t0 && t < c.t1); return L ? [{ id: 'sub', text: L.text, x0: 100, y0: 1770, x1: 980, y1: 1880 }] : []; };
+window.TEXTS = t => [];
 (async () => {
   document.documentElement.style.background = document.body.style.background = PAPER;
   GLY = await (await fetch('glyphs.json')).json();
   await Promise.all(['KB', 'PH'].map(f => document.fonts.load(`40px ${f}`, 'Ag')));
   makeGrain(); buildPage();
-  window.EV = EL.filter(e => e.kind !== 'fill').map(e => ({ t: +e.t0.toFixed(4), type: e.kind, d: +e.d.toFixed(4) }));
-  [[wt('Gangnam') - .2, 'whoosh'], [wt('satu'), 'pop'], [wt('mentok'), 'stamp'], [wt('mentok'), 'alarm'], [wt('terpaksa'), 'boing'], [wt('bit'), 'ding'], [wt('Kamu', 2), 'stamp'], [wt('males'), 'pop'],
-   [0, 'mus', 'in'], [wt('mentok') - .5, 'mus', 'brk'], [wt('mentok'), 'mus', 'drop'], [wt('Kamu', 2), 'mus', 'end'], [wt('males', 1, true) + .05, 'mus', 'btn']].forEach(([t, type, name]) => window.EV.push({ t, type, name }));
+  window.EV = EL.filter(e => e.kind !== 'fill' && e.t0 > .01).map(e => ({ t: +e.t0.toFixed(4), type: e.kind, d: +e.d.toFixed(4) }));
+  SC.forEach((s, i) => { if (i) window.EV.push({ t: s.t - .1, type: 'whoosh' }); });
+  [[wt('meledak'), 'slam'], [wt('Nyangkut'), 'boing'], [wt('Ikut'), 'pop'], [wt('satu'), 'ding'], [wt('mentok'), 'stamp'], [wt('mentok'), 'alarm'], [wt('nggak', 2), 'stamp'], [wt('bit'), 'ding'], [wt('Sembilan'), 'pop'], [wt('males'), 'stamp'],
+   [0, 'mus', 'in'], [wt('mentok') - .45, 'mus', 'brk'], [wt('mentok'), 'mus', 'drop'], [wt('Kamu', 2), 'mus', 'end'], [wt('males', 1, true) + .05, 'mus', 'btn']].forEach(([t, type, name]) => window.EV.push({ t, type, name }));
   const q = new URLSearchParams(location.search).get('t'); window.render(q ? +q : 0);
   window.READY = true;
 })();
