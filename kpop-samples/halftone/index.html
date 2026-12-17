@@ -1,0 +1,183 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:AB;src:url(../fonts/archivo-black-latin-400-normal.woff2)}
+@font-face{font-family:BF;src:url(../fonts/bagel-fat-one-latin-400-normal.woff2)}
+@font-face{font-family:JM;font-weight:800;src:url(../fonts/jetbrains-mono-latin-800-normal.woff2)}
+@font-face{font-family:JM;font-weight:400;src:url(../fonts/jetbrains-mono-latin-400-normal.woff2)}
+html,body{margin:0;background:#222}canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Sample frame — Halftone Dossier, topic "Gangnam Style" (vertical 1080×1920). Pure Canvas 2D, deterministic.
+const W = 1080, H = 1920, TAU = Math.PI * 2;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const C = { paper: '#F3E8CF', paper2: '#E9D9B6', navy: '#1B2147', cobalt: '#2B4FD8', pink: '#F0418C', yel: '#FFD23A', red: '#E0362C', cream: '#FFF6E0', sky: '#8FD3F0', skin: '#F6C9A0' };
+let S = 7; const rnd = () => { S = S + 0x6D2B79F5 | 0; let t = Math.imul(S ^ S >>> 15, 1 | S); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+
+// ---------- paper ----------
+function paper() {
+  ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+  const img = ctx.getImageData(0, 0, W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const n = vnoise(x / 140, y / 140) * .6 + vnoise(x / 40, y / 40) * .3 + hash(x, y) * .1, k = (n - .5) * 22, i = (y * W + x) * 4;
+    d[i] += k; d[i + 1] += k; d[i + 2] += k * 1.2;
+  }
+  ctx.putImageData(img, 0, 0);
+  // fold across the middle
+  const g = ctx.createLinearGradient(0, 940, 0, 990); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(70,50,20,.10)'); g.addColorStop(.52, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 940, W, 50);
+}
+function vignette() {
+  const g = ctx.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1150); g.addColorStop(0, 'rgba(60,40,10,0)'); g.addColorStop(1, 'rgba(60,40,10,.33)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// ---------- halftone: rotated dot grid, radius from a density field, multiply ----------
+function halftone(col, step, ang, dens, box) {
+  const [x0, y0, x1, y1] = box || [0, 0, W, H];
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = col;
+  const ca = Math.cos(ang), sa = Math.sin(ang), R = Math.hypot(W, H);
+  for (let v = -R; v < R; v += step) for (let u = -R; u < R; u += step) {
+    const x = W / 2 + u * ca - v * sa, y = H / 2 + u * sa + v * ca;
+    if (x < x0 - step || x > x1 + step || y < y0 - step || y > y1 + step) continue;
+    const dd = dens(x, y); if (dd <= .02) continue;
+    ctx.beginPath(); ctx.arc(x, y, Math.min(1, dd) * step * .68, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+// ---------- type ----------
+function slab(str, x, y, size, col, sh, rot = 0, font = 'AB', off = 9) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = `${size}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = sh; ctx.fillText(str, off, off);
+  ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = col; ctx.fillText(str, 0, 0); ctx.restore();
+}
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function stamp(str, sub, x, y, size, col, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.font = `${size}px AB`; const tw = ctx.measureText(str).width, w = tw + size * 0.9, h = size * (sub ? 1.75 : 1.35);
+  ctx.globalAlpha = .9; ctx.strokeStyle = col; ctx.lineWidth = size * .09; rrect(-w / 2, -h / 2, w, h, size * .22); ctx.stroke();
+  ctx.lineWidth = size * .04; rrect(-w / 2 + size * .16, -h / 2 + size * .16, w - size * .32, h - size * .32, size * .12); ctx.stroke();
+  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.fillText(str, 0, sub ? size * .12 : size * .36);
+  if (sub) { ctx.font = `800 ${size * .28}px JM`; ctx.fillText(sub, 0, size * .56); }
+  // worn ink: knock paper-coloured specks out of the stamp
+  ctx.globalAlpha = 1; ctx.fillStyle = C.paper; S = Math.round(x * 13 + y);
+  for (let i = 0; i < 260; i++) { const px = (rnd() - .5) * w, py = (rnd() - .5) * h, r = rnd() * rnd() * size * .07; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+// ---------- the dancer (generic cartoon, not a likeness) — thick outlines, glossy shades ----------
+const OL = 8;
+function shape(path, fill) { ctx.fillStyle = fill; ctx.fill(path); ctx.lineWidth = OL; ctx.strokeStyle = C.navy; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(path); }
+function P(cmds) { const p = new Path2D(cmds); return p; }
+function dancer(cx, fy, k) {
+  ctx.save(); ctx.translate(cx, fy); ctx.scale(k, k);
+  // back leg (planted, knee bent)
+  shape(P('M-40,-330 C-70,-250 -110,-200 -100,-120 L-120,-20 L-70,-14 L-58,-120 C-40,-190 -10,-240 10,-300 Z'), C.navy);
+  shape(P('M-150,-30 C-150,-55 -115,-58 -70,-50 L-55,-18 C-55,0 -150,4 -150,-30 Z'), '#111');
+  // lifted front leg (the gallop hop)
+  shape(P('M20,-320 C70,-260 120,-230 150,-200 L120,-120 L170,-104 L190,-200 C170,-250 110,-300 60,-345 Z'), C.navy);
+  shape(P('M108,-130 C110,-150 150,-150 196,-128 L200,-100 C170,-90 108,-96 108,-130 Z'), '#111');
+  // jacket (pale sky blue tux) + tails
+  shape(P('M-95,-600 C-130,-520 -130,-400 -110,-310 L-70,-290 L0,-330 L70,-290 L110,-310 C130,-400 130,-520 95,-600 C50,-625 -50,-625 -95,-600 Z'), C.sky);
+  // shirt + lapels
+  shape(P('M-38,-612 L0,-470 L38,-612 Z'), C.cream);
+  shape(P('M-40,-612 L-6,-470 L-58,-520 L-74,-600 Z'), '#6DB7DA');
+  shape(P('M40,-612 L6,-470 L58,-520 L74,-600 Z'), '#6DB7DA');
+  ctx.fillStyle = C.navy; [[-.0, -440], [0, -395]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); });
+  // bow tie
+  shape(P('M0,-600 L-40,-622 L-40,-580 Z M0,-600 L40,-622 L40,-580 Z'), '#111');
+  // arms: both forward, wrists crossed in front of the chest (holding invisible reins)
+  shape(P('M-92,-585 C-150,-540 -130,-470 -60,-455 L40,-470 L36,-505 L-50,-498 C-70,-505 -70,-540 -60,-560 Z'), C.sky);
+  shape(P('M92,-585 C150,-540 130,-470 60,-455 L-40,-478 L-36,-512 L50,-498 C70,-505 70,-540 60,-560 Z'), C.sky);
+  // white gloves / hands
+  shape(P('M30,-512 C60,-520 80,-498 70,-476 C60,-458 30,-460 26,-480 Z'), C.cream);
+  shape(P('M-30,-520 C-60,-528 -80,-506 -70,-484 C-60,-466 -30,-468 -26,-488 Z'), C.cream);
+  // neck + head
+  shape(P('M-26,-630 L-26,-600 L26,-600 L26,-630 Z'), C.skin);
+  shape(P('M-92,-760 C-96,-680 -60,-625 0,-622 C60,-625 96,-680 92,-760 C88,-830 -88,-830 -92,-760 Z'), C.skin);
+  // ears
+  shape(P('M-92,-735 C-118,-740 -118,-695 -90,-690 Z'), C.skin); shape(P('M92,-735 C118,-740 118,-695 90,-690 Z'), C.skin);
+  // hair: tall slick quiff
+  shape(P('M-96,-760 C-110,-840 -60,-890 10,-885 C70,-905 120,-870 110,-820 C118,-790 104,-765 94,-755 C80,-800 40,-815 -10,-805 C-50,-800 -80,-790 -96,-760 Z'), '#1A1A22');
+  ctx.strokeStyle = '#5A6080'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-30, -860); ctx.quadraticCurveTo(30, -875, 80, -850); ctx.stroke();
+  // big round black shades with gloss
+  for (const sx of [-1, 1]) {
+    const p = new Path2D(); p.ellipse(sx * 44, -735, 42, 34, 0, 0, TAU); shape(p, '#111');
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(sx * 44 - 14, -748, 11, 7, -.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(sx * 44 + 16, -720, 5, 0, TAU); ctx.fill();
+  }
+  ctx.strokeStyle = C.navy; ctx.lineWidth = OL; ctx.beginPath(); ctx.moveTo(-4, -738); ctx.lineTo(4, -738); ctx.stroke();
+  // grin
+  shape(P('M-38,-670 C-20,-640 20,-640 38,-670 C20,-660 -20,-660 -38,-670 Z'), '#fff');
+  ctx.restore();
+}
+// motion lines + "speech" burst
+function speedLines(cx, cy) {
+  ctx.save(); ctx.strokeStyle = C.navy; ctx.lineCap = 'round';
+  [[-330, -60, 90], [-350, 20, 130], [-320, 100, 70], [330, -40, 110], [350, 40, 80]].forEach(([dx, dy, L]) => { ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(cx + dx, cy + dy); ctx.lineTo(cx + dx + Math.sign(dx) * L, cy + dy); ctx.stroke(); });
+  ctx.restore();
+}
+function burst(x, y, r, n, fill, rot) {
+  const p = new Path2D(); for (let i = 0; i <= n * 2; i++) { const a = rot + i / (n * 2) * TAU, rr = i % 2 ? r * .72 : r; i ? p.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : p.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  p.closePath(); ctx.fillStyle = fill; ctx.fill(p); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.lineJoin = 'round'; ctx.stroke(p);
+}
+
+function render() {
+  paper();
+  // --- halftone layers ---
+  halftone(C.pink, 24, .26, (x, y) => clamp(1.15 - Math.hypot(x - 540, y - 960) / 420) * 1.05);          // spotlight behind the dancer
+  halftone(C.cobalt, 22, -.35, (x, y) => clamp((y - 1500) / 420) * .95);                                     // floor fade
+  halftone(C.yel, 26, .6, (x, y) => clamp(1 - Math.hypot(x - 880, y - 560) / 210) * .9);                      // sun dot top right
+  halftone(C.navy, 18, .1, (x, y) => clamp((90 - Math.min(x, W - x)) / 90) * .35);                           // edge burn
+
+  // --- HUD ---
+  ctx.fillStyle = C.navy; ctx.fillRect(0, 0, W, 104);
+  ctx.font = '800 30px JM'; ctx.fillStyle = C.cream; ctx.textBaseline = 'middle';
+  ctx.fillText('BERKAS K-POP  No. 001', 44, 54); ctx.textAlign = 'right'; ctx.fillText('SEOUL · 2012', W - 44, 54); ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  // chapter chip
+  ctx.save(); ctx.translate(70, 175); ctx.rotate(-.04); ctx.fillStyle = C.yel; rrect(0, -44, 330, 62, 31); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.navy; ctx.stroke();
+  ctx.font = '800 32px JM'; ctx.fillStyle = C.navy; ctx.fillText('BAB 1 · VIRAL', 30, 0); ctx.restore();
+
+  // --- headline (misregistered) ---
+  slab('GANGNAM', 535, 390, 168, C.navy, C.pink, -.05, 'AB', 11);
+  slab('STYLE', 520, 600, 236, C.pink, C.cobalt, -.05, 'AB', 11);
+
+  // --- dancer ---
+  speedLines(540, 1050);
+  dancer(560, 1530, 1.0);
+  // ground shadow
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgba(27,33,71,.35)'; ctx.beginPath(); ctx.ellipse(560, 1532, 230, 26, 0, 0, TAU); ctx.fill(); ctx.restore();
+  // sound burst
+  burst(210, 790, 120, 12, C.yel, .1);
+  ctx.save(); ctx.translate(210, 800); ctx.rotate(-.12); ctx.font = '58px BF'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('OPPA!', 0, 18); ctx.restore();
+
+  // --- evidence tag: first to 1 billion ---
+  stamp('1 MILIAR', 'PERTAMA DI YOUTUBE · 21.12.2012', 870, 1215, 56, C.cobalt, .14);
+
+  // --- counter card ---
+  ctx.save(); ctx.translate(540, 1640); ctx.rotate(.015);
+  ctx.fillStyle = C.navy; rrect(-470 + 12, -112 + 12, 940, 210, 26); ctx.fill();
+  ctx.fillStyle = C.cream; rrect(-470, -112, 940, 210, 26); ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = C.navy; ctx.stroke();
+  ctx.font = '800 30px JM'; ctx.fillStyle = C.pink; ctx.fillText('VIEWS · BATAS 32-BIT', -430, -60);
+  ctx.font = '800 118px JM'; ctx.fillStyle = C.navy; ctx.textAlign = 'center'; ctx.fillText('2.147.483.647', 0, 60);
+  ctx.restore();
+  stamp('OVERFLOW!', null, 815, 1548, 58, C.red, -.12);
+
+  // --- caption pill (subtitle) ---
+  const words = [['YouTube', true], [' sampai harus', false]], l2 = 'upgrade gara-gara satu lagu.';
+  ctx.save(); ctx.translate(540, 1810);
+  ctx.fillStyle = C.navy; rrect(-470, -66, 940, 132, 66); ctx.fill();
+  ctx.font = '800 44px JM'; ctx.textAlign = 'left';
+  let tw = words.reduce((a, [w]) => a + ctx.measureText(w).width, 0), x = -tw / 2;
+  for (const [w, hi] of words) { ctx.fillStyle = hi ? C.yel : C.cream; ctx.fillText(w, x, -10); x += ctx.measureText(w).width; }
+  ctx.fillStyle = C.cream; ctx.textAlign = 'center'; ctx.fillText(l2, 0, 44);
+  ctx.restore();
+
+  vignette();
+}
+document.fonts.load('40px AB').then(() => Promise.all([document.fonts.load('40px BF'), document.fonts.load('800 40px JM')])).then(() => { render(); window.READY = true; });
+</script></body></html>
