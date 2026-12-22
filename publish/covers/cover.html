@@ -5,7 +5,7 @@
 body{width:1080px;height:1920px;position:relative;overflow:hidden;background:#f4efe6}
 #bg{position:absolute;left:0;top:0;width:1080px;height:1920px}
 /* hide the small page header + the burned-in caption */
-.mask{position:absolute;left:60px;right:60px;background:#fbf9f4}
+.mask{position:absolute;left:28px;right:28px;background:#fbf9f4}
 #title{position:absolute;left:70px;right:70px;top:250px;text-align:center;font:700 112px/1.08 KB;color:#1d1b1f;transform:rotate(-2deg)}
 #title b{font-weight:700;background:linear-gradient(transparent 52%,#f9dd55 52%,#f9dd55 92%,transparent 92%);padding:0 8px}
 #guess{position:absolute;left:50%;top:1300px;transform:translateX(-50%) rotate(2deg);background:#ff6fa5;color:#fff;font:700 92px KB;padding:18px 60px 6px;border:6px solid #1d1b1f;border-radius:22px;box-shadow:10px 12px 0 #1d1b1f;white-space:nowrap}
@@ -13,7 +13,7 @@ body{width:1080px;height:1920px;position:relative;overflow:hidden;background:#f4
 #brand{position:absolute;left:0;right:0;top:1500px;text-align:center;font:400 52px PH;color:#555}
 </style></head><body>
 <img id="bg"><div class="mask" id="m1"></div><div class="mask" id="m2"></div>
-<div id="clip" style="position:absolute;left:0;width:1080px;overflow:hidden;display:none"><img id="bg2" style="position:absolute;left:0;width:1080px;height:1920px"></div>
+<div id="clip" style="position:absolute;overflow:hidden;display:none"><img id="bg2" style="position:absolute"></div>
 <div id="title"></div><div id="tape"></div><div id="guess">TEBAK SIAPA?</div><div id="brand">@jurnalidolpop</div>
 <script>
 const q=new URLSearchParams(location.search);
@@ -22,7 +22,11 @@ const bg=document.getElementById('bg'); bg.src=q.get('id')+'.frame.jpg'; bg.styl
 document.getElementById('guess').style.top=gy+'px'; document.getElementById('tape').style.top=(gy-28)+'px'; document.getElementById('brand').style.top=(gy+200)+'px';
 const m=(id,top,h)=>Object.assign(document.getElementById(id).style,{top:top+'px',height:h+'px'});
 m('m1',+(q.get('hy')||250),+(q.get('hh')||420)); m('m2',1240+dy,320);
-// optional: move only the illustration band (cy0..cy0+ch of the frame) down by sh px
-if(q.get('cy0')){const c=document.getElementById('clip'),cy0=+q.get('cy0'),sh=+(q.get('sh')||0);Object.assign(c.style,{display:'block',top:(cy0+sh)+'px',height:q.get('ch')+'px'});const b2=document.getElementById('bg2');b2.src=bg.src;b2.style.top=(-cy0)+'px';}
+// optional: copy only the illustration band (frame y cy0..cy0+ch, page interior x 60..1020) and fit it
+// between the title and the sticker; the rest of the page is masked with blank paper.
+if(q.get('cy0')){const cy0=+q.get('cy0'),ch=+q.get('ch'),y0=+(q.get('iy')||560),y1=gy-30,sc=Math.min(1,(y1-y0)/ch),h=ch*sc,w=960*sc;
+  m('m1',120,1370);
+  const c=document.getElementById('clip');Object.assign(c.style,{display:'block',left:(540-w/2)+'px',width:w+'px',top:(y0+(y1-y0-h)/2)+'px',height:h+'px'});
+  const b2=document.getElementById('bg2');b2.src=bg.src;Object.assign(b2.style,{width:1080*sc+'px',height:1920*sc+'px',left:(-60*sc)+'px',top:(-cy0*sc)+'px'});}
 document.getElementById('title').innerHTML=q.get('t').replace(/\*(.+?)\*/g,'<b>$1</b>');
 </script></body></html>

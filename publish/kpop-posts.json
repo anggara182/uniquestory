@@ -18,7 +18,12 @@
     "idol kpop",
     "kisah idol",
     "tebak idol"
-   ]
+   ],
+   "cover": {
+    "title": "Kabur dari Kuliah, Tembus *1 Miliar* Views",
+    "sec": "1",
+    "params": ""
+   }
   },
   {
    "id": "kpop-lisa",
@@ -33,57 +38,17 @@
     "idol kpop",
     "kisah idol",
     "tebak idol"
-   ]
-  },
-  {
-   "id": "kpop-skz",
-   "file": "kpop-skz/video-sketch.mp4",
-   "at": "2026-12-23T17:00:00+07:00",
-   "title": "7 Tahun Jadi Trainee, Sekarang Produseri Grupnya Sendiri",
-   "caption": "Kamu latihan berapa lama buat sesuatu? Cowok ini: 7 tahun sebelum debut.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #straykids",
-   "ytTags": [
-    "kpop",
-    "kpop indonesia",
-    "fakta kpop",
-    "idol kpop",
-    "kisah idol",
-    "tebak idol"
-   ]
-  },
-  {
-   "id": "kpop-h2h",
-   "file": "kpop-h2h/video-sketch.mp4",
-   "at": "2026-12-23T20:00:00+07:00",
-   "title": "Mulai dari Peringkat 129, 3 Minggu Kemudian Nomor 1",
-   "caption": "Masuk chart di posisi 129. Tiga minggu kemudian: nomor satu. Gara-gara satu bagian ngomong.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #hearts2hearts",
-   "ytTags": [
-    "kpop",
-    "kpop indonesia",
-    "fakta kpop",
-    "idol kpop",
-    "kisah idol",
-    "tebak idol"
-   ]
-  },
-  {
-   "id": "kpop-v",
-   "file": "kpop-v/video-sketch.mp4",
-   "at": "2026-12-24T11:00:00+07:00",
-   "title": "Cuma Nemenin Temen Audisi, Malah Dia yang Lolos",
-   "caption": "Dia nggak daftar audisi. Cuma nemenin temen. Temennya gagal… dia lolos.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #bts",
-   "ytTags": [
-    "kpop",
-    "kpop indonesia",
-    "fakta kpop",
-    "idol kpop",
-    "kisah idol",
-    "tebak idol"
-   ]
+   ],
+   "cover": {
+    "title": "Namanya Dikasih *Peramal*",
+    "sec": "20.5",
+    "params": "cy0=395&ch=895&sh=200&gy=1500"
+   }
   },
   {
    "id": "kpop-sakura",
    "file": "kpop-sakura/video-sketch.mp4",
-   "at": "2026-12-24T14:00:00+07:00",
+   "at": "2026-12-23T11:30:00+07:00",
    "title": "Idol Lain Mimpi Debut Sekali, Cewek Ini Debut 3 Kali",
    "caption": "Kebanyakan idol mimpi debut sekali. Cewek ini? Tiga kali.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #lesserafim",
    "ytTags": [
@@ -93,12 +58,17 @@
     "idol kpop",
     "kisah idol",
     "tebak idol"
-   ]
+   ],
+   "cover": {
+    "title": "Idol Lain Debut Sekali, Dia *3 Kali*",
+    "sec": "5",
+    "params": "cy0=320&ch=980"
+   }
   },
   {
    "id": "kpop-jw",
    "file": "kpop-jw/video-sketch.mp4",
-   "at": "2026-12-24T17:00:00+07:00",
+   "at": "2026-12-23T16:30:00+07:00",
    "title": "Syarat Orang Tua: Menang Emas Anggar Dulu, Baru Boleh Jadi Idol",
    "caption": "Syarat dari orang tuanya: menang emas dulu, baru boleh ke Korea. Dan dia… menang.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #got7",
    "ytTags": [
@@ -108,14 +78,19 @@
     "idol kpop",
     "kisah idol",
     "tebak idol"
-   ]
+   ],
+   "cover": {
+    "title": "Syaratnya: *Menang Emas*",
+    "sec": "19",
+    "params": "cy0=340&ch=930"
+   }
   },
   {
-   "id": "kpop-rose",
-   "file": "kpop-rose/video-sketch.mp4",
-   "at": "2026-12-24T20:00:00+07:00",
-   "title": "Game Minum Receh dari Korea Jadi Lagu Nomor 1 Dunia",
-   "caption": "Game tumpuk-tumpukan tangan ini bikin satu lagu jadi nomor satu dunia.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #blackpink",
+   "id": "kpop-v",
+   "file": "kpop-v/video-sketch.mp4",
+   "at": "2026-12-23T19:30:00+07:00",
+   "title": "Cuma Nemenin Temen Audisi, Malah Dia yang Lolos",
+   "caption": "Dia nggak daftar audisi. Cuma nemenin temen. Temennya gagal… dia lolos.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #bts",
    "ytTags": [
     "kpop",
     "kpop indonesia",
@@ -123,27 +98,17 @@
     "idol kpop",
     "kisah idol",
     "tebak idol"
-   ]
-  },
-  {
-   "id": "kpop-jk",
-   "file": "kpop-jk/video-sketch.mp4",
-   "at": "2026-12-25T11:00:00+07:00",
-   "title": "Gagal Audisi TV, Diperebutkan 7 Agensi",
-   "caption": "Ingat angka ini: tujuh. Gagal audisi TV, tapi direbutin tujuh agensi.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #bts",
-   "ytTags": [
-    "kpop",
-    "kpop indonesia",
-    "fakta kpop",
-    "idol kpop",
-    "kisah idol",
-    "tebak idol"
-   ]
+   ],
+   "cover": {
+    "title": "Nemenin Audisi, *Malah Lolos*",
+    "sec": "14",
+    "params": "cy0=410&ch=620"
+   }
   },
   {
    "id": "kpop-momo",
    "file": "kpop-momo/video-sketch.mp4",
-   "at": "2026-12-25T14:00:00+07:00",
+   "at": "2026-12-24T11:30:00+07:00",
    "title": "Tereliminasi di Acara Survival, Tapi Tetap Debut",
    "caption": "Gimana caranya tereliminasi… tapi tetap debut? Cewek ini ngalamin.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #twice",
    "ytTags": [
@@ -153,12 +118,57 @@
     "idol kpop",
     "kisah idol",
     "tebak idol"
-   ]
+   ],
+   "cover": {
+    "title": "Tereliminasi, Tapi *Tetap Debut*",
+    "sec": "31",
+    "params": "cy0=230&ch=1040"
+   }
+  },
+  {
+   "id": "kpop-skz",
+   "file": "kpop-skz/video-sketch.mp4",
+   "at": "2026-12-24T16:30:00+07:00",
+   "title": "7 Tahun Jadi Trainee, Sekarang Produseri Grupnya Sendiri",
+   "caption": "Kamu latihan berapa lama buat sesuatu? Cowok ini: 7 tahun sebelum debut.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #straykids",
+   "ytTags": [
+    "kpop",
+    "kpop indonesia",
+    "fakta kpop",
+    "idol kpop",
+    "kisah idol",
+    "tebak idol"
+   ],
+   "cover": {
+    "title": "Latihan *7 Tahun* Baru Debut",
+    "sec": "14",
+    "params": "cy0=360&ch=900"
+   }
+  },
+  {
+   "id": "kpop-rose",
+   "file": "kpop-rose/video-sketch.mp4",
+   "at": "2026-12-24T19:30:00+07:00",
+   "title": "Game Minum Receh dari Korea Jadi Lagu Nomor 1 Dunia",
+   "caption": "Game tumpuk-tumpukan tangan ini bikin satu lagu jadi nomor satu dunia.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #blackpink",
+   "ytTags": [
+    "kpop",
+    "kpop indonesia",
+    "fakta kpop",
+    "idol kpop",
+    "kisah idol",
+    "tebak idol"
+   ],
+   "cover": {
+    "title": "Game Receh Jadi *Lagu No. 1* Dunia",
+    "sec": "25",
+    "params": "cy0=170&ch=640"
+   }
   },
   {
    "id": "kpop-svt",
    "file": "kpop-svt/video-sketch.mp4",
-   "at": "2026-12-25T17:00:00+07:00",
+   "at": "2026-12-25T11:30:00+07:00",
    "title": "Nama Grupnya 17, Membernya Cuma 13. Kok Bisa?",
    "caption": "Nama grupnya tujuh belas. Membernya tiga belas. Kurang empat? Ada rumusnya.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #seventeen",
    "ytTags": [
@@ -168,12 +178,57 @@
     "idol kpop",
     "kisah idol",
     "tebak idol"
-   ]
+   ],
+   "cover": {
+    "title": "Namanya *17*, Membernya 13?",
+    "sec": "5",
+    "params": "cy0=330&ch=810"
+   }
+  },
+  {
+   "id": "kpop-h2h",
+   "file": "kpop-h2h/video-sketch.mp4",
+   "at": "2026-12-25T16:30:00+07:00",
+   "title": "Mulai dari Peringkat 129, 3 Minggu Kemudian Nomor 1",
+   "caption": "Masuk chart di posisi 129. Tiga minggu kemudian: nomor satu. Gara-gara satu bagian ngomong.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #hearts2hearts",
+   "ytTags": [
+    "kpop",
+    "kpop indonesia",
+    "fakta kpop",
+    "idol kpop",
+    "kisah idol",
+    "tebak idol"
+   ],
+   "cover": {
+    "title": "Dari Peringkat 129 ke *Nomor 1*",
+    "sec": "5",
+    "params": "cy0=270&ch=930"
+   }
+  },
+  {
+   "id": "kpop-jk",
+   "file": "kpop-jk/video-sketch.mp4",
+   "at": "2026-12-25T19:30:00+07:00",
+   "title": "Gagal Audisi TV, Diperebutkan 7 Agensi",
+   "caption": "Ingat angka ini: tujuh. Gagal audisi TV, tapi direbutin tujuh agensi.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #bts",
+   "ytTags": [
+    "kpop",
+    "kpop indonesia",
+    "fakta kpop",
+    "idol kpop",
+    "kisah idol",
+    "tebak idol"
+   ],
+   "cover": {
+    "title": "Gagal Audisi, Direbut *7 Agensi*",
+    "sec": "14",
+    "params": "cy0=150&ch=1010"
+   }
   },
   {
    "id": "kpop-h2h2",
    "file": "kpop-h2h2/video-sketch.mp4",
-   "at": "2026-12-25T20:00:00+07:00",
+   "at": "2026-12-26T19:30:00+07:00",
    "title": "Ada Kode Rahasia di Nama Grup K-pop Ini",
    "caption": "Coba lihat nama grup ini. Ada kode rahasia di tengahnya.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #hearts2hearts",
    "ytTags": [
