@@ -13,16 +13,22 @@
    "at": "2026-12-25T11:30:00+07:00"
   }
  },
- "video": {
-  "id": "6b2a4b353a55b6c4ba3ca2e5",
-  "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/33a35787-42fd-4fe2-a879-39a8155838d2.mp4",
-  "size": 17393710
- },
  "videoMtime": 1797559075750.8389,
  "cover": {
   "id": "6b2a4b39e057b334888de5d4",
   "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/9adb33f1-a7e6-40cf-9e8d-c465dba8104b.jpg",
   "size": 297042
  },
- "coverMtime": 1797933646919.7656
+ "coverMtime": 1797933646919.7656,
+ "final": {
+  "id": "6b2a78b1b80a44ed86725829",
+  "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/1bcb27a6-59b2-458d-ba76-e99ed1c1cb8a.mp4",
+  "size": 19562637
+ },
+ "finalMtime": 1797945404258.044,
+ "oldVideoDeleted": {
+  "id": "6b2a4b353a55b6c4ba3ca2e5",
+  "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/33a35787-42fd-4fe2-a879-39a8155838d2.mp4",
+  "size": 17393710
+ }
 }

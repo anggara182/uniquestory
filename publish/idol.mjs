@@ -80,7 +80,8 @@ if (cmd === 'check') {
   }
   mkdirSync(path.join(here, 'state'), { recursive: true });
   for (const post of posts) {
-    const file = path.join(root, post.file); if (!existsSync(file)) throw new Error(`missing ${post.file}`);
+    const fin = path.join(here, 'final', `${post.id}.mp4`); // cover-first version (publish/withcover.sh) wins
+    const file = existsSync(fin) ? fin : path.join(root, post.file); if (!existsSync(file)) throw new Error(`missing ${post.file}`);
     console.log(`\n${post.id}  ${post.at}  → ${platforms.join(', ')}\n  ${post.title}\n  ${post.caption.split('\n')[0]}`);
     if (new Date(post.at) <= new Date()) { console.log('  SKIP: time is in the past'); continue; }
     if (flag('dry')) continue;
