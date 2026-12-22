@@ -18,5 +18,10 @@
   "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/c2f406b3-e97d-468c-9f9e-a7476fe90e2b.mp4",
   "size": 20756710
  },
- "videoMtime": 1797494726203.0242
+ "videoMtime": 1797494726203.0242,
+ "cover": {
+  "id": "6b2a492be057b334888d36f6",
+  "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/3a7f91a6-f7f3-435c-a20a-fe9d638ee943.jpg"
+ },
+ "coverMtime": 1797933064219.7446
 }

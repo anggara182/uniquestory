@@ -35,21 +35,22 @@ function api(method, p, body) { // retries reads only (a POST is never repeated:
     spawnSync('sleep', [String(waits[a])]);
   }
 }
-function upload(file) {
+function upload(file, mimetype = 'video/mp4') {
   const size = statSync(file).size, filename = path.basename(path.dirname(file)) + '-' + path.basename(file);
-  const init = api('POST', '/storage/file/init', { filename, size, mimetype: 'video/mp4' });
-  const put = spawnSync('curl', ['-sS', '--fail', '-m', '900', '-X', 'PUT', '-H', 'Content-Type: video/mp4', '--upload-file', file, init.upload], { encoding: 'utf8' });
+  const init = api('POST', '/storage/file/init', { filename, size, mimetype });
+  const put = spawnSync('curl', ['-sS', '--fail', '-m', '900', '-X', 'PUT', '-H', `Content-Type: ${mimetype}`, '--upload-file', file, init.upload], { encoding: 'utf8' });
   if (put.status !== 0) throw new Error(`upload of ${filename} failed: ${put.stderr.trim()}`);
   api('POST', `/storage/file/${init.id}/complete`);
   return { id: init.id, url: init.url, size };
 }
 const ACC = CFG.accounts; // { instagram, tiktok, youtube } → Repliz account id
-function body(platform, post, url) {
-  const media = [{ type: 'video', url, thumbnail: '', customThumbnail: false, alt: '' }];
+function body(platform, post, url, cover) { // cover: storage URL of publish/covers/<id>.jpg (IG + YouTube; TikTok has no cover field)
+  const thumb = cover && platform !== 'tiktok';
+  const media = [{ type: 'video', url, thumbnail: thumb ? cover : '', customThumbnail: !!thumb, alt: '' }];
   const common = { description: post.caption, topic: '', medias: media, replies: [], accountId: ACC[platform], scheduleAt: post.at };
   if (platform === 'instagram') return { ...common, title: post.title, type: 'reel', additionalInfo: { isShareToFeed: true } };
   if (platform === 'tiktok') return { ...common, title: '', type: 'video' };
-  return { ...common, title: `${post.title} #shorts`.slice(0, 100), type: 'video', additionalInfo: { privacy: 'public', tags: post.ytTags || [], isAiGenerated: false, customThumbnail: false } };
+  return { ...common, title: `${post.title} #shorts`.slice(0, 100), type: 'video', additionalInfo: { privacy: 'public', tags: post.ytTags || [], isAiGenerated: false, customThumbnail: !!thumb } };
 }
 function schedulesFor(ids) {
   const out = []; let page = 1, pages = 1;
@@ -86,9 +87,11 @@ if (cmd === 'check') {
     const memo = path.join(here, 'state', `${post.id}.json`);
     const rec = existsSync(memo) ? JSON.parse(readFileSync(memo, 'utf8')) : { done: {} };
     if (!rec.video || rec.videoMtime !== statSync(file).mtimeMs) { rec.video = upload(file); rec.videoMtime = statSync(file).mtimeMs; writeFileSync(memo, JSON.stringify(rec, null, 1)); console.log('  uploaded', rec.video.url); }
+    const coverFile = path.join(here, 'covers', `${post.id}.jpg`);
+    if (existsSync(coverFile) && (!rec.cover || rec.coverMtime !== statSync(coverFile).mtimeMs)) { rec.cover = upload(coverFile, 'image/jpeg'); rec.coverMtime = statSync(coverFile).mtimeMs; writeFileSync(memo, JSON.stringify(rec, null, 1)); console.log('  uploaded cover', rec.cover.url); }
     for (const p of platforms) {
       if (rec.done[p]) { console.log(`  ${p}: already scheduled (${rec.done[p].id})`); continue; }
-      const s = api('POST', '/schedule', body(p, post, rec.video.url));
+      const s = api('POST', '/schedule', body(p, post, rec.video.url, rec.cover && rec.cover.url));
       let sid = s && (s._id || s.id);
       if (!sid) { const hit = schedulesFor([ACC[p]]).find((x) => Math.abs(new Date(x.scheduleAt) - new Date(post.at)) < 1000); sid = hit ? hit._id : '?'; }
       rec.done[p] = { id: sid, at: post.at }; writeFileSync(memo, JSON.stringify(rec, null, 1));
