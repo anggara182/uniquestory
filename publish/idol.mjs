@@ -53,7 +53,7 @@ function body(platform, post, url) {
 }
 function schedulesFor(ids) {
   const out = []; let page = 1, pages = 1;
-  do { const d = api('GET', `/schedule?page=${page}&limit=100`); out.push(...d.docs.filter((s) => ids.includes(s.accountId))); pages = d.totalPages || 1; page++; } while (page <= pages && page <= 3);
+  do { const d = api('GET', `/schedule?page=${page}&limit=100`); out.push(...d.docs.filter((s) => ids.includes(s.accountId))); pages = d.totalPages || 1; page++; } while (page <= pages);
   return out;
 }
 
