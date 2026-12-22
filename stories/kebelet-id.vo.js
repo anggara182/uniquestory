@@ -6,7 +6,7 @@
     "provider": "files",
     "voice": "c7qhpQfip2KUutIXYbRI",
     "speed": 1.15,
-    "generated": "2026-12-17T05:26:20.831Z",
+    "generated": "2026-12-22T10:04:31.693Z",
     "file": "vo/kebelet-id/full.wav",
     "duration": 46.547,
     "scenes": {

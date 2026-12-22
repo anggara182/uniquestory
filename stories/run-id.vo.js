@@ -6,7 +6,7 @@
     "provider": "files",
     "voice": "c7qhpQfip2KUutIXYbRI",
     "speed": 1.15,
-    "generated": "2026-12-17T05:42:56.023Z",
+    "generated": "2026-12-22T10:02:10.017Z",
     "file": "vo/run-id/full.wav",
     "duration": 49.313,
     "scenes": {

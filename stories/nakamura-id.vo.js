@@ -6,7 +6,7 @@
     "provider": "files",
     "voice": "c7qhpQfip2KUutIXYbRI",
     "speed": 1.15,
-    "generated": "2026-12-17T05:31:30.279Z",
+    "generated": "2026-12-22T10:07:09.400Z",
     "file": "vo/nakamura-id/full.wav",
     "duration": 53.794,
     "scenes": {

@@ -6,7 +6,7 @@
     "provider": "files",
     "voice": "c7qhpQfip2KUutIXYbRI",
     "speed": 1.15,
-    "generated": "2026-12-17T05:52:22.958Z",
+    "generated": "2026-12-22T10:19:32.763Z",
     "file": "vo/polisi-id/full.wav",
     "duration": 39.707,
     "scenes": {
