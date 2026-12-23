@@ -1,5 +1,5 @@
 {
- "videoMtime": 1797493893862.9944,
+ "videoMtime": 1797945414862.0444,
  "cover": {
   "id": "6b2a4ac0e057b334888dc1c8",
   "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/8594c165-fb9d-49a9-8054-df88e3156197.jpg",
@@ -31,6 +31,20 @@
    "at": "2026-12-23T16:30:00+07:00"
   }
  },
- "done": {},
- "note": "Schedules removed 2026-12-23: user posts V manually"
+ "done": {
+  "tiktok": {
+   "id": "6b2b4b635baeb8763a20ca67",
+   "at": "2026-12-23T16:30:00+07:00"
+  },
+  "youtube": {
+   "id": "6b2b4b6bba7628b0979135e6",
+   "at": "2026-12-23T16:30:00+07:00"
+  }
+ },
+ "note": "Instagram posted manually by user; TikTok + YouTube scheduled by tool",
+ "video": {
+  "id": "6b2a7870ee7e258f5d16f82a",
+  "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/68da8fce-7c82-4b5b-afee-ea49d8711817.mp4",
+  "size": 27824362
+ }
 }

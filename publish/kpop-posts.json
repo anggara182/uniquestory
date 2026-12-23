@@ -84,7 +84,9 @@
     "sec": "14",
     "params": "cy0=410&ch=620"
    },
-   "manual": true
+   "manualPlatforms": [
+    "instagram"
+   ]
   },
   {
    "id": "kpop-jw",
