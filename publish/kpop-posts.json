@@ -66,29 +66,9 @@
    }
   },
   {
-   "id": "kpop-jw",
-   "file": "kpop-jw/video-sketch.mp4",
-   "at": "2026-12-23T16:30:00+07:00",
-   "title": "Syarat Orang Tua: Menang Emas Anggar Dulu, Baru Boleh Jadi Idol",
-   "caption": "Syarat dari orang tuanya: menang emas dulu, baru boleh ke Korea. Dan dia… menang.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #got7",
-   "ytTags": [
-    "kpop",
-    "kpop indonesia",
-    "fakta kpop",
-    "idol kpop",
-    "kisah idol",
-    "tebak idol"
-   ],
-   "cover": {
-    "title": "Syaratnya: *Menang Emas*",
-    "sec": "19",
-    "params": "cy0=340&ch=930"
-   }
-  },
-  {
    "id": "kpop-v",
    "file": "kpop-v/video-sketch.mp4",
-   "at": "2026-12-23T19:30:00+07:00",
+   "at": "2026-12-23T16:30:00+07:00",
    "title": "Cuma Nemenin Temen Audisi, Malah Dia yang Lolos",
    "caption": "Dia nggak daftar audisi. Cuma nemenin temen. Temennya gagal… dia lolos.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #bts",
    "ytTags": [
@@ -103,6 +83,27 @@
     "title": "Nemenin Audisi, *Malah Lolos*",
     "sec": "14",
     "params": "cy0=410&ch=620"
+   },
+   "manual": true
+  },
+  {
+   "id": "kpop-jw",
+   "file": "kpop-jw/video-sketch.mp4",
+   "at": "2026-12-23T19:30:00+07:00",
+   "title": "Syarat Orang Tua: Menang Emas Anggar Dulu, Baru Boleh Jadi Idol",
+   "caption": "Syarat dari orang tuanya: menang emas dulu, baru boleh ke Korea. Dan dia… menang.\n\nTebak siapa sebelum namanya dibuka! Kamu mau kisah idol siapa lagi? Komen ya 👇\n\n#jurnalidolpop #kpop #kpopindonesia #faktakpop #got7",
+   "ytTags": [
+    "kpop",
+    "kpop indonesia",
+    "fakta kpop",
+    "idol kpop",
+    "kisah idol",
+    "tebak idol"
+   ],
+   "cover": {
+    "title": "Syaratnya: *Menang Emas*",
+    "sec": "19",
+    "params": "cy0=340&ch=930"
    }
   },
   {
