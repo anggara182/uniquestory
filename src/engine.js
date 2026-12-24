@@ -203,7 +203,7 @@
   function finishTimeline(story) {
     const cfg = story.caption || {};
     story.chunks = [];
-    if (cfg.mode === 'swap') {
+    if (cfg.mode === 'swap' || cfg.mode === 'phrase') {
       const maxWords = cfg.chunk || 2, maxChars = cfg.chunkChars || 14, lead = cfg.lead ?? 0.13;
       for (const sc of story.scenes) {
         let cur = null;
@@ -515,7 +515,7 @@
       if (!next && t > c.lastEnd + 0.6) return null; // after the punchline
       if (next && t > c.lastEnd + 1.2) return null; // long silence
       const sc = story.scenes.find((s) => s.id === c.scene);
-      let hi = 0; if ((story.caption || {}).karaoke) c.words.forEach((w, j) => { if (w.start <= t + 0.03) hi = j; });
+      let hi = 0; if ((story.caption || {}).karaoke || (story.caption || {}).mode === 'phrase') c.words.forEach((w, j) => { if (w.start <= t + 0.03) hi = j; });
       return { idx: c.idx, w: c, sc, pop: 1, hi };
     }
     const words = story.words;
@@ -534,6 +534,7 @@
     const { w, sc, pop } = cap;
     const cfg = story.caption || {};
     if (cfg.mode === 'swap' && cfg.karaoke) return drawCaptionKaraoke(ctx, story, w, sc, cfg, cap.hi || 0);
+    if (cfg.mode === 'phrase') return drawCaptionPhrase(ctx, story, w, sc, cfg, cap.hi || 0);
     if (cfg.mode === 'swap') return drawCaptionSwap(ctx, story, w, sc, cfg);
     const size = cfg.size || 84;
     const y = story.height * (sc.captionY ?? cfg.y ?? 0.7);
@@ -575,6 +576,24 @@
         ctx.lineWidth = size * 0.06; ctx.strokeStyle = '#0d0d12'; ctx.stroke(); ctx.fillStyle = '#16161c'; ctx.fillText(t, x, size * 0.04); }
       else { ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = size * 0.25; ctx.lineWidth = size * (cfg.stroke ?? 0.14); ctx.strokeStyle = '#0d0d12'; ctx.strokeText(t, x, size * 0.04); ctx.shadowColor = 'transparent'; ctx.fillStyle = '#ffffff'; ctx.fillText(t, x, size * 0.04); }
       x += wid[j] + gap;
+    });
+    ctx.restore();
+  }
+
+  /** v4 caption: a whole readable phrase on one or two balanced lines, the spoken word in gold */
+  function drawCaptionPhrase(ctx, story, c, sc, cfg, hi) {
+    const size = cfg.size || 66, y = story.height * (sc.captionY ?? cfg.y ?? 0.745), maxW = story.width * (cfg.maxWidth || 0.82), gap = size * 0.27;
+    ctx.save(); ctx.translate(story.width / 2, y);
+    ctx.font = `${cfg.weight || 800} ${size}px ${cfg.font || 'Inter, "Arial Black", sans-serif'}`;
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+    const wid = c.words.map((w) => ctx.measureText(w.text).width), sum = (a, b) => wid.slice(a, b).reduce((p, q) => p + q, 0) + gap * Math.max(0, b - a - 1), n = wid.length;
+    let cut = n; if (sum(0, n) > maxW * 0.8 && n > 1) { let best = 1e9; for (let k = 1; k < n; k++) { const d = Math.abs(sum(0, k) - sum(k, n)); if (d < best) { best = d; cut = k; } } }
+    const rows = cut < n ? [[0, cut], [cut, n]] : [[0, n]];
+    rows.forEach(([a, b], r) => {
+      const w = sum(a, b), f = Math.min(1, maxW / w); ctx.save(); ctx.translate(0, r * size * 1.2); ctx.scale(f, f); let x = -w / 2;
+      for (let j = a; j < b; j++) { const t = c.words[j].text; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = size * 0.22; ctx.lineWidth = size * 0.2; ctx.strokeStyle = '#140f12'; ctx.strokeText(t, x, 0); ctx.shadowColor = 'transparent'; x += wid[j] + gap; }
+      x = -w / 2; for (let j = a; j < b; j++) { ctx.fillStyle = j === hi ? '#ffcf3f' : '#ffffff'; ctx.fillText(c.words[j].text, x, 0); x += wid[j] + gap; }
+      ctx.restore();
     });
     ctx.restore();
   }

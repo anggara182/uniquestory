@@ -1,3 +1,5 @@
+> Superseded by FORMAT_V4.md (2026-12-24). Kept for older stories.
+
 # FORMAT_V3.md: format konten baru (aturan user, 2026-12-17)
 
 Kenapa: views mentok di bawah 10k. Hasil evaluasi: (1) cuma tayang di FB + IG, (2) topiknya fakta yang udah

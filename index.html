@@ -46,7 +46,7 @@ loadScript(`stories/${STORY_ID}.vo.js`).catch(() => {})
   // topic asset packs (src/packs/<name>.js) declared by the story: S.packs = ['rail']
   .then(() => Promise.all((window.STORY.packs || []).map((p) => loadScript(`src/packs/${p}.js`))))
   // 3D world (src3d/): needs http(s) — tools/render.mjs serves the repo when a story sets S.world3d
-  .then(() => window.STORY.world3d ? import('./src3d/runtime.js').then((m) => m.init(window.STORY)) : null)
+  .then(() => window.STORY.world3d ? import(window.STORY.world3d.engine === 'ink' ? './ink/runtime.js' : './src3d/runtime.js').then((m) => m.init(window.STORY)) : null)
   .then(start)
   .catch((e) => { document.body.innerHTML = `<p style="color:#f88;padding:20px">Failed to load story "${STORY_ID}": ${e.message}</p>`; });
 

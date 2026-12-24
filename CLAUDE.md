@@ -2,7 +2,10 @@
 
 Code-driven 2D animation kit for vertical history Shorts (Canvas2D + headless Chromium + ffmpeg). No image/audio assets: characters, backgrounds, music and SFX are all code.
 
-## Format v3 (user rule, 2026-12-17: "benerin format kontennya dari semua aspek") — read FIRST
+## Format v4 (2026-12-24, user: "evaluasi anything, overhaul anything from zero") — read FIRST
+**`FORMAT_V4.md` wins over everything below for NEW videos** (pilot: `stories/bungin-id.js`). In short: real Indonesian places with a strange rule, 60–85 s, calm clear narration, the picture shows the thing in 15+ changing shots, no floating boards / hook card / brainrot structure / fake openings, new ink-outline renderer in `ink/` (`S.world3d = { engine: 'ink', world }`), phrase captions with the spoken word in gold. Check results with `node tools/stats.mjs`. Still valid from below: safe frame, varied animation, dense living frames, no dust motes, no z-fighting floors, hold → move → hold camera, one ElevenLabs take (Adrianleoh), accuracy, explicit OK before posting. The `src3d/` notes only matter for older stories.
+
+## Format v3 (user rule, 2026-12-17: "benerin format kontennya dari semua aspek") — superseded by v4
 `FORMAT_V3.md` wins over older rules where they clash: topics must pass the WA-share / already-seen / stakes tests (overused trivia is banned), **35–50 s for one fact, 60–75 s for a story (no more ~90 s)**, the main answer lands at ≥ 65 % of the runtime, no "Jadi lain kali…" moral and no "tim A atau B?" closer (loop back to the first line instead), hook template "X yang kamu … tiap hari… ternyata Y" banned for the next 10 videos, frame 0 shows the subject big with the **hook card** (cover text from `tools/thumbs.d/<id>.json` burnt in at the top for the hook, engine `S.hookCard`), **no fade from/to black** (engine default now 0), set rotation (never the same set twice in a row), cover tag only when true, posts not flagged as AI, captions hook + 1 line + 3–5 tags, and TikTok + YouTube Shorts as soon as those accounts exist in Repliz (`tools/repliz.mjs` picks them up by name).
 
 ## Read first
