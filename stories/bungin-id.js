@@ -19,6 +19,7 @@
     transition: { type: 'cut' }, fadeIn: 0, fadeOut: 0, vignette: 0,
     pacing: { voOffset: 0.0, cutLead: 0.1, endTail: 0.45 },
   };
+  S.post = { line: 'Di Pulau Bungin, Sumbawa, tiap pengantin baru bikin pulaunya makin besar. Kamu sanggup nyiapin tanah sendiri dari batu karang dulu, baru nikah?', tags: ['#pulaubungin', '#sumbawa', '#sukubajo'] };
   S.hype = { ...root.STYLE.hype, tempo: 1.15, chars: 0 };
   S.music = { ...S.music, ...root.STYLE.music.curious };
   S.mix = { ...S.mix, compress: true, threshold: 0.2, ratio: 3, whoosh: 0 };
