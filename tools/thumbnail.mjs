@@ -52,7 +52,7 @@ for (const id of ids) {
     c.drawImage(img, 0, 0, 1080, 1920);
     // legibility: soft dark band behind the title + gentle vignette
     let g = c.createLinearGradient(0, 120, 0, 1100); g.addColorStop(0, 'rgba(12,14,22,.70)'); g.addColorStop(0.55, 'rgba(12,14,22,.42)'); g.addColorStop(1, 'rgba(12,14,22,0)');
-    c.fillStyle = g; c.fillRect(0, 0, 1080, 1100);
+    if (!cfg.bright) { c.fillStyle = g; c.fillRect(0, 0, 1080, 1100); }   // bright: the picture stays in full colour (ink stories)
     g = c.createRadialGradient(540, 1000, 500, 540, 1000, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
     // optional tag (format v3: only when it is true for the story, e.g. 'KISAH NYATA' for history, 'SAINS', 'MITOS'); none by default
     c.font = '900 44px Inter, "Arial Black", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -68,7 +68,7 @@ for (const id of ids) {
     let size = 132;
     const width = (l, sz) => { c.font = `900 ${sz}px Inter, "Arial Black", sans-serif`; return segs(l).reduce((a, p) => a + c.measureText(p.s).width, 0); };
     while (size > 70 && lines.some((l) => width(l, size) > 960)) size -= 4;
-    const lh = size * 1.08, y0 = 470 + (3 - lines.length) * lh * 0.35;
+    const lh = size * 1.08, y0 = (cfg.y || 470) + (3 - lines.length) * lh * 0.35;
     lines.forEach((l, i) => {
       const y = y0 + i * lh, wTot = width(l, size); let x = 540 - wTot / 2;
       c.font = `900 ${size}px Inter, "Arial Black", sans-serif`; c.textAlign = 'left'; c.lineJoin = 'round';
