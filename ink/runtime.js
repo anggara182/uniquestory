@@ -12,11 +12,11 @@ export async function init(S) {
   // skies: painted gradient + flat cartoon clouds
   const skyT = (k, st, cloud, stars) => paint('sky' + k, 2048, 1024, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h * 0.52); st.forEach((c, i) => gr.addColorStop(i / (st.length - 1), c)); g.fillStyle = gr; g.fillRect(0, 0, w, h); if (stars) for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,230,${0.4 + 0.6 * rnd(i)})`; g.fillRect(rnd(i * 3) * w, rnd(i * 7) * h * 0.46, 3, 3); }
     if (cloud) for (let i = 0; i < 30; i++) { const x = (i + rnd(i * 3) * 0.7) * w / 30, y = h * (0.37 + 0.105 * rnd(i * 5)), s = 0.35 + 0.5 * rnd(i * 9); for (const [c, o] of [[cloud[1], 6], [cloud[0], 0]]) { g.fillStyle = c; g.beginPath(); for (const [dx, dy, r] of [[-46, 0, 20], [-20, -14, 28], [14, -20, 32], [44, -4, 22]]) g.arc(x + dx * s, y + (dy + o) * s, r * s, 0, 7); g.rect(x - 62 * s, y - 2 * s + o * s, 124 * s, 20 * s); g.fill(); } } });
-  const SKY = { siang: skyT('s', ['#1f7fe0', '#4aa8f0', '#a8e0fa'], ['#ffffff', '#cfe6f4']), senja: skyT('j', ['#5a4a9a', '#e0708a', '#ffb870'], ['#ffd8c0', '#e08a90']), malam: skyT('m', ['#0f1a48', '#24388a', '#4a68b8'], null, true), laut: skyT('l', ['#7fe6ee', '#2fa8c4', '#1f8fae'], null) };
+  const SKY = { siang: skyT('s', ['#1f7fe0', '#4aa8f0', '#a8e0fa'], ['#ffffff', '#cfe6f4']), senja: skyT('j', ['#5a4a9a', '#e0708a', '#ffb870'], ['#ffd8c0', '#e08a90']), malam: skyT('m', ['#0f1a48', '#24388a', '#4a68b8'], null, true), badai: skyT('b', ['#2c3548', '#4a566c', '#7f8c9c'], ['#5d697c', '#454f62']), laut: skyT('l', ['#7fe6ee', '#2fa8c4', '#1f8fae'], null) };
   const skyM = ink('#fff', { basic: true, map: SKY.siang, side: THREE.BackSide, fog: false, id: 60 }), sky = new THREE.Mesh(new THREE.SphereGeometry(420, 40, 24), skyM); scene.add(sky);
   const cast = makeCast(scene), mod = await import(`./worlds/${S.world3d.world}.js`), world = mod.make(scene, {}), P = world.places;
   // shared effects: water splash, dust puff, confetti (opaque inked blobs, no transparency)
-  const blob = build([[new THREE.IcosahedronGeometry(1, 1), ink('#f4fdfa')]], { cast: false }), drops = many(blob, 90), dust = many(build([[new THREE.IcosahedronGeometry(1, 1), ink('#fff6e4', { line: 0 })]], { cast: false }), 60); scene.add(drops, dust);
+  const blob = build([[new THREE.IcosahedronGeometry(1, 1), ink('#f4fdfa')]], { cast: false }), drops = many(blob, 90), dust = many(build([[new THREE.IcosahedronGeometry(1, 1), ink('#f3dfb8', { line: 0 })]], { cast: false }), 240); scene.add(drops, dust);
   const CC = ['#ffd23f', '#f0506a', '#4fb0e0', '#7ac85a', '#fff6e0'], confs = CC.map((c) => { const m = many(build([[box(0.1, 0.14, 0.02), ink(c, { basic: true })]], { cast: false }), 30); scene.add(m); return m; });
   const texts = new Map(), v3 = new THREE.Vector3(); let nd = 0, nu = 0, nc = 0, cur = null, lk = [0, 0, 0], tgt = null;
   const api = {
@@ -40,7 +40,7 @@ export async function init(S) {
     dof(range) { cur.dof = range; }, span(m) { cur.span = m; },
     light(o) { cur.light = o; cur.charTint = o.charTint || o.tint0 || '#ffffff'; },
     splash(x, z, t0, t, s = 1) { const q = (t - t0) / 0.75; if (q <= 0 || q >= 1) return; for (let i = 0; i < 14 && nd < 90; i++) { const a = i / 14 * 6.283 + rnd(i), v = 0.6 + 0.9 * rnd(i * 3), r = q * v * s, y = (q * (1.6 + 2.2 * rnd(i * 5)) - q * q * 3.6 * (0.8 + 0.4 * rnd(i))) * s; drops.put(nd++, M(x + Math.cos(a) * r, Math.max(-0.2, y), z + Math.sin(a) * r, i, 0.06 * s * (1 - q * 0.6) * (0.6 + rnd(i * 7)))); } },
-    puff(x, y, z, t0, t, s = 1) { const q = (t - t0) / 0.6; if (q <= 0 || q >= 1) return; for (let i = 0; i < 22 && nu < 60; i++) { const a = i / 22 * 6.283, r = (0.5 + 0.9 * q) * s * (0.8 + 0.4 * rnd(i * 3)); dust.put(nu++, M(x + Math.cos(a) * r * 1.3, y + Math.abs(Math.sin(a)) * r * 0.5 + q * 0.3, z + Math.sin(a) * 0.4, i, 0.15 * s ** 0.5 * (1 - q) * (0.4 + 0.9 * rnd(i)))); } },
+puff(x, y, z, t0, t, s = 1) { const q = (t - t0) / 0.6; if (q <= 0 || q >= 1) return; for (let i = 0; i < 40 && nu < 240; i++) { const a = rnd(i * 1.7) * 6.283, r = (0.25 + 0.95 * Math.sqrt(q)) * s * (0.35 + 0.75 * rnd(i * 3)); dust.put(nu++, M(x + Math.cos(a) * r * 1.35, y + Math.sin(a) * r * 0.5 + q * 0.35, z + (rnd(i * 9) - 0.5) * 0.8, i, 0.105 * s ** 0.6 * (1 - q) * (0.25 + 0.95 * rnd(i * 5)))); } },
     confetti(x, y, z, t0, t) { const q = t - t0; if (q <= 0) return; for (let i = 0; i < 140; i++) { const b = i % 5, k = Math.floor(i / 5); const fy = y - (q * 1.6 + rnd(i) * 4.4) % 4.6 + 0.8; confs[b].put(k, M(x + (rnd(i * 3) - .5) * 7, fy, z + (rnd(i * 7) - .5) * 4, i + q * 5, 1.1, 1.1, q * 7 + i, i)); } nc = 28; },
   };
   const W3D = { cam, scene, world,
@@ -50,7 +50,7 @@ export async function init(S) {
       cur = { tg: (sc.start || 0) + lt, cards: new Map(), hidden: new Set(), texts: [], dof: 0, dolly: 1.4, fogA: 90, fogB: 420, span: 13, light: {}, charTint: '#ffffff' }; cast.begin(); fn(api, lt, sc, cur.tg);
       const L = cur.light, sp = cur.span; hemi.color.set(L.skyC); hemi.groundColor.set(L.gndC); hemi.intensity = L.hemi; sun.color.set(L.sunC); sun.intensity = L.sunI; tgt = v3.set(lk[0], 0, lk[2]).clone();
       const sd = L.sky === 'laut' ? new THREE.Vector3(6, 26, 12) : new THREE.Vector3(...L.sun); sun.target.position.copy(tgt); sun.position.copy(tgt).addScaledVector(sd.normalize(), 90); const c = sun.shadow.camera; if (c.right !== sp) { c.left = -sp; c.right = sp; c.top = sp; c.bottom = -sp; c.near = 10; c.far = 220; c.updateProjectionMatrix(); }
-      skyM.map = SKY[L.sky]; sky.position.copy(cam.position); scene.fog = L.fog ? new THREE.Fog(...L.fog) : new THREE.Fog(L.sky === 'senja' ? '#f0a890' : L.sky === 'malam' ? '#3a559c' : '#a8dcf4', cur.fogA, cur.fogB);
+      skyM.map = SKY[L.sky]; sky.position.copy(cam.position); scene.fog = L.fog ? new THREE.Fog(...L.fog) : new THREE.Fog(L.sky === 'senja' ? '#f0a890' : L.sky === 'malam' ? '#3a559c' : L.sky === 'badai' ? '#75828f' : '#a8dcf4', cur.fogA, cur.fogB);
       if (sea()) { const m = P.sea.children[0].material.map; m.offset.set(Math.sin(cur.tg * 0.5) * 0.012 + cur.tg * 0.006, cur.tg * 0.012); }
       drops.commit(nd); dust.commit(nu); confs.forEach((m) => m.commit(nc));
       cast.end(cam); for (const id of cur.hidden) { const o = cast.mesh?.(id); if (o) o.visible = false; }

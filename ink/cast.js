@@ -72,6 +72,9 @@ export function person(g, L, p, t) {
   if (L.hair === 'jilbab') { g.beginPath(); g.ellipse(lx * 0.3, 8, 128, 122, 0, 0, 7); g.ellipse(lx * 0.35, 14, 88, 82, 0, 0, 7, true); g.fillStyle = HC; g.fill('evenodd'); g.beginPath(); g.ellipse(lx * 0.35, 14, 88, 82, 0, 0, 7); stroke(g, 9); }
   if (L.hair === 'botak') { g.fillStyle = L.hairCol || '#e8e4dc'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 104, -14, 22, 40, s * 0.2, 0, 7); fillS(g, L.hairCol || '#e8e4dc', 9); } }
   if (L.hair === 'songkok') { g.beginPath(); g.moveTo(-108, -34); g.quadraticCurveTo(0, -76, 108, -34); g.lineTo(98, -142); g.quadraticCurveTo(0, -172, -98, -142); g.closePath(); fillS(g, L.hat || '#22222e'); g.strokeStyle = L.hatTrim || '#e8b83a'; g.lineWidth = 9; g.beginPath(); g.moveTo(-103, -54); g.quadraticCurveTo(0, -96, 103, -54); g.stroke(); }
+  if (L.hair === 'belanda') { g.beginPath(); g.ellipse(0, -52, 158, 26, 0, 0, 7); fillS(g, '#3a2a30'); g.beginPath(); g.moveTo(-84, -56); g.quadraticCurveTo(-80, -168, 0, -160); g.quadraticCurveTo(80, -168, 84, -56); g.quadraticCurveTo(0, -34, -84, -56); fillS(g, '#3a2a30'); g.strokeStyle = '#f0c24a'; g.lineWidth = 11; g.beginPath(); g.moveTo(-82, -68); g.quadraticCurveTo(0, -46, 82, -68); g.stroke(); P(g, [[60, -110], [130, -190, 160, -110], [130, -120, 78, -80]]); fillS(g, '#f4f0e6', 8); }
+  if (L.hair === 'sorban') { P(g, [[-118, -26], [-140, -150, 0, -156], [140, -150, 118, -26], [0, -84, -118, -26]]); fillS(g, L.hat || '#f6f0e0'); g.strokeStyle = 'rgba(90,70,60,.45)'; g.lineWidth = 6; for (const [x0, x1] of [[-96, 40], [-60, 84], [-14, 108]]) { g.beginPath(); g.moveTo(x0, -58 - (x0 + 96) * 0.12); g.quadraticCurveTo((x0 + x1) / 2, -110, x1, -128 + (x1 - 40) * 0.6); g.stroke(); } }
+  if (L.hair === 'mahkota') { P(g, [[-104, -36], [0, -74, 104, -36], [112, -140], [60, -106], [0, -186], [-60, -106], [-112, -140]]); fillS(g, '#f4c23a'); for (const x of [-56, 0, 56]) { g.beginPath(); g.arc(x, -82 + Math.abs(x) * 0.16, 11, 0, 7); fillS(g, '#d8382e', 6); } }
   if (L.hair === 'topi') { g.beginPath(); g.moveTo(-170, -44); g.quadraticCurveTo(0, -240, 170, -44); g.quadraticCurveTo(0, 4, -170, -44); g.closePath(); fillS(g, '#dcae5a'); g.strokeStyle = 'rgba(80,40,10,.5)'; g.lineWidth = 4; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(0, -140); g.lineTo(k * 44, -34); g.stroke(); } }
   if (L.goggles) { for (const s of [-1, 1]) { g.beginPath(); g.ellipse(lx + s * 40, 6, 42, 40, 0, 0, 7); fillS(g, 'rgba(150,220,240,.55)', 11); } g.beginPath(); g.moveTo(-108, 0); g.lineTo(lx - 80, 4); g.moveTo(lx + 80, 4); g.lineTo(108, 0); stroke(g, 12); }
   // face
@@ -120,6 +123,36 @@ export function goat(g, L, p, t) {
   g.restore();
 }
 export function fish(g, L, p, t) { const f = Math.sin(t * 12 + (L.seed || 0)) * 16; P(g, [[-60, 0], [-112, -44 + f], [-100, 0], [-112, 44 + f]]); fillS(g, L.fin || '#f08a2a', 9); P(g, [[-70, 0], [-10, -66, 70, -14], [92, 0, 70, 14], [-10, 66, -70, 0]]); g.save(); g.fillStyle = L.col || '#ffb52e'; g.fill(); g.clip(); g.fillStyle = L.stripe || '#fff4d8'; for (const x of [-30, 14]) g.fillRect(x, -70, 18, 140); g.restore(); stroke(g, 10); g.beginPath(); g.arc(52, -8, 9, 0, 7); g.fillStyle = INK; g.fill(); }
+
+/** cow, side view facing +x */
+export function cow(g, L, p, t) {
+  const c = L.col || '#a86a3c', d = shade(c, -0.25);
+  for (const [x, b] of [[-96, 1], [74, 1], [-70, 0], [100, 0]]) { P(g, [[x - 17, -130], [x + 17, -130], [x + 13, -4], [x - 13, -4]]); fillS(g, b ? d : c, 11); P(g, [[x - 15, -20], [x + 15, -20], [x + 17, 0], [x - 17, 0]]); fillS(g, '#2f2426', 8); }
+  g.beginPath(); g.moveTo(-138, -230); g.quadraticCurveTo(-176, -170, -160 + Math.sin(t * 4) * 14, -90); stroke(g, 20); g.strokeStyle = c; g.lineWidth = 8; g.stroke(); g.beginPath(); g.ellipse(-160 + Math.sin(t * 4) * 14, -84, 12, 20, 0, 0, 7); fillS(g, '#2f2426', 6);
+  P(g, [[-140, -160], [-150, -256, -60, -252], [60, -262, 126, -244], [156, -170, 118, -122], [0, -92, -104, -112], [-140, -124, -140, -160]]); fillS(g, c);
+  g.save(); g.translate(146, -262 + Math.sin(t * 1.6) * 3); g.rotate(p.head || 0);
+  for (const s of [-1, 1]) { P(g, [[s * 34, -58], [s * 92, -70, s * 78, -126], [s * 60, -92, s * 18, -72]]); fillS(g, '#f0e6cc', 9); P(g, [[s * 50, -38], [s * 116, -50, s * 112, -10], [s * 80, 0, s * 48, -14]]); fillS(g, d, 9); }
+  P(g, [[-58, -50], [0, -90, 58, -50], [64, 20, 40, 56], [0, 74, -40, 56], [-64, 20, -58, -50]]); fillS(g, c); g.beginPath(); g.ellipse(0, 44, 52, 32, 0, 0, 7); fillS(g, '#f2c0a8', 10); g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 19, 40, 6, 9, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(s * 26, -30); g.lineTo(s * 26, -4); stroke(g, 14); }
+  if (p.sad) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 40, -46); g.lineTo(s * 14, -56); stroke(g, 8); } g.restore();
+}
+/** hen / rooster, side view facing +x; pose.peck 0..1 */
+export function ayam(g, L, p, t) {
+  const c = L.col || '#c8602e', q = p.peck ?? Math.max(0, Math.sin(t * 2.2 + (L.seed || 0))) ** 3, wk = p.walk == null ? 0 : Math.sin(p.walk * 6.283) * 26;
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 18, -130); g.lineTo(s * 18 + s * wk, -8); g.lineTo(s * 18 + s * wk + 34, -4); stroke(g, 22); g.strokeStyle = '#f0b03a'; g.lineWidth = 9; g.stroke(); }
+  for (const [a, l, k] of [[-0.9, 190, -0.3], [-0.55, 200, -0.15], [-0.2, 170, 0]]) { g.save(); g.translate(-90, -210); g.rotate(a); g.beginPath(); g.ellipse(-l * 0.42, 0, l * 0.5, 30, 0, 0, 7); fillS(g, shade(L.tail || '#2f5a4a', k), 11); g.restore(); }
+  g.beginPath(); g.ellipse(0, -200, 136, 98, -0.12, 0, 7); fillS(g, c); P(g, [[-90, -220], [-20, -262, 50, -214], [30, -140, -40, -140], [-90, -160, -90, -220]]); fillS(g, shade(c, -0.18), 10);
+  g.save(); g.translate(92, -240); g.rotate(q * 1.5); P(g, [[-44, 24], [-22, -110], [54, -112], [50, 30]]); fillS(g, shade(c, 0.12), 11); g.translate(18, -130); P(g, [[-34, -44], [-30, -92, -8, -60], [4, -104, 20, -62], [44, -92, 44, -40]]); fillS(g, '#d8302e', 9); g.beginPath(); g.arc(0, 0, 60, 0, 7); fillS(g, shade(c, 0.12), 12); P(g, [[52, -18], [106, 4], [52, 22]]); fillS(g, '#f4c23a', 9); g.beginPath(); g.ellipse(44, 44, 14, 26, 0, 0, 7); fillS(g, '#d8302e', 8); g.beginPath(); g.moveTo(18, -20); g.lineTo(18, 6); stroke(g, 13); g.restore();
+}
+/** sitting cat, front view */
+export function cat(g, L, p, t) {
+  const c = L.col || '#f0a040', d = shade(c, -0.25), w = Math.sin(t * 2.6) * 26;
+  g.beginPath(); g.moveTo(70, -30); g.quadraticCurveTo(170, -30, 140 + w * 0.4, -130 + w * 0.3); stroke(g, 44); g.strokeStyle = c; g.lineWidth = 24; g.stroke();
+  P(g, [[-88, 0], [-110, -150, -40, -200], [40, -200, 40, -200], [110, -150, 88, 0]]); fillS(g, c); g.beginPath(); g.ellipse(0, -76, 46, 66, 0, 0, 7); g.fillStyle = '#fff4dc'; g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 44, -10, 34, 20, 0, 0, 7); fillS(g, '#fff4dc', 10); }
+  g.save(); g.translate(0, -272); g.rotate(Math.sin(t * 1.5) * 0.05); for (const s of [-1, 1]) { P(g, [[s * 104, -20], [s * 112, -136], [s * 28, -84]]); fillS(g, c); P(g, [[s * 88, -58], [s * 92, -104], [s * 52, -78]]); g.fillStyle = '#f2a0a0'; g.fill(); }
+  g.beginPath(); g.ellipse(0, 0, 118, 98, 0, 0, 7); fillS(g, c); g.strokeStyle = d; g.lineWidth = 13; g.lineCap = 'round'; for (const x of [-26, 0, 26]) { g.beginPath(); g.moveTo(x, -84); g.lineTo(x * 0.8, -52); g.stroke(); } g.beginPath(); g.ellipse(0, 36, 50, 34, 0, 0, 7); g.fillStyle = '#fff4dc'; g.fill();
+  for (const s of [-1, 1]) { g.beginPath(); if (p.eyes === 'happy') { g.moveTo(s * 46 - 19, 4); g.quadraticCurveTo(s * 46, -26, s * 46 + 19, 4); } else { g.moveTo(s * 46, -18); g.lineTo(s * 46, 12); } stroke(g, 13); for (const k of [-1, 1]) { g.beginPath(); g.moveTo(s * 66, 34 + k * 6); g.lineTo(s * 134, 30 + k * 18); stroke(g, 6); } }
+  P(g, [[-12, 18], [12, 18], [0, 32]]); fillS(g, '#e06a6a', 6); g.beginPath(); g.moveTo(-24, 40); g.quadraticCurveTo(-10, 54, 0, 36); g.quadraticCurveTo(10, 54, 24, 40); stroke(g, 8); g.restore();
+}
 
 // ---------- cards ------------------------------------------------------------------------------------
 const CW = 640, CH = 800, PXH = 560; // canvas; PXH px = the figure's height in metres (opt.h)
