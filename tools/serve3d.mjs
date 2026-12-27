@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wav': 'audio/wav', '.png': 'image/png' };
 let srv = null;
 export async function pageBase(root, storyId) {
-  const is3D = /world3d\s*:/.test(readFileSync(path.join(root, 'stories', `${storyId}.js`), 'utf8'));
+  const is3D = /world3d\s*:|STYLE\.aturan/.test(readFileSync(path.join(root, 'stories', `${storyId}.js`), 'utf8'));
   if (!is3D) return { base: pathToFileURL(path.join(root, 'index.html')).href, launchOpts: {}, is3D };
   if (!srv) {
     srv = createServer((req, res) => { try { const p = path.join(root, decodeURIComponent(req.url.split('?')[0])); if (!p.startsWith(root)) throw 0; const d = readFileSync(p); res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); res.end(d); } catch { res.writeHead(404); res.end(); } });

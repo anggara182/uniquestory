@@ -23,7 +23,7 @@ mkdirSync(outDir, { recursive: true });
 
 // 3D stories (S.world3d → src3d/runtime.js) load ES modules, which need http: serve the repo locally,
 // and run WebGL on SwiftShader (no GPU in the container).
-const is3D = /world3d\s*:/.test(readFileSync(path.join(root, 'stories', `${story}.js`), 'utf8'));
+const is3D = /world3d\s*:|STYLE\.aturan/.test(readFileSync(path.join(root, 'stories', `${story}.js`), 'utf8'));
 let base = pathToFileURL(path.join(root, 'index.html')).href, srv = null;
 if (is3D) {
   const { createServer } = await import('node:http');

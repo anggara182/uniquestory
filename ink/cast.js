@@ -133,7 +133,43 @@ export function cow(g, L, p, t) {
   g.save(); g.translate(146, -262 + Math.sin(t * 1.6) * 3); g.rotate(p.head || 0);
   for (const s of [-1, 1]) { P(g, [[s * 34, -58], [s * 92, -70, s * 78, -126], [s * 60, -92, s * 18, -72]]); fillS(g, '#f0e6cc', 9); P(g, [[s * 50, -38], [s * 116, -50, s * 112, -10], [s * 80, 0, s * 48, -14]]); fillS(g, d, 9); }
   P(g, [[-58, -50], [0, -90, 58, -50], [64, 20, 40, 56], [0, 74, -40, 56], [-64, 20, -58, -50]]); fillS(g, c); g.beginPath(); g.ellipse(0, 44, 52, 32, 0, 0, 7); fillS(g, '#f2c0a8', 10); g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 19, 40, 6, 9, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(s * 26, -30); g.lineTo(s * 26, -4); stroke(g, 14); }
-  if (p.sad) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 40, -46); g.lineTo(s * 14, -56); stroke(g, 8); } g.restore();
+  if (p.sad) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 40, -46); g.lineTo(s * 14, -56); stroke(g, 8); }
+  if (L.hias) { for (let k = -4; k <= 4; k++) { g.beginPath(); g.arc(k * 15, -66 - (16 - k * k) * 1.5, 13, 0, 7); fillS(g, ['#f0506a', '#ffd23f', '#fff6e0'][(k + 9) % 3], 6); } for (let k = 0; k < 9; k++) { const a = 0.35 + k * 0.305; g.beginPath(); g.arc(Math.cos(a) * 78, 24 + Math.sin(a) * 88, 14, 0, 7); fillS(g, ['#ffd23f', '#f0506a', '#fff6e0'][k % 3], 6); } } g.restore();
+}
+/** water buffalo, side view facing +x: grey, wide swept horns. pose.mouth 'talk' | eyes 'wide' */
+export function kerbau(g, L, p, t) {
+  const c = L.col || '#6a6a78', d = shade(c, -0.25), wk = p.walk == null ? null : p.walk * 6.283;
+  for (const [x, b, ph] of [[-100, 1, 0], [80, 1, 3.1], [-72, 0, 3.1], [108, 0, 0]]) { const f = wk == null ? 0 : Math.sin(wk + ph) * 26; P(g, [[x - 21, -130], [x + 21, -130], [x + 15 + f, -4], [x - 15 + f, -4]]); fillS(g, b ? d : c, 11); P(g, [[x - 17 + f, -20], [x + 17 + f, -20], [x + 19 + f, 0], [x - 19 + f, 0]]); fillS(g, '#2f2a32', 8); }
+  g.beginPath(); g.moveTo(-146, -230); g.quadraticCurveTo(-184, -170, -164 + Math.sin(t * 4) * 14, -96); stroke(g, 20); g.strokeStyle = c; g.lineWidth = 8; g.stroke();
+  P(g, [[-150, -160], [-164, -268, -60, -262], [60, -280, 134, -252], [170, -170, 124, -116], [0, -78, -108, -106], [-150, -122, -150, -160]]); fillS(g, c); g.beginPath(); g.ellipse(-10, -118, 96, 22, 0, 0, 7); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill();
+  g.save(); g.translate(156, -262 + Math.sin(t * 1.6) * 3); g.rotate(p.head || 0);
+  for (const s of [-1, 1]) { P(g, [[s * 30, -62], [s * 150, -70, s * 168, -150], [s * 110, -118, s * 24, -98]]); fillS(g, '#d8ccb0', 10); P(g, [[s * 52, -38], [s * 118, -34, s * 112, 4], [s * 80, 8, s * 48, -10]]); fillS(g, d, 9); }
+  P(g, [[-62, -54], [0, -98, 62, -54], [70, 24, 44, 66], [0, 84, -44, 66], [-70, 24, -62, -54]]); fillS(g, c); g.beginPath(); g.ellipse(0, 50, 56, 34, 0, 0, 7); fillS(g, '#8f8a96', 10); g.fillStyle = INK; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 20, 42, 7, 9, 0, 0, 7); g.fill(); }
+  if (p.mouth) { const m = p.mouth === 'talk' ? 4 + 9 * Math.abs(Math.sin(t * 11)) : 10; g.beginPath(); g.ellipse(0, 66, 20, m, 0, 0, 7); g.fillStyle = '#5a1a1c'; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); }
+  for (const s of [-1, 1]) { if (p.eyes === 'wide') { g.beginPath(); g.arc(s * 27, -20, 19, 0, 7); fillS(g, '#fffdf4', 8); g.beginPath(); g.arc(s * 27 + 3, -18, 7, 0, 7); g.fillStyle = INK; g.fill(); } else if (p.eyes === 'closed') { g.beginPath(); g.moveTo(s * 40, -16); g.lineTo(s * 14, -16); stroke(g, 10); } else { g.beginPath(); g.moveTo(s * 27, -34); g.lineTo(s * 27, -6); stroke(g, 14); } if (p.sad) { g.beginPath(); g.moveTo(s * 44, -44); g.lineTo(s * 12, -60); stroke(g, 9); } }
+  if (p.sweat) { const q = (t * 0.9) % 1; P(g, [[70, -40 + q * 50], [52, -10 + q * 50, 70, -4 + q * 50], [88, -10 + q * 50, 70, -40 + q * 50]]); g.globalAlpha = 1 - q; fillS(g, '#9adcf5', 6); g.globalAlpha = 1; } g.restore();
+}
+/** horse, side view facing +x */
+export function kuda(g, L, p, t) {
+  const c = L.col || '#f6f2ea', d = shade(c, -0.18), mane = L.mane || '#e8b84a', wk = p.walk == null ? null : p.walk * 6.283;
+  for (const [x, b, ph] of [[-96, 1, 0.6], [84, 1, 3.7], [-72, 0, 3.7], [104, 0, 0.6]]) { const f = wk == null ? 0 : Math.sin(wk + ph) * 52; g.beginPath(); g.moveTo(x, -150); g.lineTo(x + f * 0.4, -80); g.lineTo(x + f, -10); stroke(g, 40); g.strokeStyle = b ? d : c; g.lineWidth = 22; g.stroke(); g.beginPath(); g.ellipse(x + f + 4, -6, 20, 12, 0, 0, 7); fillS(g, '#3a2c2a', 8); }
+  P(g, [[-118, -210], [-210, -230 + Math.sin(t * 6) * 16, -200, -90 + Math.sin(t * 5) * 14], [-160, -130, -126, -160]]); fillS(g, mane, 11);
+  P(g, [[-128, -170], [-140, -250, -50, -240], [40, -236, 104, -260], [150, -190, 110, -130], [0, -112, -96, -122], [-130, -130, -128, -170]]); fillS(g, c);
+  P(g, [[60, -224], [108, -330, 128, -388], [190, -396, 178, -330], [160, -240, 124, -160]]); fillS(g, c); P(g, [[64, -236], [90, -330, 128, -404], [96, -400, 78, -360], [40, -300, 36, -236]]); fillS(g, mane, 10);
+  P(g, [[122, -392], [170, -420, 206, -372], [262, -330, 262, -296], [246, -272, 212, -290], [160, -300, 128, -340]]); fillS(g, c); P(g, [[132, -396], [126, -444], [160, -408]]); fillS(g, c, 10); g.beginPath(); g.moveTo(184, -372); g.lineTo(184, -350); stroke(g, 13); g.beginPath(); g.arc(246, -304, 5, 0, 7); g.fillStyle = INK; g.fill();
+}
+/** crocodile, side view facing +x; pose.salute lifts the front leg */
+export function buaya(g, L, p, t) {
+  const c = L.col || '#5f9a4a', b = '#d8e0a0', sw = Math.sin(t * 3 + (L.seed || 0)) * 12;
+  P(g, [[-130, -40], [-250, -50, -300, -70 + sw], [-250, -96, -130, -112]]); fillS(g, c); for (const x of [-90, 60]) { P(g, [[x - 20, -50], [x + 24, -50], [x + 34, -4], [x - 26, -4]]); fillS(g, shade(c, -0.15), 10); }
+  P(g, [[-150, -76], [-110, -140, 0, -134], [90, -136, 130, -100], [130, -44, 60, -34], [-60, -26, -130, -36], [-160, -50, -150, -76]]); fillS(g, c); P(g, [[-120, -44], [0, -62, 110, -48], [60, -30, -60, -26]]); g.fillStyle = b; g.fill(); for (let k = 0; k < 6; k++) { P(g, [[-110 + k * 38, -126 - (k % 3) * 3], [-94 + k * 38, -156], [-78 + k * 38, -126]]); fillS(g, shade(c, -0.25), 8); }
+  g.save(); g.translate(120, -88); g.rotate(p.head || 0); const m = p.open ? 0.24 : 0.03; g.save(); g.rotate(m); P(g, [[-20, 4], [80, 6, 170, 14], [168, 38, 60, 36], [-10, 34, -20, 4]]); fillS(g, shade(c, -0.08)); g.restore(); g.save(); g.rotate(-m); P(g, [[-30, 6], [-40, -60, 24, -62], [70, -34, 168, -28], [186, -4, 168, 6]]); fillS(g, c); for (let k = 0; k < 6; k++) { P(g, [[40 + k * 22, 5], [48 + k * 22, 20], [57 + k * 22, 5]]); fillS(g, '#fffdf4', 5); } g.beginPath(); g.arc(12, -58, 21, 0, 7); fillS(g, '#fffdf4', 9); g.beginPath(); g.arc(18, -58, 8, 0, 7); g.fillStyle = INK; g.fill(); g.restore(); g.restore();
+}
+/** a sack with legs and a face; L.label is painted on it */
+export function karung(g, L, p, t) {
+  const wk = p.walk == null ? null : p.walk * 6.283, bob = wk == null ? 0 : -Math.abs(Math.sin(wk)) * 14; for (const s of [-1, 1]) { const f = wk == null ? s * 40 : Math.sin(wk + (s > 0 ? 3.14 : 0)) * 56, up = wk == null ? 0 : Math.max(0, Math.cos(wk + (s > 0 ? 3.14 : 0))) * 26; limb(g, s * 40, -110 + bob, f + s * 14, -8 - up, 130, 0.3, 16, null); g.beginPath(); g.ellipse(f + s * 14 + 12, -6 - up, 28, 13, 0, 0, 7); fillS(g, '#c8403a', 9); }
+  g.save(); g.translate(0, bob); g.rotate(wk == null ? 0 : Math.sin(wk) * 0.05); P(g, [[-104, -380], [0, -352, 104, -380], [150, -330, 158, -210], [160, -100, 100, -84], [0, -66, -100, -84], [-160, -100, -158, -210], [-150, -330, -104, -380]]); fillS(g, L.col || '#e0c890'); P(g, [[-90, -376], [-120, -440, -50, -430], [0, -410, 50, -432], [120, -440, 90, -376], [0, -350, -90, -376]]); fillS(g, L.col || '#e0c890'); g.beginPath(); g.moveTo(-96, -378); g.quadraticCurveTo(0, -350, 96, -378); stroke(g, 22); g.strokeStyle = '#a8562a'; g.lineWidth = 11; g.stroke();
+  g.fillStyle = '#8a3a26'; g.textAlign = 'center'; g.font = '900 58px Inter'; g.fillText(L.label || 'PADI', 0, -128, 220); const lx = (p.look || 0) * 22; for (const s of [-1, 1]) { g.beginPath(); if (p.eyes === 'happy') { g.moveTo(lx + s * 44 - 18, -262); g.quadraticCurveTo(lx + s * 44, -292, lx + s * 44 + 18, -262); stroke(g, 12); } else { g.ellipse(lx + s * 44, -268, 26, 30, 0, 0, 7); fillS(g, '#fffdf4', 9); g.beginPath(); g.arc(lx + s * 44 + (p.look || 0) * 9, -268, 10, 0, 7); g.fillStyle = INK; g.fill(); } } g.beginPath(); g.moveTo(lx - 24, -214); g.quadraticCurveTo(lx, -192, lx + 24, -214); stroke(g, 10); g.restore();
 }
 /** hen / rooster, side view facing +x; pose.peck 0..1 */
 export function ayam(g, L, p, t) {
