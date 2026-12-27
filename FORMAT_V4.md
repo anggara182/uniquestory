@@ -11,7 +11,8 @@ User ask: "evaluasi anything, overhaul anything from zero".
 
 ## Topic test (all four)
 1. A real, checkable place / people / rule in Indonesia. 2. One sentence makes a friend say "hah, masa?". 3. Viewers can argue about it or tag someone from there. 4. It can be shown in 10+ different pictures without a single board.
-Queue (facts still to be checked): Kampung Pulo Garut, Trunyan, Baduy Dalam, Wae Rebo, Ma'nene Toraja, Tenganan, Pasola, Kampung Pitu Nglanggeran.
+Made: Bungin, Kampung Pulo, Penglipuran, Golan–Mirah, Kasuran, Sade, Tenganan, Kudus, Ciptagelar. Ideas left (facts still to be checked): Trunyan, Baduy Dalam, Wae Rebo, Ma'nene Toraja, Pasola, Kampung Pitu Nglanggeran.
+First results: Kampung Pulo FB 68,665 views after ~17 h, 40.3 s average watch (3D stories on FB used to have a median of 5,616).
 
 ## Story (60–85 s, ~190 words)
 rule that sounds impossible (0–4 s) → where it is → how big / how crowded → where it came from → how the rule works, step by step → what it does to the place (the WOW shot, ~55 %) → the funny side effect → "kenapa nggak pindah?" → what is different today (honest) → compare with the viewer's own life → last line that flows back into the first.
@@ -32,6 +33,9 @@ Story: `S.world3d = { engine: 'ink', world: '<name>' }` → `ink/worlds/<name>.j
 - `ink/cast.js`: `person`, `goat`, `fish`. Looks (hair, songket / kotak / bunga patterns, sarong) and poses (eyes, mouth, brow, hand targets, walk, sit, swim, `front` for a held object). Animated on twos.
 - `ink/runtime.js` per frame: `W.show(places…)`, `W.at`, `W.put(id, painter, look, pose, pos, { h })`, `W.text` (titles ≥ 1.2 m always fit the frame), `W.cam(t, [[t, pos, look]…])`, `W.dolly(k)` before `cam` (default 1.4), `W.dof(range)`, `W.span(m)` shadow area, `W.fog(a, b)`, `W.light`, `W.splash/puff/confetti`.
 - Pitfalls: after painting a pattern inside a clip, rebuild the outline path before `stroke`; portrait frames are ~22° wide, so stage people within ±1 m and in depth; `sc.wt('8,5')` is written `sc.wt('85')`.
+- **Village kit `ink/desa.js`** (`const D = desa(scene)`): houses `rumah({...})`, a whole street `D.kampung(name, cx, [houses], {...})`, indoor `D.ruang` + `D.dalam(W)`, light `D.siang/sore`, `D.di(W, cx, ...places)`, passers-by `D.lalu`, signs, held objects `H.*`, faces and gestures. A new episode is only its own props + scene functions; start from `ink/worlds/ciptagelar.js`. Stages need |x| < 350 (indoor rooms may be further out).
+- Story files use `STYLE.aturan` for the shared settings. Aerial titles: check they do not overlap (first ≈ y 14 z −14, second ≈ y 6–8 z −9…−13).
+- Renders: append ids to `out/queue-ink.list` while `scripts/queue-ink.sh` runs in the background (~8–10 min per episode); then `scripts/inkqc.sh <id>` (size, length, loudness, decode, contact sheet, copy to the delivery folder).
 - QA: `scripts/inksheet.sh <id> 0.25 <times> out.jpg` (14 stills in ~10 s), then a contact sheet of the finished video.
 
 ## After posting
