@@ -83,5 +83,23 @@
     },
   };
 
+  /**
+   * Format v4 story ("Aturan Nusantara", ink engine). lines = [[sceneId, narration with *emphasis*]…],
+   * sfx = [[sceneId, word, type, gain, { offset, dur, n }]…]. Pictures: ink/worlds/<world>.js, one function per scene id.
+   */
+  STYLE.aturan = ({ id, title, world, post, lines, sfx = [], music = 'curious' }) => {
+    const S = {
+      ...STYLE.base(), id, lang: 'id', title, packs: [], voMode: 'continuous', vo: root.VO && root.VO[id],
+      world3d: { engine: 'ink', world }, post,
+      caption: { mode: 'phrase', size: 66, y: 0.745, lead: 0.1, chunk: 6, chunkChars: 30, weight: 800 },
+      transition: { type: 'cut' }, fadeIn: 0, fadeOut: 0, vignette: 0, pacing: { voOffset: 0.0, cutLead: 0.1, endTail: 0.45 },
+    };
+    S.hype = { ...STYLE.hype, tempo: 1.15, chars: 0 };
+    S.music = { ...S.music, ...STYLE.music[music] };
+    S.mix = { ...S.mix, compress: true, threshold: 0.2, ratio: 3, whoosh: 0 };
+    for (const [sid, text] of lines) S.scenes.push({ id: sid, text, draw: (ctx, lt, p, sc) => root.W3D && root.W3D.draw(ctx, sc, lt) });
+    S.sfx = sfx.map(([scene, word, type, gain, o]) => ({ scene, word, type, gain, ...o }));
+    root.ENG.buildTimeline(S); root.STORY = S; return S;
+  };
   root.STYLE = STYLE;
 })(typeof window !== 'undefined' ? window : globalThis);
