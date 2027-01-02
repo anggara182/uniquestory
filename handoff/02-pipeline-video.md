@@ -1,5 +1,19 @@
 # HANDOFF 2/4 — Pipeline pembuatan video
 
+## GAYA STANDAR MULAI 2 JAN 2027: "buku catatan pop-up 3D" (keputusan user)
+- Template: `kpop-skz9-3d2/` (v3). Semua video BARU pakai gaya ini.
+- Isinya: meja kayu dengan lampu hangat dan halaman kertas 3D (three.js, WebGL SwiftShader di renderer). Tiap halaman punya pop-up kardus (papan, album, podium, stempel, pita reveal, kartu CTA). Figur berupa standee kertas doodle, perpindahan pakai motion blur.
+- Aturan revisi user:
+  - Bayangan TIPIS dan lembut (±setengah dari default), area bayangan tetap terang.
+  - Kartu solid dan tidak tembus pandang.
+  - Confetti dan serpihan tanpa bayangan.
+- Detail layout:
+  - Frame 0 langsung penuh, tidak ada halaman kosong.
+  - Confetti tidak menutup nama.
+  - Caption tidak menutupi figur.
+  - Barisan figur tidak mepet ke tepi.
+- Render ±7 menit per video (2D ±5 menit). Naskah, VO, caption, CTA, cover, dan final sama seperti sebelumnya.
+
 ## Ketergantungan di luar repo
 - Pipeline ini butuh **library Lemo-Opuscar** di `/root/lemo-opuscar` (bisa diganti lewat env `LIB`).
   - Kalau sesi baru tidak punya library ini, install ulang skill-nya dari https://lemomo-ai.github.io/lemo-opuscar/ (dipasang global).
