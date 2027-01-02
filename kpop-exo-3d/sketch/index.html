@@ -1,0 +1,1059 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:KB;src:url(fonts/kalam-latin-700-normal.woff2);font-display:block}
+@font-face{font-family:PH;src:url(fonts/patrick-hand-latin-400-normal.woff2);font-display:block}
+html,body{margin:0;background:#fbfaf6;overflow:hidden}canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="vo.js"></script>
+<script type="module">import * as T from './three.module.min.js'; window.THREE = T; dispatchEvent(new Event('three'));</script>
+<script>
+// EXO request video — 3D pop-up notebook (v3 style of kpop-skz9-3d2). Sketchnote ("buku catatan"), topic "Gangnam Style" base, vertical 1080×1920.
+// Pen / marker / hand-lettering helpers below are copied from the Lemo-Opuscar sketchnote demo (lines 12–253).
+const W = 1080, H = 1920, FPS = 24;
+// One page of notes grows stroke by stroke while the camera follows the pen, then pulls back to the whole page.
+// All Canvas 2D: jittered fineliner lines, multiply grey marker, one yellow; letters are written along glyph skeletons.
+// Animation rule: geometry randomness uses a fixed seed per element; only the fineliner's wobble phase boils
+// (a new drawing every 2 frames, a cycle of 3).
+const cv = document.getElementById('c'); let ctx = cv.getContext('2d'); const MAIN = ctx;
+const OC = document.createElement('canvas'); OC.width = W; OC.height = H; const octx = OC.getContext('2d');
+
+// ---------- palette: paper, one fineliner, grey marker in three strengths, one yellow ----------
+// The accent (yellow) is a multiply marker; the volume colour (grey) is the same marker laid in three strengths.
+const PL = { paper: '#fbfaf6', ink: [30, 30, 34], ink2: '#5b5852',
+  acc: [255, 205, 40], accA: 0.80, accD: [245, 170, 0], accS: [232, 140, 0],
+  shd: [100, 100, 110], shd2: [80, 80, 92], shd3: [52, 52, 64], dot: [150, 144, 132] };
+const rgba = (c, a) => `rgba(${c.map(v => Math.round(v)).join(',')},${a})`;
+const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+const PAPER = PL.paper, DOT = rgba(PL.dot || PL.shd.map(v => v * 0.5 + 95), 0.55);
+const INK = hex(PL.ink), INK2 = PL.ink2;                       // pen, secondary pen (small notes)
+const YEL = rgba(PL.acc, PL.accA), YELD = rgba(PL.accD, 0.95), YELS = rgba(PL.accS, 0.22);   // the one accent colour
+const GRY = rgba(PL.shd, 0.16), GRY2 = rgba(PL.shd2 || PL.shd.map(v => v * 0.8), 0.28), GRYD = rgba(PL.shd3 || PL.shd.map(v => v * 0.52), 0.45);
+const INKM = a => rgba(PL.ink, a);                             // solid marker in pen colour (bee stripes, eye)
+const TAU = Math.PI * 2;
+
+// ---------- seeded randomness ----------
+let SEED = 1, BOIL = 0;
+function rnd() { SEED |= 0; SEED = SEED + 0x6D2B79F5 | 0; let t = Math.imul(SEED ^ SEED >>> 15, 1 | SEED); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const rr = (a, b) => a + (b - a) * rnd();
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eio = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const eo = t => 1 - Math.pow(1 - clamp(t), 3);
+const BO = [0, 1, -0.8];   // boil offsets: three drawings, cycled on twos
+
+// ---------- geometry ----------
+function resample(pts, step = 3) {
+  const out = [pts[0].slice()];
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / step));
+    for (let k = 1; k <= n; k++) out.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]);
+  }
+  return out;
+}
+function plen(pts) { let s = 0; for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return s; }
+function noiseFn(amp) {   // static shape + a small boil phase shift
+  const ks = [[amp, rr(0.003, 0.008), rr(0, TAU), rr(0.35, 0.7)], [amp * 0.5, rr(0.012, 0.022), rr(0, TAU), rr(0.35, 0.7)], [amp * 0.22, rr(0.035, 0.06), rr(0, TAU), rr(0.35, 0.7)]];
+  const b = BO[BOIL];
+  return s => ks.reduce((a, [A, f, p, d]) => a + A * Math.sin(f * s + p + d * b), 0);
+}
+function jitter(pts, amp) {
+  const P = resample(pts, 3), n = noiseFn(amp), out = []; let s = 0;
+  for (let i = 0; i < P.length; i++) {
+    if (i) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
+    let tx = b[0] - a[0], ty = b[1] - a[1]; const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+    const d = n(s); out.push([P[i][0] - ty * d, P[i][1] + tx * d]);
+  }
+  return out;
+}
+const line = (x1, y1, x2, y2) => [[x1, y1], [x2, y2]];
+function ell(cx, cy, rx, ry, a0 = 0, a1 = TAU, n = 90, rot = 0) { const p = [], c = Math.cos(rot), s = Math.sin(rot); for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, x = rx * Math.cos(a), y = ry * Math.sin(a); p.push([cx + x * c - y * s, cy + x * s + y * c]); } return p; }
+function rrect(x, y, w, h, r) {
+  const p = [];
+  const arc = (cx, cy, a0) => { for (let i = 0; i <= 8; i++) { const a = a0 + Math.PI / 2 * i / 8; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
+  arc(x + w - r, y + r, -Math.PI / 2); arc(x + w - r, y + h - r, 0); arc(x + r, y + h - r, Math.PI / 2); arc(x + r, y + r, Math.PI);
+  return p;
+}
+function bez(p0, p1, p2, p3, n = 40) { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; o.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]); } return o; }
+const shift = (pts, dx, dy) => pts.map(([x, y]) => [x + dx, y + dy]);
+function hexPts(cx, cy, r, rot = 0) { const p = []; for (let i = 0; i < 6; i++) { const a = rot + i / 6 * TAU; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
+function pathOf(pts, close = true) { const p = new Path2D(); p.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]); if (close) p.closePath(); return p; }
+function bbox(pts) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of pts) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return [a, b, c, d]; }
+
+// ---------- pen (fineliner) ----------
+function inkDraw(pts, o, prog) {
+  let { w = 3, amp = 1.5, passes = 2, col = INK, closed = false, alpha = 1, dash = null } = o;
+  w *= 1.2; let base;
+  if (closed) {   // overshoot the join a little, start at a random point
+    base = resample(pts.concat([pts[0]]), 3);
+    const st = Math.floor(rr(0, base.length)); base = base.slice(st).concat(base.slice(1, st + 1));
+    base = base.concat(base.slice(1, 2 + Math.floor(base.length * rr(0.02, 0.05))));
+  } else base = resample(pts, 3);
+  ctx.save(); ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let p = 0; p < passes; p++) {
+    const P = jitter(base, amp * (p ? 1.4 : 1)); const n = Math.max(2, Math.floor(P.length * prog));
+    const wn = noiseFn(0.22); ctx.globalAlpha = alpha * (p ? 0.5 : 0.94);
+    let s = 0;
+    for (let i = 0; i < n - 1; i += 6) {
+      let on = true;
+      if (dash) on = (s % (dash[0] + dash[1])) < dash[0];
+      const end = Math.min(n - 1, i + 6);
+      for (let j = i + 1; j <= end; j++) s += Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]);
+      if (!on) continue;
+      ctx.beginPath(); ctx.moveTo(P[i][0], P[i][1]); for (let j = i + 1; j <= end; j++) ctx.lineTo(P[j][0], P[j][1]);
+      ctx.lineWidth = w * (p ? 0.62 : 1) * (1 + wn(i * 3)); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+// ---------- marker (semi-transparent, multiply, streaky) ----------
+function markerDraw(clips, o, prog) {
+  const { col = GRY, w = 18, ang = -0.55, gap = 0.62, amp = 2.2, edge = true, op = 'multiply' } = o;
+  const region = jitter(clips[0].concat([clips[0][0]]), amp);
+  const [x0, y0, x1, y1] = bbox(region), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, R = Math.hypot(x1 - x0, y1 - y0) / 2 + w;
+  const strokes = []; for (let o2 = -R; o2 < R; o2 += w * gap * rr(0.85, 1.15)) strokes.push([o2, w * rr(0.9, 1.08), rr(-4, 4), rr(-6, 6), rr(-6, 6), rr(-2, 2)]);
+  ctx.save();
+  ctx.clip(pathOf(region));
+  if (clips.length > 1) { const p = pathOf(region); for (let i = 1; i < clips.length; i++) p.addPath(pathOf(clips[i])); ctx.clip(p, 'evenodd'); }
+  ctx.globalCompositeOperation = op; ctx.strokeStyle = col; ctx.lineCap = 'round';
+  ctx.translate(cx, cy); ctx.rotate(ang);
+  const stop = -R + 2 * R * prog;
+  for (const [o2, lw, bow, a, b, c] of strokes) {
+    if (o2 >= stop) break;
+    ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(-R + a, o2); ctx.quadraticCurveTo(0, o2 + bow, R + b, o2 + c); ctx.stroke();
+  }
+  ctx.restore();
+  if (edge && prog >= 1) { ctx.save(); ctx.clip(pathOf(region)); ctx.globalCompositeOperation = 'multiply'; ctx.strokeStyle = col; ctx.globalAlpha = 0.45; ctx.lineWidth = 4; ctx.stroke(pathOf(region)); ctx.restore(); }
+}
+function mstrokeDraw(pts, o, prog) {   // a single marker stroke (rays, swashes)
+  const { col = YEL, w = 8, amp = 1 } = o; const P = jitter(pts, amp); const n = Math.max(2, Math.ceil(P.length * prog));
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.stroke(pathOf(P.slice(0, n), false)); ctx.restore();
+}
+
+// ---------- hand lettering, written stroke by stroke along glyph skeletons ----------
+let GLY = null;
+const FONTN = { KB: 'KB', PH: 'PH', ZH: 'ZH' };
+function textLayout(s, x, y, size, o = {}) {
+  const { f = 'PH', align = 'left', jit = 1, sp = 0.98, rot = 0 } = o;
+  ctx.save(); ctx.font = `${size}px ${f}`;
+  const ch = [...s], ws = ch.map(c => ctx.measureText(c).width * sp); ctx.restore();
+  const tot = ws.reduce((a, b) => a + b, 0);
+  let cx = align === 'center' ? -tot / 2 : align === 'right' ? -tot : 0;
+  const G = GLY[f], chars = []; let L = 0;
+  ch.forEach((c, i) => {
+    const dy = rr(-1, 1) * jit * size * 0.03, r = rr(-1, 1) * jit * 0.045, k = rr(-1, 1);
+    const sk = (G.g[c] || []).map(a => { const P = []; for (let j = 0; j < a.length; j += 2) P.push([a[j] * size, a[j + 1] * size]); return P; });
+    const lens = sk.map(plen); const len = lens.reduce((a, b) => a + b, 0) + sk.length * size * 0.12;
+    chars.push({ c, ox: cx, dy, r, sk, lens, len, L0: L }); L += len;
+    cx += ws[i] * (1 + k * 0.02);
+  });
+  return { s, x, y, size, f, rot, chars, L, hw: G.hw * size, tot, col: o.col || INK };
+}
+function textDraw(T, prog) {
+  const target = prog * T.L;
+  ctx.save(); ctx.translate(T.x, T.y); ctx.rotate(T.rot);
+  ctx.font = `${T.size}px ${T.f}`; ctx.fillStyle = T.col; ctx.textBaseline = 'alphabetic';
+  for (const C of T.chars) {
+    if (C.L0 >= target) break;
+    const part = target - C.L0;
+    ctx.save(); ctx.translate(C.ox, C.dy); ctx.rotate(C.r);
+    if (part >= C.len || !C.sk.length) { ctx.fillText(C.c, 0, 0); ctx.restore(); continue; }
+    // partial glyph: draw it on the side canvas, keep only what the pen has covered
+    const m = ctx.getTransform();
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, W, H);
+    octx.setTransform(m); octx.font = ctx.font; octx.fillStyle = T.col; octx.textBaseline = 'alphabetic';
+    octx.fillText(C.c, 0, 0);
+    octx.globalCompositeOperation = 'destination-in'; octx.lineCap = 'round'; octx.lineJoin = 'round'; octx.lineWidth = T.hw * 2.9 + 1.5; octx.strokeStyle = '#000';
+    let left = part;
+    octx.beginPath();
+    for (let k = 0; k < C.sk.length && left > 0; k++) {
+      const P = C.sk[k]; octx.moveTo(P[0][0], P[0][1]); if (P.length === 1) octx.lineTo(P[0][0] + 0.1, P[0][1]);
+      for (let j = 1; j < P.length && left > 0; j++) {
+        const d = Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]);
+        if (d <= left) { octx.lineTo(P[j][0], P[j][1]); left -= d; }
+        else { const u = left / d; octx.lineTo(P[j - 1][0] + (P[j][0] - P[j - 1][0]) * u, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * u); left = 0; }
+      }
+      left -= T.size * 0.12;
+    }
+    octx.stroke(); octx.globalCompositeOperation = 'source-over';
+    ctx.restore(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(OC, 0, 0); ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------- timeline of strokes ----------
+// Each element = one pen/marker action with a start time and a duration; drawn in registration order (z).
+const EL = [];
+let BSEED = 1000;
+let GRP = null;
+let CURPG = -1;
+function addEl(t0, d, kind, draw, wx) { EL.push({ t0, d: Math.max(d, 1 / FPS), kind, draw, seed: (BSEED += 7919), wx, grp: GRP, pg: CURPG }); return t0 + d; }
+const cen = pts => { const b = bbox(pts); return (b[0] + b[2]) / 2; };
+const INK_ = (pts, o, t0, d) => addEl(t0, d, 'pen', p => inkDraw(pts, o, p), cen(pts));
+const MRK = (clips, o, t0, d) => addEl(t0, d, 'marker', p => markerDraw(clips, o, p), cen(clips[0]));
+const MST = (pts, o, t0, d) => addEl(t0, d, 'marker', p => mstrokeDraw(pts, o, p), cen(pts));
+const FILL = (pts, t0) => addEl(t0, 0, 'fill', () => { ctx.save(); ctx.fillStyle = PAPER; ctx.fill(pathOf(pts)); ctx.restore(); }, cen(pts));
+const PAGE_TEXTS = [];   // every written text, for window.TEXTS (reading-time check)
+function TXT(s, x, y, size, o, t0, d) {
+  const T = textLayout(s, x, y, size, o);
+  const end = addEl(t0, d == null ? T.L / (o.cps || 2200) : d, 'write', p => textDraw(T, p), x + (o.align === 'center' ? 0 : T.tot / 2));
+  PAGE_TEXTS.push({ T, t0: EL[EL.length - 1].t0 });
+  return end;
+}
+
+// ---------- composite parts ----------
+function dropShadow(pts, dx, dy, t0, d = 0.12, o = {}) { MRK([shift(pts, dx, dy), pts], { col: GRY2, w: 12, ...o }, t0, d); }
+function box(x, y, w, h, t0, d = 0.32) {
+  const p = rrect(x, y, w, h, 28);
+  dropShadow(p, 9, 10, t0 + d * 0.9);
+  return INK_(p, { closed: true, w: 3.2, amp: 1.6 }, t0, d) + 0.12;
+}
+function ribbon(cx, cy, w, h, label, size, t0, o = {}) {
+  const { fill = YEL, arc = 3, f = 'KB', d = 0.3 } = o;
+  const dy = h * 0.34, tl = h * 0.95;
+  for (const sd of [-1, 1]) {
+    const xe = cx + sd * w / 2;
+    const tp = [[xe - sd * h * 0.4, cy - h / 2 + dy], [xe + sd * tl, cy - h / 2 + dy], [xe + sd * (tl - h * 0.36), cy + dy], [xe + sd * tl, cy + h / 2 + dy], [xe - sd * h * 0.4, cy + h / 2 + dy]];
+    FILL(tp, t0 + d * 0.5); MRK([tp], { col: GRY2, w: 14, ang: 0.9 }, t0 + d * 0.7, d * 0.3);
+    INK_(tp, { closed: true, w: 2.8, amp: 0.9 }, t0 + d * 0.5, d * 0.35);
+    const fold = [[xe, cy + h / 2 - 2], [xe, cy + h / 2 + dy], [xe - sd * h * 0.4, cy + h / 2 + dy]];
+    MRK([fold], { col: GRYD, w: 8, edge: false }, t0 + d * 0.8, d * 0.2);
+  }
+  const body = []; const N = 40;
+  for (let i = 0; i <= N; i++) { const u = i / N; body.push([cx - w / 2 + w * u, cy - h / 2 - arc * Math.sin(Math.PI * u)]); }
+  for (let i = N; i >= 0; i--) { const u = i / N; body.push([cx - w / 2 + w * u, cy + h / 2 - arc * Math.sin(Math.PI * u)]); }
+  FILL(body, t0);
+  if (fill) MRK([body], { col: fill, w: 20 }, t0 + d * 0.55, d * 0.45);
+  INK_(body, { closed: true, w: 3.2, amp: 1 }, t0, d * 0.6);
+  let end = t0 + d;
+  if (label) end = TXT(label, cx, cy + size * 0.36 - arc, size, { f, align: 'center', jit: 0.7 }, t0 + d * 0.8, o.td);
+  return end;
+}
+function fatArrow(x1, y, x2, t0, o = {}) {
+  const h = o.h || 30, hh = o.hh || 36, hl = o.hl || 36, d = o.d || 0.22;
+  const p = [[x1, y - h / 2], [x2 - hl, y - h / 2 - 2], [x2 - hl + 2, y - hh], [x2, y], [x2 - hl + 2, y + hh], [x2 - hl, y + h / 2 + 2], [x1, y + h / 2]];
+  dropShadow(p, 5, 6, t0 + d, 0.08, { w: 10 });
+  FILL(p, t0); MRK([p], { col: o.col || YEL, w: 14 }, t0 + d * 0.6, d * 0.5);
+  return INK_(p, { closed: true, w: 3, amp: 0.9 }, t0, d * 0.7) + d * 0.4;
+}
+function arrowHead(x, y, ang, s, o, t0, d = 0.05) {
+  return INK_([[x + Math.cos(ang + 2.6) * s, y + Math.sin(ang + 2.6) * s], [x, y], [x + Math.cos(ang - 2.6) * s, y + Math.sin(ang - 2.6) * s]], { w: 3, amp: 0.5, passes: 1, ...o }, t0, d);
+}
+function inkArrow(pts, o, t0, d) {
+  const P = resample(pts, 3); const e = INK_(P, o, t0, d);
+  const a = P[P.length - 1], b = P[Math.max(0, P.length - 6)];
+  return arrowHead(a[0], a[1], Math.atan2(a[1] - b[1], a[0] - b[0]), o.head || 14, { w: o.w || 3 }, e);
+}
+function sparks(cx, cy, r1, r2, angs, t0, d = 0.12) {
+  angs.forEach((a, i) => MST(line(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, cx + Math.cos(a) * r2, cy + Math.sin(a) * r2), { w: 6, col: YELD }, t0 + i * d * 0.25, d * 0.5));
+  return t0 + d;
+}
+function bullet(x, y, t0) { const c = ell(x, y, 8, 8, 0, TAU, 20); MRK([c], { col: YEL, w: 8 }, t0 + 0.04, 0.05); return INK_(c, { closed: true, w: 2.2, amp: 0.3, passes: 1 }, t0, 0.06); }
+
+
+// ================= BoA story notebook (colour): one page per beat, the camera hops page to page =================
+const MK = (c, a) => rgba(c, a);
+const PINK = MK([255, 70, 150], .55), SKY = MK([70, 175, 240], .45), SKIN = MK([255, 180, 130], .5), NAVYM = MK([40, 60, 170], .6), GREYM = MK([150, 150, 160], .45),
+  GREEN = MK([40, 200, 110], .5), ORANGE = MK([255, 130, 30], .6), MINT = MK([110, 215, 200], .3), LILAC = MK([170, 120, 240], .3), STICKY = MK([255, 225, 60], .85), RED = '#d62a2a', REDM = MK([230, 40, 40], .5),
+  OLIVE = MK([105, 130, 55], .6), BROWN = MK([170, 110, 60], .55), DARK = MK([40, 40, 60], .8);
+const PW = 1080, PH_ = 1920, GAP = 170, COLS = 3;
+const SC = [
+  ['hook', 0], ['nihil', wt('Habis')], ['debut', wt('Lalu')], ['tim', wt('Satu')], ['album', wt('Juni')], ['juta', wt('Akhir')], ['streak', wt('Dan')], ['eight', wt('Dari')], ['reveal', wt('Grupnya') - .15], ['request', wt('Video')], ['follow', wt('Follow')]].map(([n, t], i) => ({ n, t, ox: (i % COLS) * (PW + GAP) + (Math.floor(i / COLS) % 2 ? 60 : 0), oy: Math.floor(i / COLS) * (PH_ + GAP) }));
+let OX = 0, OY = 0;   // current page origin while building
+let K = 1;   // page content scale (keeps the lower band free for captions + platform UI)
+const MX = x => OX + 540 + (x - 540) * K, MY = y => OY + 80 + (y - 80) * K;
+const o = pts => pts.map(([x, y]) => [MX(x), MY(y)]);
+const pin = (s, x, y, size, opt, t0, d) => TXT(s, MX(x), MY(y), size * K, opt, t0, d);
+const rib = (x, y, w, h, label, size, t0, opt) => ribbon(MX(x), MY(y), w * K, h * K, label, size * K, t0, opt);
+const spk = (x, y, r1, r2, angs, t0, d) => sparks(MX(x), MY(y), r1 * K, r2 * K, angs, t0, d);
+const ink = (pts, opt, t0, d) => INK_(o(pts), opt, t0, d);
+const mrk = (pts, opt, t0, d) => MRK([o(pts)], opt, t0, d);
+const mst = (pts, opt, t0, d) => MST(o(pts), opt, t0, d);
+function tape(x, y, w, rot, col, t0) { const p = [[-w / 2, -16], [w / 2, -16], [w / 2 + 4, 16], [-w / 2 - 3, 16]].map(([a, b]) => [x + a * Math.cos(rot) - b * Math.sin(rot), y + a * Math.sin(rot) + b * Math.cos(rot)]); mrk(p, { col, w: 14, edge: false }, t0, 0.06); }
+function sbox(x, y, w, h, t0, fill, d = .2) { const p = rrect(x, y, w, h, 24); if (fill) { FILL(o(p), t0); mrk(p, { col: fill, w: 18 }, t0 + d * .6, d * .6); } dropShadow(o(p), 9, 10, t0 + d); return ink(p, { closed: true, w: 3.2 }, t0, d); }
+function burstPts(cx, cy, r, n) { const p = []; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * TAU, rr2 = i % 2 ? r * .62 : r * (0.92 + 0.08 * Math.sin(i * 7)); p.push([cx + Math.cos(a) * rr2, cy + Math.sin(a) * rr2]); } return p; }
+function burstTxt(s, x, y, r, size, t0, col = STICKY) { const b = burstPts(x, y, r, 11); FILL(o(b), t0); mrk(b, { col, w: 20 }, t0 + .05, .08); ink(b, { closed: true, w: 3.2 }, t0, .1); pin(s, x, y + size * .35, size, { f: 'KB', align: 'center' }, t0 + .08, .2); }
+// the dancer doodle (original character): s = scale, (x, y) = feet; dances once drawn (group transform at render)
+function doodleDancer(x, y, s, t0, sp = .55, opt = {}) {
+  const { jacket = SKY, hair = INKM(0.82), shades = true, dance = t0 + 1 } = opt;
+  const tf = pts => pts.map(([px, py]) => [x + (px - 290) * s, y + (py - 1135) * s]);
+  const I = (pts, op, a, d) => INK_(o(tf(pts)), { ...op, w: (op.w || 3.4) * Math.max(.8, s) }, t0 + a * sp, d * sp), M = (pts, op, a, d) => MRK([o(tf(pts))], op, t0 + a * sp, d * sp), F = (pts, a) => FILL(o(tf(pts)), t0 + a * sp);
+  GRP = { cx: MX(x), cy: MY(y), t0: dance, stop: opt.stop || 1e9 };
+  const cx = 290;
+  const head = ell(cx, 610, 72, 80); M(head, { col: SKIN, w: 16 }, .18, .08); I(head, { closed: true }, 0, .18);
+  const quiff = shades ? bez([cx - 76, 590], [cx - 90, 470], [cx + 40, 450], [cx + 84, 560]) : bez([cx - 74, 585], [cx - 70, 510], [cx + 60, 505], [cx + 74, 585]);
+  F(quiff.concat([[cx + 70, 545], [cx - 66, 560]]), .2); M(quiff.concat([[cx + 74, 560], [cx - 70, 585]]), { col: hair, w: 14 }, .28, .08); I(quiff, {}, .2, .08);
+  for (const sx of [-1, 1]) { const g = ell(cx + sx * 33, 608, shades ? 30 : 24, shades ? 22 : 20); if (shades) M(g, { col: INKM(0.85), w: 10, edge: false }, .4, .05); else M(ell(cx + sx * 33, 610, 6, 6), { col: INKM(0.9), w: 6, edge: false }, .4, .03); I(g, { closed: true, w: 3 }, .36, .05); }
+  I(bez([cx - 30, 650], [cx - 10, 672], [cx + 14, 672], [cx + 32, 650]), { w: 3 }, .46, .05);
+  M(ell(cx - 50, 648, 12, 8), { col: PINK, w: 8, edge: false }, .5, .03); M(ell(cx + 52, 648, 12, 8), { col: PINK, w: 8, edge: false }, .52, .03);
+  const jk = [[cx - 80, 700], [cx + 80, 700], [cx + 100, 930], [cx + 20, 950], [cx - 20, 950], [cx - 100, 930]];
+  I(jk, { closed: true }, .56, .14); M(jk, { col: jacket, w: 18 }, .7, .14);
+  if (!opt.plain) {
+    const sh = [[cx - 30, 700], [cx, 800], [cx + 30, 700]]; F(sh, .8); I(sh, { w: 3 }, .84, .05);
+    const bow = [[cx, 712], [cx - 26, 698], [cx - 26, 728], [cx, 712], [cx + 26, 698], [cx + 26, 728], [cx, 712]]; M(bow, { col: INKM(0.85), w: 8, edge: false }, .9, .04); I(bow, { w: 2.6 }, .88, .04);
+  }
+  I(bez([cx - 78, 710], [cx - 130, 780], [cx - 40, 840], [cx + 46, 800]), {}, .94, .08); I(bez([cx + 78, 710], [cx + 130, 780], [cx + 40, 840], [cx - 46, 800]), {}, 1.0, .08);
+  for (const sx of [-1, 1]) { const h = ell(cx + sx * 54, 798, 18, 16); F(h, 1.08); I(h, { closed: true, w: 3 }, 1.08, .04); }
+  M([[cx - 50, 945], [cx - 74, 1030], [cx - 56, 1110], [cx - 20, 1108], [cx - 30, 1030], [cx - 14, 950]], { col: NAVYM, w: 12, edge: false }, 1.3, .06);
+  M([[cx + 20, 950], [cx + 100, 1000], [cx + 84, 1060], [cx + 120, 1050], [cx + 128, 980], [cx + 56, 945]], { col: NAVYM, w: 12, edge: false }, 1.32, .06);
+  [[[cx - 50, 945], [cx - 74, 1030], [cx - 56, 1110]], [[cx - 14, 950], [cx - 30, 1030], [cx - 20, 1108]], [[cx + 20, 950], [cx + 100, 1000], [cx + 84, 1060]], [[cx + 56, 945], [cx + 128, 980], [cx + 120, 1050]]].forEach((l, i) => I(l, { w: 3.6 }, 1.12 + i * .04, .06));
+  for (const [ex, ey] of [[cx - 52, 1118], [cx + 112, 1062]]) { const e = ell(ex, ey, 38, 16); M(e, { col: INKM(0.8), w: 10, edge: false }, 1.4, .04); I(e, { closed: true, w: 3 }, 1.36, .04); }
+  GRP = null;
+  return t0 + 1.45 * sp;
+}
+// the same hero standing, with outfits and poses (static doodle)
+const GARMS = {
+  down: [[[-80, 715], [-112, 820], [-106, 920]], [[80, 715], [112, 820], [106, 920]]],
+  up: [[[-80, 715], [-150, 620], [-172, 500]], [[80, 715], [150, 620], [172, 500]]],
+  mic: [[[-80, 715], [-112, 820], [-106, 920]], [[80, 715], [140, 800], [46, 676]]],
+  salute: [[[-80, 715], [-112, 820], [-106, 920]], [[80, 715], [160, 650], [62, 580]]],
+  point: [[[-80, 715], [-112, 820], [-106, 920]], [[80, 715], [190, 700], [290, 660]]],
+  shrug: [[[-80, 715], [-160, 800], [-214, 750]], [[80, 715], [160, 800], [214, 750]]],
+  bag: [[[-80, 715], [-112, 820], [-106, 920]], [[80, 715], [104, 800], [70, 880]]],
+  mag: [[[-80, 715], [-120, 800], [-34, 770]], [[80, 715], [120, 800], [34, 770]]],
+};
+function doodleGuy(x, y, s, t0, sp = .4, opt = {}) {
+  const { top = 'hoodie', arms = 'down', mouth = 'smile' } = opt;
+  const col = opt.col || { polo: PINK, suit: NAVYM, dad: GREYM, hoodie: STICKY, army: OLIVE, stage: REDM, tux: SKY }[top];
+  const tf = pts => pts.map(([px, py]) => [x + px * s, y + (py - 1135) * s]);
+  const I = (pts, op, a, d) => INK_(o(tf(pts)), { ...op, w: (op.w || 3.4) * Math.max(.8, s) }, t0 + a * sp, d * sp), M = (pts, op, a, d) => MRK([o(tf(pts))], op, t0 + a * sp, d * sp), F = (pts, a) => FILL(o(tf(pts)), t0 + a * sp);
+  if (opt.girl) (opt.bob ? bobBack : girlBack)(I, M, F, opt.hair);
+  const head = ell(0, 610, 72, 80); F(head, 0); M(head, { col: SKIN, w: 16 }, .18, .08); I(head, { closed: true }, 0, .18);
+  const boxed = opt.v && vHead(I, M, F, opt.hair, mouth);
+  if (opt.girl) girlFace(I, M, F, opt.hair, 0, opt.eyesmile);
+  if (opt.bob) { const hp = ell(-50, 588, 16, 8, 0, TAU, 20, -.5); M(hp, { col: PINK, w: 8, edge: false }, .32, .02); I(hp, { closed: true, w: 2.4 }, .3, .02); }
+  else if (opt.jk) jkFace(I, M, F, opt.hair, mouth);
+  else if (!opt.v) { const quiff = bez([-74, 585], [-70, 505], [60, 500], [74, 585]); F(quiff.concat([[70, 560], [-66, 565]]), .2); M(quiff.concat([[74, 565], [-70, 585]]), { col: opt.hair || INKM(0.82), w: 14 }, .26, .08); I(quiff, {}, .2, .08); }
+  if (opt.bun) { const bn = ell(0, 505, 34, 28); F(bn, .22); M(bn, { col: opt.hair || INKM(0.82), w: 12 }, .26, .05); I(bn, { closed: true, w: 3 }, .22, .05); }
+  if (top === 'army') { const h = bez([-92, 585], [-90, 470], [90, 470], [92, 585]).concat([[110, 590], [-110, 590]]); F(h, .3); M(h, { col: OLIVE, w: 16 }, .34, .08); I(h, { closed: true }, .3, .08); }
+  if (opt.glasses) for (const sx of [-1, 1]) I(ell(sx * 32, 612, 24, 20), { closed: true, w: 3 }, .36, .04);
+  if (!boxed && !opt.girl && !opt.jk) for (const sx of [-1, 1]) M(ell(sx * 32, 614, 7, 8), { col: INKM(0.9), w: 7, edge: false }, .4, .03);
+  if (mouth === 'smile') I(bez([-30, 650], [-10, 672], [14, 672], [32, 650]), { w: 3 }, .46, .05);
+  if (mouth === 'o') { const m = ell(0, 660, 12, 15); M(m, { col: REDM, w: 8, edge: false }, .48, .03); I(m, { closed: true, w: 3 }, .46, .04); }
+  if (mouth === 'frown') I(bez([-26, 668], [-10, 650], [10, 650], [26, 668]), { w: 3 }, .46, .05);
+  if (mouth === 'flat') I([[-22, 660], [22, 660]], { w: 3 }, .46, .04);
+  M(ell(-50, 648, 12, 8), { col: PINK, w: 8, edge: false }, .5, .03); M(ell(52, 648, 12, 8), { col: PINK, w: 8, edge: false }, .52, .03);
+  if (opt.dimples) dimples(I);
+  if (opt.sweat) { const d = ell(92, 560, 10, 16); M(d, { col: SKY, w: 8, edge: false }, .55, .03); I(d, { closed: true, w: 2.6 }, .53, .03); }
+  const jk = [[-80, 700], [80, 700], [94, 945], [-94, 945]]; F(jk, .56); I(jk, { closed: true }, .56, .14); M(jk, { col: col, w: 18 }, .7, .14);
+  if ((top === 'suit' || top === 'dad') && !opt.noTie) { const t = [[0, 705], [-14, 740], [0, 850], [14, 740]]; M(t, { col: REDM, w: 10, edge: false }, .82, .04); I(t, { closed: true, w: 2.6 }, .8, .04); }
+  if (top === 'polo' || top === 'stage' || top === 'tux' || opt.noTie) { I([[-40, 700], [0, 760], [40, 700]], { w: 3 }, .8, .05); }
+  if (top === 'hoodie') I(rrect(-50, 840, 100, 60, 12), { closed: true, w: 2.6 }, .8, .05);
+  if (top === 'army') { I(rrect(-60, 760, 46, 40, 6), { closed: true, w: 2.4 }, .8, .04); I(rrect(14, 760, 46, 40, 6), { closed: true, w: 2.4 }, .82, .04); }
+  GARMS[arms].forEach((a, i) => { I(a, { w: 3.8 }, .9 + i * .06, .08); const [hx, hy] = a[2]; const h = ell(hx, hy, 18, 16); F(h, 1.0 + i * .02); I(h, { closed: true, w: 3 }, 1.0 + i * .02, .04); });
+  if (opt.tattoo) { const ar = GARMS[arms][0]; I([ar[0], [lerp(ar[1][0], ar[2][0], .8), lerp(ar[1][1], ar[2][1], .8)]].length ? [ar[0], ar[1], [lerp(ar[1][0], ar[2][0], .8), lerp(ar[1][1], ar[2][1], .8)]] : ar, { w: 7, col: INKM(.45), passes: 1 }, 1.04, .06); for (let k = 1; k < 5; k++) { const u = k / 5, px = lerp(ar[1][0], ar[2][0], u * .8), py = lerp(ar[1][1], ar[2][1], u * .8); I(ell(px, py, 6, 6), { closed: true, w: 2, passes: 1 }, 1.08 + k * .01, .02); } }
+  if (arms === 'mic') { const [hx, hy] = GARMS.mic[1][2]; const m = ell(hx - 14, hy - 26, 18, 18); M(m, { col: GREYM, w: 12, edge: false }, 1.1, .03); I(m, { closed: true, w: 3 }, 1.08, .03); }
+  if (arms === 'bag') { const b = rrect(50, 880, 90, 80, 10); M(b, { col: BROWN, w: 14 }, 1.1, .05); I(b, { closed: true, w: 3 }, 1.08, .05); }
+  const lc = top === 'army' ? OLIVE : NAVYM;
+  for (const sx of [-1, 1]) { const l = [[sx * 20, 945], [sx * 70, 945], [sx * 66, 1110], [sx * 26, 1110]]; M(l, { col: lc, w: 14, edge: false }, 1.15, .06); I([[sx * 46, 950], [sx * 46, 1110]], { w: 3.6 }, 1.12, .05); const e = ell(sx * 56, 1120, 38, 16); M(e, { col: INKM(0.8), w: 10, edge: false }, 1.22, .03); I(e, { closed: true, w: 3 }, 1.2, .03); }
+  return t0 + 1.3 * sp;
+}
+function note(x, y, c, t0) { ink(line(x, y, x, y - 54), { w: 3 }, t0, .04); ink(line(x, y - 54, x + 26, y - 44), { w: 3 }, t0 + .03, .03); const e = ell(x - 10, y, 13, 10, 0, TAU, 30, -0.4); mrk(e, { col: c, w: 8, edge: false }, t0 + .07, .03); ink(e, { closed: true, w: 2.6 }, t0 + .05, .03); }
+function serverDoodle(x, y, s, t0, panic) {
+  const R = (a, b, w, h) => rrect(x + a * s, y + b * s, w * s, h * s, 14 * s);
+  const body = R(-150, -230, 300, 460); FILL(o(body), t0); ink(body, { closed: true, w: 3.4 }, t0, .15); mrk(body, { col: GREYM, w: 18 }, t0 + .15, .1);
+  for (let i = 0; i < 4; i++) { ink(R(-120, -200 + i * 108, 240, 80), { closed: true, w: 2.6, passes: 1 }, t0 + .2 + i * .03, .05); mrk(ell(x + 80 * s, y + (-160 + i * 108) * s, 10 * s, 10 * s), { col: panic ? REDM : GREEN, w: 8, edge: false }, t0 + .3 + i * .02, .02); }
+  ink(ell(x - 60 * s, y - 50 * s, 16 * s, 20 * s), { closed: true, w: 2.6 }, t0 + .35, .04); ink(ell(x - 10 * s, y - 50 * s, 16 * s, 20 * s), { closed: true, w: 2.6 }, t0 + .37, .04);
+  ink(panic ? [[x - 70 * s, y + 10 * s], [x - 55 * s, y], [x - 40 * s, y + 10 * s], [x - 25 * s, y], [x - 10 * s, y + 10 * s]] : bez([x - 70 * s, y], [x - 50 * s, y + 18 * s], [x - 30 * s, y + 18 * s], [x - 10 * s, y]), { w: 2.8 }, t0 + .4, .05);
+}
+function shapeD(pts, col, t0, d = .12, w = 16) { FILL(o(pts), t0); mrk(pts, { col, w }, t0 + d * .6, d * .6); ink(pts, { closed: true, w: 3.2 }, t0, d); }
+function envD(x, y, s, t0) {
+  for (const [bx, r] of [[-60, -.3], [40, .2]]) { const b = rrect(x + bx * s - 80 * s, y - 150 * s, 160 * s, 80 * s, 8); shapeD(b, GREEN, t0, .08, 14); }
+  shapeD(rrect(x - 220 * s, y - 110 * s, 440 * s, 250 * s, 12), MINT, t0 + .1, .14);
+  ink([[x - 216 * s, y - 104 * s], [x, y + 30 * s], [x + 216 * s, y - 104 * s]], { w: 3 }, t0 + .22, .08);
+  pin('uang kuliah', x, y + 100 * s, 44 * s, { f: 'KB', align: 'center' }, t0 + .28, .25);
+}
+function keysD(x, y, s, t0) { const b = rrect(x - 280 * s, y - 70 * s, 560 * s, 150 * s, 12); shapeD(b, NAVYM, t0, .12); const k = rrect(x - 260 * s, y - 20 * s, 520 * s, 90 * s, 4); FILL(o(k), t0 + .12); ink(k, { closed: true, w: 2.6 }, t0 + .12, .06); for (let i = 1; i < 13; i++) ink([[x - 260 * s + i * 40 * s, y - 20 * s], [x - 260 * s + i * 40 * s, y + 70 * s]], { w: 2, passes: 1 }, t0 + .15 + i * .005, .02); for (const i of [0, 1, 3, 4, 5, 7, 8, 10, 11]) mrk(rrect(x - 232 * s + i * 40 * s, y - 20 * s, 20 * s, 52 * s, 2), { col: INKM(.85), w: 8, edge: false }, t0 + .22, .03); }
+function monD(x, y, s, t0) { shapeD(rrect(x - 180 * s, y - 130 * s, 360 * s, 240 * s, 14), DARK, t0, .14); const w = []; for (let i = 0; i <= 30; i++) w.push([x - 150 * s + i * 10 * s, y - 10 * s + Math.sin(i * .8) * 50 * s * Math.sin(i / 30 * Math.PI)]); mst(w, { col: GREEN, w: 8 }, t0 + .18, .12); ink([[x - 30 * s, y + 110 * s], [x - 50 * s, y + 170 * s], [x + 50 * s, y + 170 * s], [x + 30 * s, y + 110 * s]], { w: 3 }, t0 + .14, .05); }
+function midiD(x, y, s, t0) { shapeD(rrect(x - 140 * s, y - 140 * s, 280 * s, 280 * s, 16), GREYM, t0, .12); for (let i = 0; i < 16; i++) { const p = rrect(x - 115 * s + (i % 4) * 58 * s, y - 115 * s + Math.floor(i / 4) * 58 * s, 46 * s, 46 * s, 6); if (i % 3 === 0) mrk(p, { col: PINK, w: 10, edge: false }, t0 + .2, .02); ink(p, { closed: true, w: 2.2, passes: 1 }, t0 + .14 + i * .008, .02); } }
+function diplomaD(x, y, s, rot, label, t0) { const r = (px, py) => [x + (px * Math.cos(rot) - py * Math.sin(rot)) * s, y + (px * Math.sin(rot) + py * Math.cos(rot)) * s]; const b = [r(-200, -140), r(200, -140), r(200, 140), r(-200, 140)]; shapeD(b, STICKY, t0, .14, 18); const c = r(140, 100); shapeD(ell(c[0], c[1], 34 * s, 34 * s), REDM, t0 + .16, .06, 10); pin('IJAZAH', x, y - 40 * s, 60 * s, { f: 'KB', align: 'center', rot }, t0 + .18, .2); pin(label, x, y + 30 * s, 40 * s, { f: 'PH', align: 'center', rot }, t0 + .3, .15); }
+function xMark(x, y, r, t0) { mst([[x - r, y - r], [x + r, y + r]], { col: RED, w: 18 }, t0, .08); mst([[x + r, y - r], [x - r, y + r]], { col: RED, w: 18 }, t0 + .1, .08); }
+function cardD(x, y, w, h, t0, fill = MINT) { sbox(x - w / 2, y - h / 2, w, h, t0, fill, .14); }
+function elephantD(x, y, s, t0) { shapeD(ell(x - 10 * s, y + 20 * s, 110 * s, 70 * s), GREYM, t0, .1); shapeD(ell(x + 100 * s, y - 20 * s, 52 * s, 50 * s), GREYM, t0 + .1, .08); shapeD(ell(x + 70 * s, y - 30 * s, 34 * s, 46 * s), GREYM, t0 + .16, .06); ink(bez([x + 140 * s, y], [x + 170 * s, y + 40 * s], [x + 150 * s, y + 90 * s], [x + 130 * s, y + 100 * s]), { w: 6 }, t0 + .2, .06); for (const lx of [-90, -40, 30, 70]) ink([[x + lx * s, y + 80 * s], [x + lx * s, y + 120 * s]], { w: 8 }, t0 + .24, .03); ink(ell(x + 110 * s, y - 30 * s, 5, 5), { closed: true, w: 4 }, t0 + .26, .02); }
+function monkeyD(x, y, s, t0) { for (const sx of [-1, 1]) shapeD(ell(x + sx * 90 * s, y - 20 * s, 32 * s, 32 * s), BROWN, t0, .06); shapeD(ell(x, y, 92 * s, 92 * s), BROWN, t0 + .06, .1); shapeD(ell(x, y + 24 * s, 64 * s, 54 * s), SKIN, t0 + .14, .06); for (const sx of [-1, 1]) mrk(ell(x + sx * 28 * s, y - 4 * s, 8, 8), { col: INKM(.9), w: 8, edge: false }, t0 + .2, .02); ink(bez([x - 24 * s, y + 40 * s], [x - 8 * s, y + 56 * s], [x + 8 * s, y + 56 * s], [x + 24 * s, y + 40 * s]), { w: 3 }, t0 + .22, .03); }
+function roo(x, y, s, t0) { ink(bez([x - 50 * s, y + 60 * s], [x - 130 * s, y + 110 * s], [x - 170 * s, y + 60 * s], [x - 170 * s, y + 30 * s]), { w: 7 }, t0, .06); shapeD(ell(x, y + 30 * s, 72 * s, 96 * s, 0, TAU, 60, -.3), BROWN, t0 + .05, .1); shapeD(ell(x + 60 * s, y - 80 * s, 42 * s, 34 * s), BROWN, t0 + .14, .06); for (const ex of [44, 74]) ink([[x + ex * s, y - 106 * s], [x + (ex - 6) * s, y - 170 * s], [x + (ex + 10) * s, y - 108 * s]], { w: 3 }, t0 + .2, .03); ink([[x - 20 * s, y + 120 * s], [x + 90 * s, y + 126 * s]], { w: 8 }, t0 + .22, .03); mrk(ell(x + 74 * s, y - 84 * s, 7, 7), { col: INKM(.9), w: 8, edge: false }, t0 + .24, .02); }
+function animalPage(kind, label, x, y, s, rot, t0) { cardD(x, y, 330 * s, 400 * s, t0, [LILAC, MINT, STICKY][['gajah', 'monyet', 'kanguru'].indexOf(kind)]); const f = { gajah: elephantD, monyet: monkeyD, kanguru: roo }[kind]; f(x, y - 40 * s, .9 * s, t0 + .12); pin(label, x, y + 160 * s, 50 * s, { f: 'KB', align: 'center' }, t0 + .3, .2); }
+function snailD(x, y, s, t0) { shapeD([[x - 120 * s, y + 40 * s], [x + 140 * s, y + 40 * s], [x + 150 * s, y + 60 * s], [x - 130 * s, y + 60 * s]], GREEN, t0, .06, 10); shapeD(ell(x - 10 * s, y - 20 * s, 72 * s, 72 * s), ORANGE, t0 + .06, .08); const sp = []; for (let i = 0; i < 50; i++) { const a = i * .24, r = 60 - i * 1.15; sp.push([x - 10 * s + Math.cos(a) * r * s, y - 20 * s + Math.sin(a) * r * s]); } ink(sp, { w: 3 }, t0 + .14, .08); ink([[x + 110 * s, y + 30 * s], [x + 130 * s, y - 40 * s]], { w: 3 }, t0 + .2, .03); ink([[x + 90 * s, y + 30 * s], [x + 96 * s, y - 40 * s]], { w: 3 }, t0 + .22, .03); }
+function folderD(x, y, s, label, col, t0) { shapeD([[x - 200 * s, y - 150 * s], [x - 60 * s, y - 150 * s], [x - 30 * s, y - 120 * s], [x + 200 * s, y - 120 * s], [x + 200 * s, y + 150 * s], [x - 200 * s, y + 150 * s]], col, t0, .14); pin(label, x, y + 30 * s, 70 * s, { f: 'KB', align: 'center' }, t0 + .15, .15); }
+function planeD(x, y, s, t0) { shapeD([[x + 40 * s, y - 10 * s], [x + 120 * s, y - 130 * s], [x + 70 * s, y - 130 * s], [x - 40 * s, y - 20 * s]], SKY, t0, .06, 12); shapeD(ell(x, y, 220 * s, 44 * s), MINT, t0 + .06, .1); shapeD([[x + 40 * s, y + 10 * s], [x + 120 * s, y + 130 * s], [x + 70 * s, y + 130 * s], [x - 40 * s, y + 20 * s]], SKY, t0 + .14, .06, 12); shapeD([[x + 160 * s, y - 30 * s], [x + 200 * s, y - 100 * s], [x + 220 * s, y - 100 * s], [x + 210 * s, y - 20 * s]], SKY, t0 + .18, .05, 10); for (let i = 0; i < 5; i++) ink(ell(x + (-120 + i * 50) * s, y - 6 * s, 8 * s, 8 * s), { closed: true, w: 2.4, passes: 1 }, t0 + .22 + i * .01, .02); }
+function spotD(x, top, w, t0) { mrk([[x - 50, top], [x + 50, top], [x + w, 1580], [x - w, 1580]], { col: STICKY, w: 26, edge: false }, t0, .12); }
+function cityD(t0) { [[60, 380, LILAC], [200, 560, PINK], [360, 470, STICKY], [700, 520, MINT], [860, 430, PINK], [960, 350, LILAC]].forEach(([bx, h, c], i) => { const r = [[bx, 1500 - h], [bx + 120, 1500 - h], [bx + 120, 1500], [bx, 1500]]; mrk(r, { col: c, w: 16 }, t0 + .1 + i * .03, .06); ink(r, { closed: true, w: 3, passes: 1 }, t0 + i * .03, .06); for (let j = 0; j < 4; j++) ink(rrect(bx + 20 + (j % 2) * 50, 1500 - h + 40 + Math.floor(j / 2) * 70, 30, 40, 4), { closed: true, w: 2, passes: 1 }, t0 + .2 + i * .03, .02); }); ink([[0, 1500], [1080, 1500]], { w: 3.6 }, t0, .1); }
+function buildPage() {
+  SC.forEach((sc, k) => {
+    OX = sc.ox; OY = sc.oy; CURPG = k; const T = sc.t + .08;
+    tape(160, 30, 170, -0.08, [LILAC, MINT, PINK][k % 3], 0); tape(930, 34, 150, 0.06, [MINT, STICKY, LILAC][k % 3], 0);
+    K = 0.74; BUILD[sc.n](T, k); K = 1;
+  });
+  CURPG = -1; OX = 0; OY = 0;
+}
+// ---------- V story props ----------
+function houseD(x, y, s, col, t0) { const b = [[x - 70 * s, y], [x + 70 * s, y], [x + 70 * s, y - 100 * s], [x - 70 * s, y - 100 * s]]; shapeD(b, col, t0, .08, 12); const r = [[x - 90 * s, y - 96 * s], [x, y - 170 * s], [x + 90 * s, y - 96 * s]]; shapeD(r, REDM, t0 + .06, .06, 12); ink(rrect(x - 20 * s, y - 60 * s, 40 * s, 60 * s, 4), { closed: true, w: 2.4, passes: 1 }, t0 + .1, .03); }
+function treeD(x, y, s, t0) { ink([[x, y], [x, y - 80 * s]], { w: 5 }, t0, .04); shapeD(ell(x, y - 120 * s, 60 * s, 56 * s), GREEN, t0 + .04, .06, 12); }
+function phoneD(x, y, s, t0) { shapeD(rrect(x - 70 * s, y - 130 * s, 140 * s, 260 * s, 22 * s), NAVYM, t0, .1, 14); const sc = rrect(x - 56 * s, y - 106 * s, 112 * s, 190 * s, 8 * s); FILL(o(sc), t0 + .1); ink(sc, { closed: true, w: 2.4 }, t0 + .1, .05); }
+function saxD(x, y, s, t0) { const tube = bez([x, y - 260 * s], [x - 10 * s, y - 60 * s], [x - 20 * s, y + 80 * s], [x + 60 * s, y + 100 * s]).concat(bez([x + 60 * s, y + 100 * s], [x + 130 * s, y + 110 * s], [x + 140 * s, y + 20 * s], [x + 120 * s, y - 30 * s])); mst(tube, { col: STICKY, w: 26 }, t0 + .08, .12); ink(tube, { w: 4 }, t0, .14); const bell = ell(x + 120 * s, y - 40 * s, 40 * s, 16 * s, 0, TAU, 40, -.3); mrk(bell, { col: ORANGE, w: 12 }, t0 + .18, .04); ink(bell, { closed: true, w: 3 }, t0 + .16, .04); for (let i = 0; i < 5; i++) ink(ell(x + 6 * s - i * 3 * s, y - 200 * s + i * 50 * s, 9 * s, 9 * s), { closed: true, w: 2.4, passes: 1 }, t0 + .2 + i * .02, .02); ink([[x, y - 260 * s], [x - 40 * s, y - 300 * s]], { w: 4 }, t0 + .22, .03); }
+function bars(t0, rows) { rows.forEach(([lab, v, col, tt], i) => { const y = 1000 + i * 150; pin(lab, 250, y + 60, 54, { f: 'KB', align: 'right' }, tt, .2); const r = [[280, y], [280 + v * 6, y], [280 + v * 6, y + 90], [280, y + 90]]; mrk(r, { col, w: 20 }, tt + .1, .12); ink(r, { closed: true, w: 3, passes: 1 }, tt + .05, .1); }); }
+function headD(x, y, s, t0, hair = INKM(.82), v = false) { const tf = pts => pts.map(([px, py]) => [x + px * s, y + (py - 610) * s]); const I = (pts, op, a, d) => INK_(o(tf(pts)), { ...op, w: (op.w || 3.2) * Math.max(.8, s * .8) }, t0 + a * .3, d * .3), M = (pts, op, a, d) => MRK([o(tf(pts))], op, t0 + a * .3, d * .3), F = (pts, a) => FILL(o(tf(pts)), t0 + a * .3);
+  if (v === 'girl') girlBack(I, M, F, hair);
+  const h = ell(0, 610, 72, 80); F(h, 0); M(h, { col: SKIN, w: 14 }, .18, .08); I(h, { closed: true, w: 3 }, 0, .18);
+  if (v === 'girl') { girlFace(I, M, F, hair); I(bez([-24, 652], [-8, 670], [10, 670], [26, 652]), { w: 3 }, .46, .03); for (const sx of [-1, 1]) M(ell(sx * 50, 648, 12, 8), { col: PINK, w: 8, edge: false }, .5, .03); return; }
+  if (v) { vHead(I, M, F, hair, 'box'); for (const sx of [-1, 1]) M(ell(sx * 50, 648, 12, 8), { col: PINK, w: 8, edge: false }, .5, .03); return; }
+  const q = bez([-72, 590], [-68, 506], [62, 502], [72, 590]); M(q.concat([[66, 570], [-66, 570]]), { col: hair, w: 14 }, .26, .08); I(q, { w: 3 }, .2, .08);
+  for (const sx of [-1, 1]) M(ell(sx * 26, 614, 7, 8), { col: INKM(.9), w: 7, edge: false }, .4, .02); I(bez([-26, 646], [-8, 666], [10, 666], [28, 646]), { w: 3 }, .46, .03); }
+function bannerD(cx, top, w, h, t0, col) { ink([[cx - w / 2 - 20, top - 60], [cx - w / 2 - 20, 1520]], { w: 6 }, t0, .06); ink([[cx + w / 2 + 20, top - 60], [cx + w / 2 + 20, 1520]], { w: 6 }, t0 + .02, .06); const b = [[cx - w / 2, top], [cx + w / 2, top], [cx + w / 2, top + h], [cx - w / 2, top + h]]; shapeD(b, col, t0 + .05, .12, 18); }
+function curtainD(x, y, w, h, t0) { for (const sd of [-1, 1]) { const c = [[x, y], [x + sd * w / 2, y], [x + sd * w / 2, y + h], [x + sd * 20, y + h]]; FILL(o(c), t0); mrk(c, { col: REDM, w: 20 }, t0 + .05, .1); ink(c, { closed: true, w: 3 }, t0, .1); for (let i = 1; i < 4; i++) ink([[x + sd * i * w / 8, y + 10], [x + sd * i * w / 8, y + h - 10]], { w: 2, passes: 1 }, t0 + .12, .04); } }
+function frameD(x, y, t0, face, col) { shapeD(rrect(x - 100, y - 120, 200, 240, 14), col, t0, .06, 12); if (face) headD(x, y + 16, .95, t0 + .06); else pin('?', x, y + 40, 130, { f: 'KB', align: 'center' }, t0 + .06, .1); }
+function bubbleD(x, y, w, h, t0, col = STICKY) { const bb = bez([x - w / 2, y], [x - w / 2, y - h * .6], [x + w / 2, y - h * .6], [x + w / 2, y]).concat(bez([x + w / 2, y], [x + w / 2, y + h * .55], [x, y + h * .55], [x - w * .2, y + h * .5]), [[x - w * .35, y + h * .8], [x - w * .3, y + h * .45]], bez([x - w * .3, y + h * .45], [x - w / 2, y + h * .4], [x - w / 2, y + h * .2], [x - w / 2, y])); FILL(o(bb), t0); mrk(bb, { col, w: 22 }, t0 + .05, .1); ink(bb, { closed: true, w: 3.2 }, t0, .14); }
+
+// V's signature look (stylised, not a likeness): soft curtain fringe, dark brows, the famous rectangular "box smile" with smiling eyes
+function vHead(I, M, F, hair, mouth, a = 0) {
+  const cap = bez([-84, 650], [-94, 488], [94, 488], [84, 650]);
+  const edge = [[84, 650], [76, 600], [54, 580], [24, 584], [4, 564], [-16, 584], [-54, 580], [-76, 600], [-84, 650]];
+  F(cap.concat(edge), a + .2); M(cap.concat(edge), { col: hair, w: 14 }, a + .26, .08); I(cap, {}, a + .2, .08); I(edge, { w: 2.8 }, a + .26, .06);
+  for (const sx of [-1, 1]) M([[sx * 50, 596], [sx * 16, 592], [sx * 16, 600], [sx * 50, 604]], { col: INKM(.85), w: 6, edge: false }, a + .34, .03);
+  if (mouth === 'box') {
+    for (const sx of [-1, 1]) I(ell(sx * 32, 622, 14, 10, Math.PI, TAU, 20), { w: 3.2 }, a + .4, .04);
+    const m = [[-38, 640], [38, 640]].concat(bez([38, 640], [40, 668], [30, 680], [0, 680]), bez([0, 680], [-30, 680], [-40, 668], [-38, 640]));
+    F(m, a + .44); M(m, { col: MK([170, 40, 60], .75), w: 10, edge: false }, a + .46, .04);
+    const tth = [[-36, 642], [36, 642], [35, 655], [-35, 655]]; F(tth, a + .5); I(m, { closed: true, w: 3 }, a + .44, .05); I([[-34, 655], [34, 655]], { w: 2, passes: 1 }, a + .5, .03);
+    return true;
+  }
+  return false;
+}
+// Lisa's signature look (stylised doodle, not a likeness): thick blunt bangs, long straight hair, big bright eyes
+function girlBack(I, M, F, hair, a = 0) { const b = [[-86, 600], [-100, 700], [-98, 820], [98, 820], [100, 700], [86, 600]]; F(b, a); M(b, { col: hair, w: 14 }, a + .06, .06); I(b, { closed: true, w: 3 }, a, .06); }
+function girlFace(I, M, F, hair, a = 0, es = false) {
+  const cap = bez([-82, 640], [-94, 486], [94, 486], [82, 640]);
+  const edge = [[82, 640], [80, 600], [62, 598], [-62, 598], [-80, 600], [-82, 640]];
+  F(cap.concat(edge), a + .2); M(cap.concat(edge), { col: hair, w: 14 }, a + .26, .08); I(cap, {}, a + .2, .08); I(edge, { w: 2.8 }, a + .26, .05);
+  for (let i = -3; i <= 3; i++) I([[i * 18, 600], [i * 18 + 2, 586]], { w: 1.8, passes: 1 }, a + .3, .02);
+  if (es) { for (const sx of [-1, 1]) I(ell(sx * 30, 630, 15, 11, Math.PI, TAU, 20), { w: 3.4 }, a + .36, .04); return; }
+  for (const sx of [-1, 1]) { const e = ell(sx * 30, 624, 12, 15); M(e, { col: INKM(.9), w: 8, edge: false }, a + .36, .03); I(e, { closed: true, w: 2.6 }, a + .34, .03); M(ell(sx * 26, 618, 4, 4), { col: MK([255, 255, 255], .95), w: 5, edge: false }, a + .4, .02); I([[sx * 40, 612], [sx * 48, 604]], { w: 2.4, passes: 1 }, a + .4, .02); }
+}
+function lisaGuy(x, y, s, t0, sp, opt = {}) { return doodleGuy(x, y, s, t0, sp, { top: 'stage', col: PINK, hair: MK([60, 38, 26], .9), girl: true, ...opt }); }
+// Jungkook's signature look (stylised doodle, not a likeness): big round doe eyes, "bunny" smile with two front teeth, dark straight fringe; later all-black outfit + right-arm sleeve tattoo
+function jkFace(I, M, F, hair, mouth, a = 0) {
+  const cap = bez([-80, 630], [-92, 488], [92, 488], [80, 630]);
+  const edge = [[80, 630], [74, 596], [50, 590], [36, 600], [18, 588], [0, 598], [-18, 588], [-36, 600], [-50, 590], [-74, 596], [-80, 630]];
+  F(cap.concat(edge), a + .2); M(cap.concat(edge), { col: hair, w: 14 }, a + .26, .08); I(cap, {}, a + .2, .08); I(edge, { w: 2.8 }, a + .26, .05);
+  for (const sx of [-1, 1]) { const e = ell(sx * 30, 624, 14, 17); M(e, { col: INKM(.9), w: 8, edge: false }, a + .36, .03); I(e, { closed: true, w: 2.6 }, a + .34, .03); M(ell(sx * 25, 617, 5, 5), { col: MK([255, 255, 255], .95), w: 5, edge: false }, a + .4, .02); }
+  if (mouth === 'bunny') {
+    const m = [[-30, 650]].concat(bez([-30, 650], [-20, 682], [20, 682], [30, 650])); F(m, a + .44); M(m, { col: MK([170, 40, 60], .7), w: 8, edge: false }, a + .46, .03); I(m, { closed: true, w: 3 }, a + .44, .05);
+    for (const tx of [-11, 1]) { const t = rrect(tx, 650, 10, 13, 2); F(t, a + .5); I(t, { closed: true, w: 2, passes: 1 }, a + .5, .02); }
+  }
+}
+function dimples(I, a = 0) { for (const sx of [-1, 1]) I(ell(sx * 44, 664, 5, 4, 0, Math.PI, 10), { w: 2.4, passes: 1 }, a + .5, .02); }
+const STELLA = { girl: true, hair: MK([60, 38, 26], .9), top: 'stage', col: PINK, noTie: true };
+const H2H = [[MK([60, 38, 26], .9), PINK], [MK([30, 28, 34], .9), SKY], [MK([90, 60, 40], .85), MINT], [MK([60, 38, 26], .9), LILAC], [MK([30, 28, 34], .9), STICKY], [MK([120, 80, 50], .8), ORANGE], [MK([30, 28, 34], .9), GREEN], [MK([60, 38, 26], .9), SKY]];
+function ladder(x0, y0, y1, t0) { for (const dx of [-60, 60]) ink([[x0 + dx, y0], [x0 + dx, y1]], { w: 4 }, t0, .15); for (let y = y0 + 40; y < y1; y += 90) ink([[x0 - 60, y], [x0 + 60, y]], { w: 3, passes: 1 }, t0 + .05 + (y - y0) / 4000, .03); }
+function noteBadge(x, y, t0, col = PINK) { shapeD(ell(x, y, 54, 54), col, t0, .08, 14); note(x + 8, y + 22, STICKY, t0 + .08); }
+function trophyD(x, y, s, t0) { const c = [[x - 50 * s, y - 80 * s], [x + 50 * s, y - 80 * s]].concat(bez([x + 50 * s, y - 80 * s], [x + 50 * s, y], [x + 20 * s, y + 10 * s], [x, y + 10 * s]), bez([x, y + 10 * s], [x - 20 * s, y + 10 * s], [x - 50 * s, y], [x - 50 * s, y - 80 * s])); shapeD(c, STICKY, t0, .08, 14); ink([[x, y + 10 * s], [x, y + 50 * s]], { w: 4 }, t0 + .08, .03); shapeD(rrect(x - 36 * s, y + 50 * s, 72 * s, 26 * s, 4), BROWN, t0 + .1, .04, 10); for (const sd of [-1, 1]) ink(bez([x + sd * 50 * s, y - 70 * s], [x + sd * 90 * s, y - 70 * s], [x + sd * 80 * s, y - 20 * s], [x + sd * 40 * s, y - 20 * s]), { w: 3 }, t0 + .1, .04); }
+function waves(y, t0) { for (let r = 0; r < 3; r++) { const p = []; for (let i = 0; i <= 40; i++) p.push([60 + i * 24, y + r * 40 + Math.sin(i * .9 + r) * 12]); ink(p, { w: 3, col: '#3a7bd5', passes: 1 }, t0 + r * .05, .12); } mrk([[60, y], [1020, y], [1020, y + 120], [60, y + 120]], { col: SKY, w: 20, edge: false }, t0 + .1, .1); }
+function flagID(x, y, w, h, t0) { ink([[x, y], [x, y + h * 2.2]], { w: 4 }, t0, .05); mrk([[x, y], [x + w, y], [x + w, y + h / 2], [x, y + h / 2]], { col: REDM, w: 12, edge: false }, t0 + .05, .05); ink([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], { closed: true, w: 3 }, t0, .06); }
+function heartPts(hx, hy, s) { const hp = []; for (let i = 0; i <= 48; i++) { const t = i / 48 * TAU; hp.push([hx + 16 * s * Math.pow(Math.sin(t), 3), hy - s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]); } return hp; }
+function heartD(x, y, s, t0, col = PINK) { shapeD(heartPts(x, y, s), col, t0, .14, 18); }
+// horseshoe magnet opening to the right (or left with dir = -1)
+function magnetD(x, y, R, L, t0, dir = 1) {
+  const r = R * .5, X = v => x + dir * v, p = [[X(L), y - R]];
+  for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 - i / 24 * Math.PI; p.push([X(Math.cos(a) * R), y + Math.sin(a) * R]); }
+  p.push([X(L), y + R], [X(L), y + r]);
+  for (let i = 0; i <= 24; i++) { const a = Math.PI / 2 + i / 24 * Math.PI; p.push([X(Math.cos(a) * r), y + Math.sin(a) * r]); }
+  p.push([X(L), y - r]);
+  shapeD(p, REDM, t0, .14, 20);
+  for (const sy of [-1, 1]) shapeD([[X(L - R * .45), y + sy * r], [X(L), y + sy * r], [X(L), y + sy * R], [X(L - R * .45), y + sy * R]], MK([235, 235, 240], .95), t0 + .12, .05, 12);
+}
+function pull(x, y, t0, dir = 1) { for (let k = 0; k < 3; k++) ink(bez([x + dir * k * 40, y - 70 - k * 20], [x + dir * (k * 40 + 30), y - 20], [x + dir * (k * 40 + 30), y + 20], [x + dir * k * 40, y + 70 + k * 20]), { w: 3, passes: 1, col: RED }, t0 + k * .05, .05); }
+function chartD(x, y, w, h, t0, pts, col = RED, d = .5) {
+  ink([[x, y - h], [x, y], [x + w, y]], { w: 4 }, t0, .12);
+  for (let i = 1; i < 4; i++) ink([[x, y - h * i / 4], [x + w, y - h * i / 4]], { w: 1.6, passes: 1, col: INK2 }, t0 + .05, .06);
+  const P = pts.map(([u, v]) => [x + u * w, y - v * h]); ink(P, { w: 6, col }, t0 + .15, d);
+  return P[P.length - 1];
+}
+function signD(x, y, w, h, label, size, t0, fill = STICKY, pl = 260) {
+  for (const sx of [-1, 1]) ink([[x + sx * w * .3, y + h / 2], [x + sx * w * .3, y + h / 2 + pl]], { w: 6 }, t0, .06);
+  sbox(x - w / 2, y - h / 2, w, h, t0 + .04, fill, .14);
+  pin(label, x, y + size * .35, size, { f: 'KB', align: 'center' }, t0 + .14, .2);
+}
+const ILL = [[MK([30, 28, 34], .9), PINK, 0], [MK([200, 160, 90], .8), LILAC, 1], [MK([60, 38, 26], .9), SKY, 0], [MK([30, 28, 34], .9), MINT, 1], [MK([120, 80, 50], .8), STICKY, 0]];
+function girl(x, y, s, t0, i, opt = {}) { const [hair, col, bun] = ILL[i % 5]; return doodleGuy(x, y, s, t0, opt.sp || .3, { girl: true, hair, top: 'stage', col, noTie: true, bun: !!bun, mouth: 'smile', ...opt }); }
+function dancing(x, y, t, stop, f) { GRP = { cx: MX(x), cy: MY(y), t0: t, stop: stop || 1e9, k: .6 }; f(); GRP = null; }
+function girls5(x0, dx, y, s, t0, opt = {}, gap = .12) { for (let i = 0; i < 5; i++) { const x = x0 + i * dx; if (opt.dance) dancing(x, y, opt.dance + i * .1, opt.stop, () => girl(x, y, s, t0 + i * gap, i, opt)); else girl(x, y, s, t0 + i * gap, i, opt); } }
+function calD(x, y, mon, yr, t0) { sbox(x - 150, y - 140, 300, 280, t0, null, .14); mrk(rrect(x - 150, y - 140, 300, 80, 20), { col: REDM, w: 20, edge: false }, t0 + .08, .08); pin(mon, x, y - 82, 50, { f: 'KB', align: 'center' }, t0 + .12, .15); pin(yr, x, y + 80, 90, { f: 'KB', align: 'center' }, t0 + .18, .2); }
+// ---------- Ian story props (stylised doodle, not a likeness: long straight dark hair, blunt bangs, calm face) ----------
+let NOW = 0;
+function ian(x, y, s, t0, sp = .35, opt = {}) { return doodleGuy(x, y, s, t0, sp, { girl: true, hair: MK([30, 26, 30], .9), top: 'stage', col: LILAC, noTie: true, mouth: 'smile', ...opt }); }
+function calD2(x, y, mon, yr, t0) { sbox(x - 150, y - 140, 300, 280, t0, null, .14); mrk(rrect(x - 150, y - 140, 300, 80, 20), { col: REDM, w: 20, edge: false }, t0 + .08, .08); pin(mon, x, y - 82, 50, { f: 'KB', align: 'center' }, t0 + .12, .15); pin(yr, x, y + 80, 84, { f: 'KB', align: 'center' }, t0 + .18, .2); }
+function crownD(x, y, s, t0) { const c = [[x - 120 * s, y + 60 * s], [x - 130 * s, y - 70 * s], [x - 60 * s, y], [x, y - 100 * s], [x + 60 * s, y], [x + 130 * s, y - 70 * s], [x + 120 * s, y + 60 * s]]; shapeD(c, STICKY, t0, .12, 18); for (const [jx, jc] of [[-60, REDM], [0, SKY], [60, REDM]]) shapeD(ell(x + jx * s, y + 34 * s, 12 * s, 12 * s), jc, t0 + .12, .03, 8); }
+function micD(x, y, s, t0) { ink([[x, y], [x, y + 220 * s]], { w: 6 }, t0, .06); shapeD(rrect(x - 26 * s, y - 20 * s, 52 * s, 120 * s, 12 * s), GREYM, t0 + .04, .06, 12); shapeD(ell(x, y - 40 * s, 44 * s, 44 * s), DARK, t0 + .08, .06, 14); ink([[x - 70 * s, y + 220 * s], [x + 70 * s, y + 220 * s]], { w: 5 }, t0 + .1, .04); }
+function cakeD(x, y, s, lab, t0) {
+  shapeD(rrect(x - 190 * s, y - 130 * s, 380 * s, 150 * s, 16 * s), PINK, t0, .12, 16);
+  shapeD(rrect(x - 150 * s, y - 230 * s, 300 * s, 100 * s, 14 * s), MINT, t0 + .1, .1, 14);
+  for (const cx of [-50, 50]) { shapeD(rrect(x + cx * s - 11 * s, y - 320 * s, 22 * s, 90 * s, 4), STICKY, t0 + .2, .04, 8); shapeD(ell(x + cx * s, y - 342 * s, 11 * s, 20 * s), ORANGE, t0 + .26, .04, 8); }
+  pin(lab, x, y - 30 * s, 92 * s, { f: 'KB', align: 'center' }, t0 + .3, .2);
+}
+// big phone with a DM thread
+function bigPhone(x, y, s, t0, col = NAVYM) { shapeD(rrect(x - 200 * s, y - 360 * s, 400 * s, 720 * s, 50 * s), col, t0, .14, 18); const sc = rrect(x - 170 * s, y - 310 * s, 340 * s, 600 * s, 18 * s); FILL(o(sc), t0 + .14); ink(sc, { closed: true, w: 2.6 }, t0 + .14, .06); ink(ell(x, y + 325 * s, 16 * s, 16 * s), { closed: true, w: 2.4, passes: 1 }, t0 + .16, .02); }
+function msgD(x, y, w, h, t0, col = SKY, txt, size = 40) { sbox(x - w / 2, y - h / 2, w, h, t0, col, .12); if (txt) pin(txt, x, y + size * .35, size, { f: 'PH', align: 'center' }, t0 + .1, .2); }
+function notifD(x, y, n, t0) { shapeD(ell(x, y, 46, 46), REDM, t0, .06, 14); pin(String(n), x, y + 22, 60, { f: 'KB', align: 'center', col: '#fff' }, t0 + .05, .1); }
+function cameraD(x, y, s, t0) { shapeD(rrect(x - 170 * s, y - 100 * s, 340 * s, 220 * s, 24 * s), DARK, t0, .12, 16); shapeD(rrect(x - 70 * s, y - 140 * s, 140 * s, 50 * s, 8 * s), DARK, t0 + .06, .05, 10); shapeD(ell(x, y + 10 * s, 78 * s, 78 * s), SKY, t0 + .12, .08, 14); ink(ell(x, y + 10 * s, 46 * s, 46 * s), { closed: true, w: 2.6 }, t0 + .18, .04); shapeD(ell(x + 120 * s, y - 60 * s, 14 * s, 10 * s), STICKY, t0 + .2, .03, 8); }
+function polaroid(x, y, rot, t0, pose, col) { const r = (px, py) => [x + px * Math.cos(rot) - py * Math.sin(rot), y + px * Math.sin(rot) + py * Math.cos(rot)]; const f = [r(-130, -160), r(130, -160), r(130, 170), r(-130, 170)]; FILL(o(f), t0); ink(f, { closed: true, w: 3 }, t0, .08); dropShadow(o(f), 8, 9, t0 + .08); const ph = [r(-110, -140), r(110, -140), r(110, 100), r(-110, 100)]; mrk(ph, { col, w: 18, edge: false }, t0 + .08, .08); headD(x, y - 30, .85, t0 + .1, MK([30, 26, 30], .9), 'girl'); }
+function magnD(x, y, s, t0) { const c = ell(x, y, 90 * s, 90 * s); mrk(c, { col: SKY, w: 16, edge: false }, t0 + .08, .06); ink(c, { closed: true, w: 6 }, t0, .1); ink([[x + 64 * s, y + 64 * s], [x + 170 * s, y + 170 * s]], { w: 16 }, t0 + .1, .08); }
+function buildingD(x, y, w, h, t0, lab) { const b = [[x - w / 2, y], [x + w / 2, y], [x + w / 2, y - h], [x - w / 2, y - h]]; shapeD(b, GREYM, t0, .14, 16); for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) ink(rrect(x - w / 2 + 30 + c * (w - 60) / 3, y - h + 40 + r * (h - 80) / 5, (w - 60) / 3 - 24, (h - 80) / 5 - 26, 4), { closed: true, w: 2, passes: 1 }, t0 + .1 + (r * 3 + c) * .006, .02); if (lab) { sbox(x - w / 2 - 20, y - h - 110, w + 40, 90, t0 + .12, STICKY, .12); pin(lab, x, y - h - 48, 48, { f: 'KB', align: 'center' }, t0 + .18, .2); } }
+function screenD(x, y, w, h, t0) { shapeD(rrect(x - w / 2, y - h / 2, w, h, 18), DARK, t0, .12, 18); const sc = rrect(x - w / 2 + 22, y - h / 2 + 22, w - 44, h - 44, 8); FILL(o(sc), t0 + .12); mrk(sc, { col: MINT, w: 18, edge: false }, t0 + .14, .08); ink(sc, { closed: true, w: 2.4 }, t0 + .12, .05); }
+function playD(x, y, r, t0) { shapeD([[x - r * .5, y - r * .7], [x + r * .8, y], [x - r * .5, y + r * .7]], REDM, t0, .06, 12); }
+function feetD(x, y, t0, flip) { for (let i = 0; i < 4; i++) { const fx = x + i * 90, fy = y + (i % 2 ? 40 : -40) * (flip ? -1 : 1); shapeD(ell(fx, fy, 22, 34, 0, TAU, 30, .3), INKM(.55), t0 + i * .08, .04, 8); } }
+// custom time-driven pieces (deterministic: only depend on the frame time NOW)
+function pulseRing(x, y, w, h, t0) { addEl(t0, 0, 'fill', () => { const u = ((NOW - t0) * 1.4) % 1; ctx.save(); ctx.globalAlpha = .55 * (1 - u); ctx.strokeStyle = '#ff4696'; ctx.lineWidth = 7; const g = 1 + u * .35; ctx.stroke(pathOf(o(rrect(x - w * g / 2, y - h * g / 2, w * g, h * g, 40 * g)))); ctx.restore(); }, MX(x)); }
+function pulseBtn(x, y, w, h, t0) { addEl(t0, 0, 'fill', () => { const k = 1 + .05 * Math.sin((NOW - t0) * TAU * 1.4); const P = o(rrect(x - w * k / 2, y - h * k / 2, w * k, h * k, 40 * k)); ctx.save(); ctx.fillStyle = 'rgba(60,45,25,.25)'; ctx.translate(8, 9); ctx.fill(pathOf(P)); ctx.translate(-8, -9); ctx.fillStyle = '#ff6aa8'; ctx.fill(pathOf(P)); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke(pathOf(P)); ctx.fillStyle = '#fff'; ctx.font = `${Math.round(84 * K * k)}px KB`; ctx.textAlign = 'center'; ctx.fillText('FOLLOW +', MX(x), MY(y) + 30 * K * k); ctx.restore(); }, MX(x)); }
+function cursorBlink(x, y, h, t0) { addEl(t0, 0, 'fill', () => { if (Math.floor((NOW - t0) * 2.4) % 2) return; ctx.save(); ctx.fillStyle = INK; const [px, py] = o([[x, y]])[0]; ctx.fillRect(px, py - h * K / 2, 5, h * K); ctx.restore(); }, MX(x)); }
+// ---------- Stella story props (stylised doodle, not a likeness: long brown hair, sky-blue outfit) ----------
+function stella(x, y, s, t0, sp = .35, opt = {}) { return doodleGuy(x, y, s, t0, sp, { girl: true, hair: MK([70, 44, 28], .9), top: 'stage', col: SKY, noTie: true, mouth: 'smile', ...opt }); }
+function mapleD(x, y, s, t0, col = REDM) {
+  const P = [[0, -120], [22, -70], [60, -86], [50, -30], [100, -40], [86, 0], [110, 20], [40, 40], [50, 80], [10, 60], [6, 120], [-6, 120], [-10, 60], [-50, 80], [-40, 40], [-110, 20], [-86, 0], [-100, -40], [-50, -30], [-60, -86], [-22, -70]];
+  shapeD(P.map(([a, b]) => [x + a * s, y + b * s]), col, t0, .14, 16);
+}
+function landD(x, y, w, h, col, lab, t0) { const p = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, r = 1 + .14 * Math.sin(i * 2.3) + .08 * Math.cos(i * 5.1); p.push([x + Math.cos(a) * w / 2 * r, y + Math.sin(a) * h / 2 * r]); } shapeD(p, col, t0, .14, 18); if (lab) pin(lab, x, y + 18, 52, { f: 'KB', align: 'center' }, t0 + .14, .2); }
+function zipMouth(x, y, t0) { ink([[x - 50, y], [x + 50, y]], { w: 5 }, t0, .06); for (let i = -40; i <= 40; i += 16) ink([[x + i, y - 12], [x + i, y + 12]], { w: 3, passes: 1 }, t0 + .05, .02); }
+function blocksD(x, y, t0) { [['A', PINK], ['B', SKY], ['C', STICKY]].forEach(([c, col], i) => { const bx = x + i * 130 - 130, by = y - (i === 1 ? 40 : 0); shapeD(rrect(bx - 55, by - 55, 110, 110, 10), col, t0 + i * .08, .08, 14); pin(c, bx, by + 26, 80, { f: 'KB', align: 'center' }, t0 + i * .08 + .06, .1); }); }
+function miniPhone(x, y, s, t0, col) { shapeD(rrect(x - 70 * s, y - 120 * s, 140 * s, 240 * s, 20 * s), col, t0, .06, 12); const sc = rrect(x - 56 * s, y - 100 * s, 112 * s, 190 * s, 8 * s); FILL(o(sc), t0 + .06); ink(sc, { closed: true, w: 2.2, passes: 1 }, t0 + .06, .03); headD(x, y - 10 * s, .6 * s, t0 + .08, [MK([70, 44, 28], .9), INKM(.85), MK([120, 80, 50], .8)][Math.round(x + y) % 3], 'girl'); }
+// Haeun (stylised doodle, not a likeness): long dark hair, orange stage outfit; as a kid with a top bun
+// ---------- EXO story props (generic doodles, not likenesses) ----------
+const TR = [[INKM(.82), GREYM], [MK([120, 80, 50], .8), MINT], [MK([30, 28, 34], .9), LILAC], [MK([200, 160, 90], .8), SKY], [MK([60, 38, 26], .9), ORANGE]];
+function trainee(x, y, s, t0, i, opt = {}) { const [hair, col] = TR[i % 5]; return doodleGuy(x, y, s, t0, .3, { top: 'hoodie', hair, col, mouth: 'smile', ...opt }); }
+function check(x, y, s, t0) { mst([[x - 30 * s, y], [x - 8 * s, y + 26 * s], [x + 36 * s, y - 30 * s]], { col: GREEN, w: 16 }, t0, .1); ink([[x - 30 * s, y], [x - 8 * s, y + 26 * s], [x + 36 * s, y - 30 * s]], { w: 5 }, t0, .1); }
+function cdD(x, y, r, t0, col = GREYM) { shapeD(ell(x, y, r, r), col, t0, .08, 14); ink(ell(x, y, r * .3, r * .3), { closed: true, w: 2.4, passes: 1 }, t0 + .06, .03); FILL(o(ell(x, y, r * .1, r * .1)), t0 + .08); mst(ell(x, y, r * .7, r * .7, -2.4, -1.4, 20), { col: MK([255, 255, 255], .7), w: 6 }, t0 + .1, .04); }
+function hourglassD(x, y, s, t0) {
+  for (const sy of [-1, 1]) shapeD(rrect(x - 120 * s, y + sy * 190 * s - 18 * s, 240 * s, 36 * s, 8), BROWN, t0, .06, 12);
+  const g = [[x - 95 * s, y - 172 * s], [x + 95 * s, y - 172 * s], [x + 12 * s, y], [x + 95 * s, y + 172 * s], [x - 95 * s, y + 172 * s], [x - 12 * s, y]];
+  FILL(o(g), t0 + .06); mrk(g, { col: SKY, w: 16 }, t0 + .1, .08); ink(g, { closed: true, w: 3.2 }, t0 + .06, .12);
+  mrk([[x - 60 * s, y + 172 * s], [x + 60 * s, y + 172 * s], [x + 20 * s, y + 100 * s], [x - 20 * s, y + 100 * s]], { col: STICKY, w: 12, edge: false }, t0 + .2, .08);
+  mrk([[x - 50 * s, y - 120 * s], [x + 50 * s, y - 120 * s], [x + 8 * s, y - 20 * s], [x - 8 * s, y - 20 * s]], { col: STICKY, w: 10, edge: false }, t0 + .22, .06);
+}
+function cobwebD(x, y, r, t0, dir = 1) {
+  const angs = [0, .4, .8, 1.2, 1.57].map(a => dir > 0 ? a : Math.PI - a);
+  angs.forEach((a, i) => ink([[x, y], [x + Math.cos(a) * r, y + Math.sin(a) * r]], { w: 1.8, passes: 1, col: INK2 }, t0 + i * .02, .04));
+  for (let k = 1; k <= 3; k++) { const p = angs.map(a => [x + Math.cos(a) * r * k / 3.4, y + Math.sin(a) * r * k / 3.4]); ink(p, { w: 1.6, passes: 1, col: INK2 }, t0 + .1 + k * .03, .05); }
+}
+function albumD(x, y, w, t0, col, n, heart = true) {
+  const r = rrect(x - w / 2, y - w / 2, w, w, 10); FILL(o(r), t0); mrk(r, { col, w: 18 }, t0 + .04, .08); ink(r, { closed: true, w: 3 }, t0, .08);
+  if (heart) shapeD(heartPts(x, y + w * .04, w * .018), REDM, t0 + .1, .08, 12);
+  if (n) pin(String(n), x - w / 2 + 26, y - w / 2 + 46, 40, { f: 'KB', align: 'center' }, t0 + .1, .08);
+}
+function miniStamp(x, y, t0, s = 1) { ink(rrect(x - 74 * s, y - 26 * s, 148 * s, 52 * s, 10), { closed: true, w: 4.4, col: RED }, t0, .06); pin('1 JUTA', x, y + 13 * s, 36 * s, { f: 'KB', align: 'center', col: RED, rot: -.08 }, t0 + .03, .08); }
+// record shop rack: a cardboard shelf full of albums
+function rackD(w, h, t0) {
+  sbox(8, 60, w - 16, h - 68, t0, BROWN, .14);
+  sbox(w / 2 - 190, 6, 380, 100, t0 + .05, STICKY, .1); pin('TOKO MUSIK', w / 2, 76, 52, { f: 'KB', align: 'center' }, t0 + .1, .1);
+  const cols = [PINK, SKY, MINT, LILAC, STICKY, ORANGE, GREYM];
+  for (let r = 0; r < 3; r++) {
+    const yb = 150 + (r + 1) * (h - 190) / 3; ink([[30, yb], [w - 30, yb]], { w: 5 }, t0 + .1, .05);
+    for (let i = 0; i < 5; i++) { const x = 70 + i * (w - 140) / 4.6; const rr2 = rrect(x - 40, yb - 118, 80, 112, 6); FILL(o(rr2), t0 + .12); mrk(rr2, { col: cols[(i + r * 2) % 7], w: 14 }, t0 + .14, .04); ink(rr2, { closed: true, w: 2.4, passes: 1 }, t0 + .12, .04); }
+  }
+}
+// gold record plaque
+function plaqueD(w, h, t0, lab) {
+  sbox(8, 8, w - 16, h - 16, t0, BROWN, .12);
+  const r = rrect(38, 38, w - 76, h - 140, 10); FILL(o(r), t0 + .08); mrk(r, { col: DARK, w: 16, edge: false }, t0 + .1, .06); ink(r, { closed: true, w: 2.6 }, t0 + .08, .05);
+  cdD(w / 2, 38 + (h - 140) / 2, Math.min(w - 76, h - 140) * .38, t0 + .14, STICKY);
+  pin(lab, w / 2, h - 46, 46, { f: 'KB', align: 'center' }, t0 + .2, .15);
+}
+function yearCard(w, h, yr, t0) {
+  sbox(6, 6, w - 12, h - 12, t0, '#ffffff', .08); mrk(rrect(6, 6, w - 12, 56, 20), { col: REDM, w: 18, edge: false }, t0 + .04, .04);
+  pin(yr, w / 2, 50, 40, { f: 'KB', align: 'center' }, t0 + .05, .08);
+  mst([[w / 2 - 34, 90], [w / 2 + 34, 146]], { col: GREYM, w: 12 }, t0 + .1, .04); mst([[w / 2 + 34, 90], [w / 2 - 34, 146]], { col: GREYM, w: 12 }, t0 + .12, .04);
+}
+
+function stampD(x, y, w, h, rot, label, size, t0, col = RED) {
+  const r = (px, py) => [x + px * Math.cos(rot) - py * Math.sin(rot), y + px * Math.sin(rot) + py * Math.cos(rot)];
+  const b = [r(-w / 2, -h / 2), r(w / 2, -h / 2), r(w / 2, h / 2), r(-w / 2, h / 2)];
+  mrk(b, { col: MK([230, 40, 40], .14), w: 18, edge: false }, t0, .06); ink(b, { closed: true, w: 7, col }, t0, .1);
+  const b2 = [r(-w / 2 + 16, -h / 2 + 16), r(w / 2 - 16, -h / 2 + 16), r(w / 2 - 16, h / 2 - 16), r(-w / 2 + 16, h / 2 - 16)]; ink(b2, { closed: true, w: 3, col }, t0 + .05, .08);
+  pin(label, x, y + size * .35, size, { f: 'KB', align: 'center', col, rot }, t0 + .08, .2);
+}
+// deterministic number counter (depends only on frame time NOW)
+function counterD(x, y, size, t0, t1, to, fin, col = RED) {
+  const px = MX(x), py = MY(y), fs = Math.round(size * K);
+  addEl(t0, 0, 'fill', () => { const u = eo(clamp((NOW - t0) / Math.max(.1, t1 - t0))); const v = Math.round(to * u); const s = NOW >= t1 ? fin : v.toLocaleString('de-DE');
+    ctx.save(); ctx.fillStyle = col; ctx.font = `${fs}px KB`; ctx.textAlign = 'center'; ctx.fillText(s, px, py); ctx.restore(); }, px);
+}
+function lampD(x, y, s, t0) {   // stage spotlight on a stand (the beam itself is a 3D cone)
+  ink([[x, y], [x, y - 150 * s]], { w: 6 }, t0, .05); ink([[x - 44 * s, y], [x + 44 * s, y]], { w: 6 }, t0, .04);
+  shapeD(rrect(x - 50 * s, y - 250 * s, 100 * s, 100 * s, 16 * s), DARK, t0 + .04, .08, 12);
+  shapeD(ell(x, y - 200 * s, 32 * s, 32 * s), STICKY, t0 + .1, .05, 10);
+}
+function curtainBox(w, h, t0, t1) {   // a stage backdrop standee: frame, two curtains, warm back wall, floor strip
+  sbox(6, 6, w - 12, h - 12, t0, MK([120, 40, 60], .55), .14);
+  curtainD(w / 2, 30, w - 60, h - 70, t0 + .08);
+  ink([[20, h - 30], [w - 20, h - 30]], { w: 5 }, t0 + .2, .08);
+  if (t1 != null) mrk([[w / 2 - 50, 40], [w / 2 + 50, 40], [w / 2 + 230, h - 40], [w / 2 - 230, h - 40]], { col: STICKY, w: 26, edge: false }, t1, .12);
+}
+function frameBox(w, h, col, lab, labCol, t0) { sbox(6, 6, w - 12, h - 12, t0, col, .12); pin(lab, w / 2, 90, 64, { f: 'KB', align: 'center', col: labCol }, t0 + .1, .25); }
+
+function noteD(t0) {   // a big cardboard double music note (region 300×380)
+  shapeD([[146, 60], [286, 24], [286, 84], [146, 120]], DARK, t0 + .12, .08, 14);
+  ink([[146, 300], [146, 60]], { w: 10 }, t0 + .06, .06); ink([[286, 262], [286, 24]], { w: 10 }, t0 + .08, .06);
+  shapeD(ell(100, 312, 56, 42, 0, TAU, 60, -.4), PINK, t0, .1, 14); shapeD(ell(240, 274, 56, 42, 0, TAU, 60, -.4), PINK, t0 + .04, .1, 14);
+}
+const BUILD = {
+  hook(T) {
+    pin('album Korea laku', 320, 290, 64, { f: 'KB', align: 'center' }, -1, .01);
+    pin('1 juta kopi?', 320, 390, 84, { f: 'KB', align: 'center', col: RED, rot: -.03 }, -1, .01);
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, -1, .01);
+    for (const [x, y] of [[120, 1620], [300, 1660], [480, 1620], [660, 1660], [840, 1620], [1000, 1660]]) cdD(x, y, 44, -1, [SKY, PINK, MINT][x % 3]);
+  },
+  nihil(T) {
+    pin('habis itu?', 540, 270, 64, { f: 'PH', align: 'center', col: INK2 }, T - .4, .25);
+    pin('12 tahun…', 540, 1100, 72, { f: 'KB', align: 'center' }, wt('tahun') - .05, .3);
+    cobwebD(1040, 110, 130, wt('nihil') - .1, -1); cobwebD(40, 110, 110, wt('nihil'), 1);
+    stampD(520, 1250, 500, 120, -.05, '12 TAHUN NIHIL', 50, wt('nihil') + .02);
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T - .4, .1);
+  },
+  debut(T) {
+    pin('lalu datang grup cowok ini…', 540, 250, 50, { f: 'PH', align: 'center', col: INK2 }, T - .3, .4);
+    pin('dibagi 2 tim', 540, 1222, 40, { f: 'PH', align: 'center', col: RED }, wt('dibagi'), .2);
+    ink([[540, 1240], [540, 1500]], { w: 4, dash: [22, 16], col: RED }, wt('dibagi') + .1, .2);
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T - .3, .1);
+  },
+  tim(T) {
+    ink([[540, 860], [540, 1500]], { w: 4, dash: [22, 16], col: RED }, T - .4, .01);
+    note(110, 820, PINK, wt('Lagunya')); note(980, 840, SKY, wt('Lagunya') + .1);
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T - .4, .1);
+  },
+  album(T) {
+    pin('album pertama', 700, 1090, 50, { f: 'PH', align: 'center', col: INK2 }, wt('pertama') - .05, .25);
+    spk(700, 800, 250, 300, [-2.8, -2.3, -.8, -.3], wt('rilis'));
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T - .3, .1);
+  },
+  juta(T) {
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T - .3, .1);
+  },
+  streak(T) {
+    for (const y of [700, 1000]) ink([[60, y], [1020, y]], { w: 5 }, T - .3, .1);
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T - .3, .1);
+  },
+  eight(T) {
+    for (const y of [650, 910]) ink([[60, y], [1020, y]], { w: 5 }, T - .3, .1);
+    stampD(540, 1300, 520, 120, .04, 'SEJUTA SEMUA', 56, wt('sejuta', 3) + .02);
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T - .3, .1);
+  },
+  reveal(T) {
+    pin('grupnya:', 540, 300, 80, { f: 'PH', align: 'center', col: INK2 }, T, .3);
+    pin('debut April 2012', 540, 860, 48, { f: 'PH', align: 'center', col: INK2 }, wt('Ekso') + .3, .25);
+    pin('8 album studio = 8x sejuta', 540, 940, 50, { f: 'KB', align: 'center', col: RED }, wt('Ekso') + .45, .3);
+    for (let i = 0; i < 8; i++) albumD(150 + i * 112, 1070, 92, T + .1 + i * .05, [PINK, SKY, MINT, LILAC, STICKY, ORANGE, GREYM, PINK][i], 0, false);
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T, .1);
+  },
+  request(T) {
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T, .1);
+  },
+  follow(T) {
+    ink([[0, 1560], [1080, 1560]], { w: 3.6 }, T, .1);
+  },
+};
+
+// A pop is drawn (same pen helpers, K = 1) into a region of its page's side canvas 'V<k>' and stands up from the page
+// around its bottom edge. (x, y) = bottom-centre in the page's design coordinates (like BUILD), or, for a child pop,
+// in the parent's region pixels. Times come from the VO words.
+const PD = [], VCP = {}, PS = .74;
+function vcAlloc(name, w, h) {
+  const P = VCP[name] || (VCP[name] = { x: 2, y: 2, rh: 0 });
+  if (P.x + w + 2 > W) { P.x = 2; P.y += P.rh + 4; P.rh = 0; }
+  if (P.y + h > H) throw new Error('side canvas full: ' + name);
+  const r = [P.x, P.y, w, h]; P.x += w + 4; P.rh = Math.max(P.rh, h); return r;
+}
+function popDef(k, w, h, draw, opt) {
+  const vc = 'V' + k, reg = vcAlloc(vc, w, h);
+  CURPG = vc; OX = reg[0]; OY = reg[1]; K = 1; draw(); CURPG = -1; OX = 0; OY = 0;
+  const d = { k, vc, reg, ang: 76, dur: .42, ov: 1.8, layers: 4, lsp: 1.7, z: 3, ...opt }; PD.push(d); return d;
+}
+function guyPop(k, x, y, s, t0, f, opt = {}) { const rw = Math.round(560 * s), rh = Math.round(760 * s); return popDef(k, rw, rh, () => f(rw / 2, rh - 4), { x, y: y + 2, t0, layers: 3, ang: 80, ...opt }); }
+const STAMPS = [{ k: 1, x: 520, y: 1250, rot: -.05, t: wt('nihil') + .02 }, { k: 7, x: 540, y: 1300, rot: .04, t: wt('sejuta', 3) + .02 }];
+const SPOT = [];   // 3D light cones: { k, from:[x,y,h], to:[x,y,h] (page design coords + height), t0 }
+const ALBC = [PINK, SKY, MINT, LILAC, STICKY, ORANGE, GREYM, PINK];
+function buildPops() {
+  const S = SC.map(s => s.t);
+  // ---- 0 hook: a record-shop rack full of albums is already standing at frame 0 ----
+  popDef(0, 500, 720, () => rackD(500, 720, -1.4), { x: 750, y: 1490, t0: -1, ang: 78, layers: 6, lsp: 2 });
+  popDef(0, 320, 320, () => burstTxt('?', 160, 160, 144, 140, -1.2, PINK), { x: 300, y: 820, t0: -1, spring: true, fold: wt('sejuta') - .25, hide: true });
+  popDef(0, 320, 320, () => burstTxt('1 JUTA?', 160, 160, 144, 48, wt('sejuta') - .15, STICKY), { x: 300, y: 820, t0: wt('sejuta') - .05, spring: true, dur: .45 });
+  popDef(0, 320, 300, () => { calD2(158, 148, 'tahun', '2001', wt('Tahun') - .2); check(250, 90, 1, wt('satu') + .05); }, { x: 300, y: 1140, t0: wt('Tahun') - .1, ang: 76 });
+  guyPop(0, 230, 1500, .42, -1, (x, y) => doodleGuy(x, y, .42, -1.3, .25, { top: 'hoodie', col: STICKY, hair: INKM(.8), arms: 'shrug', mouth: 'o' }), { bounce: wt('sejuta') });
+  // ---- 1 nihil: twelve empty years stand up one by one, the stamp slams "12 tahun nihil" ----
+  for (let i = 0; i < 12; i++) {
+    const c = i % 4, r = Math.floor(i / 4), tt = wt('Dua') - .15 + i * .12;
+    popDef(1, 200, 180, () => yearCard(200, 180, String(2002 + i), tt - .12), { x: 180 + c * 240, y: 560 + r * 210, t0: tt, ang: 76, layers: 3, dur: .3 });
+  }
+  popDef(1, 240, 380, () => hourglassD(120, 190, .8, S[1] - .3), { x: 930, y: 1500, t0: S[1] + .05, ang: 80, layers: 4 });
+  guyPop(1, 150, 1500, .42, S[1] + .05, (x, y) => doodleGuy(x, y, .42, S[1] - .2, .25, { top: 'hoodie', col: STICKY, hair: INKM(.8), arms: 'shrug', mouth: 'o' }));
+  // ---- 2 debut: a stage with a "?" waits, then twelve boys pop up in two teams ----
+  const st = popDef(2, 900, 460, () => curtainBox(900, 460, S[2] - .1, wt('Debutnya') - .05), { x: 540, y: 1170, t0: S[2] + .1, ang: 78, layers: 6, lsp: 2.2 });
+  popDef(2, 540, 130, () => { sbox(8, 8, 524, 114, wt('grup') - .2, '#ffffff', .1); pin('grup cowok ini?', 270, 88, 56, { f: 'KB', align: 'center', col: RED }, wt('grup') - .1, .25); }, { parent: st, x: 450, y: 170, z: 16, spring: true, t0: wt('grup') - .05, dur: .45 });
+  popDef(2, 380, 120, () => { sbox(8, 8, 364, 104, wt('member') - .2, STICKY, .1); pin('12 member', 190, 80, 58, { f: 'KB', align: 'center' }, wt('member') - .15, .2); }, { parent: st, x: 450, y: 390, z: 16, spring: true, t0: wt('member') - .1, dur: .45 });
+  popDef(2, 320, 300, () => calD2(158, 148, 'April', '2012', wt('April') - .25), { x: 220, y: 640, t0: wt('April') - .15 });
+  popDef(2, 280, 280, () => burstTxt('aneh!', 140, 140, 124, 52, wt('aneh') - .15, PINK), { x: 860, y: 620, t0: wt('aneh') - .05, spring: true, dur: .45 });
+  popDef(2, 300, 300, () => burstTxt('?', 150, 150, 130, 130, S[2], STICKY), { x: 540, y: 1480, t0: S[2] + .2, spring: true, dur: .45, fold: wt('member') - .3, hide: true });
+  for (let i = 0; i < 12; i++) {
+    const x = i < 6 ? 150 + i * 62 : 620 + (i - 6) * 62, tt = wt('member') - .1 + i * .04;
+    guyPop(2, x, 1500, .28, tt, (gx, gy) => trainee(gx, gy, .28, tt - .2, i, { arms: i % 3 ? 'up' : 'down' }), { bounce: wt('dibagi') + (i % 6) * .05 });
+  }
+  for (const sx of [-1, 1]) popDef(2, 140, 280, () => lampD(70, 272, 1, S[2] - .1), { x: 540 + sx * 470, y: 1500, t0: S[2] + .15, ang: 80, layers: 3 });
+  SPOT.push({ k: 2, from: [110, 1490, 160], to: [380, 1440, 30], t0: wt('Debutnya'), op: .28 }, { k: 2, from: [970, 1490, 160], to: [700, 1440, 30], t0: wt('Debutnya') + .1, op: .28 });
+  // ---- 3 tim: two teams, two languages, one song ----
+  popDef(3, 300, 380, () => noteD(S[3] - .3), { x: 540, y: 820, t0: S[3] + .05, ang: 78, layers: 5 });
+  popDef(3, 440, 220, () => { bubbleD(220, 100, 400, 160, wt('Satu') - .2, SKY); pin('annyeong!', 220, 116, 56, { f: 'KB', align: 'center' }, wt('Satu') - .1, .2); }, { x: 290, y: 1250, t0: wt('Satu') - .05, ang: 76 });
+  popDef(3, 440, 220, () => { bubbleD(220, 100, 400, 160, wt('satu', 2) - .2, STICKY); pin('ni hao!', 220, 116, 56, { f: 'KB', align: 'center' }, wt('satu', 2) - .1, .2); }, { x: 790, y: 1250, t0: wt('satu', 2) - .05, ang: 76 });
+  popDef(3, 400, 120, () => { sbox(8, 8, 384, 104, wt('Korea', 2) - .25, MINT, .1); pin('bahasa Korea', 200, 78, 48, { f: 'KB', align: 'center' }, wt('Korea', 2) - .15, .2); }, { x: 290, y: 990, t0: wt('Korea', 2) - .1, ang: 74 });
+  popDef(3, 440, 120, () => { sbox(8, 8, 424, 104, wt('Mandarin') - .25, LILAC, .1); pin('bahasa Mandarin', 220, 78, 48, { f: 'KB', align: 'center' }, wt('Mandarin') - .15, .2); }, { x: 790, y: 990, t0: wt('Mandarin') - .1, ang: 74 });
+  popDef(3, 900, 230, () => rib(450, 100, 640, 130, 'lagunya sama!', 66, wt('Lagunya') - .15, { fill: PINK, d: .2, td: .25 }), { x: 540, y: 440, t0: wt('Lagunya') - .05, spring: true, dur: .5, ang: 76, layers: 5 });
+  for (let i = 0; i < 12; i++) {
+    const x = i < 6 ? 150 + i * 62 : 620 + (i - 6) * 62;
+    guyPop(3, x, 1500, .28, S[3] + .05, (gx, gy) => trainee(gx, gy, .28, S[3] - .2, i, { arms: i % 3 ? 'up' : 'down', mouth: 'o' }), { bounce: wt('Lagunya') + (i % 6) * .05 });
+  }
+  // ---- 4 album: June 2013, the first album stands up ----
+  popDef(4, 320, 300, () => calD2(158, 148, 'Juni', '2013', S[4] - .3), { x: 230, y: 600, t0: S[4] + .05 });
+  popDef(4, 440, 440, () => albumD(220, 220, 400, S[4] + .05, PINK, 1), { x: 700, y: 1020, t0: S[4] + .3, ang: 78, layers: 6, lsp: 2.4, ov: 2.2 });
+  popDef(4, 260, 260, () => burstTxt('rilis!', 130, 130, 116, 50, wt('rilis') - .15, STICKY), { x: 300, y: 1000, t0: wt('rilis') - .05, spring: true, dur: .45 });
+  for (let i = 0; i < 6; i++) guyPop(4, 165 + i * 150, 1500, .34, S[4] + .1, (gx, gy) => trainee(gx, gy, .34, S[4] - .2, i, { arms: i % 2 ? 'up' : 'point' }), { bounce: wt('rilis') + i * .06 });
+  // ---- 5 juta: the sales counter runs to a million, a gold record plaque springs up ----
+  const cb = popDef(5, 880, 400, () => { sbox(10, 10, 860, 380, S[5] - .2, MINT, .12); pin('akhir 2013', 440, 92, 50, { f: 'PH', align: 'center', col: INK2 }, S[5] - .1, .2); pin('terjual:', 440, 160, 44, { f: 'PH', align: 'center', col: INK2 }, S[5] - .05, .15);
+    counterD(440, 300, 130, wt('tembus'), wt('juta'), 1000000, '1.000.000'); pin('kopi', 780, 350, 44, { f: 'PH', align: 'center' }, wt('kopi', 2) - .05, .12); },
+    { x: 540, y: 880, t0: S[5] + .05, ang: 76, layers: 5 });
+  popDef(5, 240, 240, () => burstTxt('WOW!', 120, 120, 104, 44, wt('juta') - .05, PINK), { parent: cb, x: 800, y: 150, z: 14, spring: true, t0: wt('juta') + .05, dur: .45 });
+  popDef(5, 980, 190, () => rib(490, 80, 720, 110, 'PERTAMA DALAM 12 TAHUN', 50, wt('Yang') - .15, { fill: STICKY, d: .2, td: .35 }), { x: 540, y: 1080, t0: wt('Yang') - .05, spring: true, dur: .5, ang: 74, layers: 5 });
+  popDef(5, 320, 400, () => plaqueD(320, 400, wt('juta') - .1, '1 JUTA'), { x: 860, y: 1500, t0: wt('juta'), spring: true, dur: .5, ang: 80, layers: 5 });
+  for (let i = 0; i < 3; i++) guyPop(5, 160 + i * 150, 1500, .36, S[5] + .05, (gx, gy) => trainee(gx, gy, .36, S[5] - .2, i + 2, { arms: 'up', mouth: i === 1 ? 'o' : 'smile' }), { bounce: wt('juta') + i * .07 });
+  // ---- 6 streak: not once — albums 1..8 pop up, the 8th gets its million stamp ----
+  popDef(6, 640, 140, () => { sbox(8, 8, 624, 124, wt('bukan') - .25, '#ffffff', .1); pin('bukan sekali!', 320, 92, 70, { f: 'KB', align: 'center', col: RED, rot: -.02 }, wt('bukan') - .15, .25); }, { x: 540, y: 410, t0: wt('bukan') - .1, spring: true, dur: .45, ang: 74 });
+  for (let i = 0; i < 8; i++) {
+    const c = i % 4, r = Math.floor(i / 4), last = i === 7, tt = last ? wt('kedelapan') - .1 : S[6] + .15 + i * .1;
+    popDef(6, 200, 200, () => { albumD(100, 100, 180, tt - .2, ALBC[i], i + 1); if (last) miniStamp(100, 150, wt('sejuta', 2) - .05, .9); },
+      { x: 165 + c * 250, y: 690 + r * 300, t0: tt, ang: 78, layers: last ? 6 : 4, ov: last ? 2.6 : 1.8, dur: last ? .5 : .35 });
+  }
+  popDef(6, 900, 170, () => rib(450, 70, 660, 110, 'Feb 2026 · album ke-8', 46, wt('Februari') - .15, { fill: STICKY, d: .2, td: .3 }), { x: 540, y: 1180, t0: wt('Februari') - .05, ang: 74, layers: 4 });
+  popDef(6, 240, 240, () => burstTxt('lagi!', 120, 120, 104, 48, wt('juga') - .15, PINK), { x: 540, y: 1460, t0: wt('juga') - .05, spring: true, dur: .45 });
+  guyPop(6, 200, 1500, .42, S[6] + .05, (x, y) => trainee(x, y, .42, S[6] - .2, 2, { arms: 'up', mouth: 'o' }), { bounce: wt('sejuta', 2) });
+  guyPop(6, 880, 1500, .42, S[6] + .05, (x, y) => trainee(x, y, .42, S[6] - .2, 4, { arms: 'point', mouth: 'smile' }), { bounce: wt('sejuta', 2) + .1 });
+  // ---- 7 eight: all eight albums get their "1 JUTA" stamp, 8/8 rises, the 3D stamp slams "sejuta semua" ----
+  for (let i = 0; i < 8; i++) {
+    const c = i % 4, r = Math.floor(i / 4), ts = wt('Dari') + (wt('kedelapan', 2) - wt('Dari')) * i / 7;
+    const al = popDef(7, 190, 190, () => albumD(95, 95, 170, S[7] - .4, ALBC[i], i + 1), { x: 165 + c * 250, y: 640 + r * 260, t0: S[7] + .05, ang: 78, layers: 4 });
+    popDef(7, 170, 64, () => { FILL(o(rrect(4, 4, 162, 56, 10)), ts - .12); miniStamp(85, 32, ts - .1); }, { parent: al, x: 95, y: 178, z: 14, spring: true, t0: ts, dur: .35 });
+  }
+  popDef(7, 440, 200, () => { sbox(10, 10, 420, 180, wt('kedelapan', 2) - .2, STICKY, .1); pin('8 / 8', 220, 140, 120, { f: 'KB', align: 'center', col: RED }, wt('kedelapan', 2) - .1, .2); }, { x: 540, y: 1130, t0: wt('kedelapan', 2) + .05, spring: true, dur: .5, ang: 76, layers: 5 });
+  guyPop(7, 150, 1500, .4, S[7] + .05, (x, y) => trainee(x, y, .4, S[7] - .2, 1, { arms: 'up', mouth: 'o' }), { bounce: wt('semua') });
+  guyPop(7, 930, 1500, .4, S[7] + .05, (x, y) => trainee(x, y, .4, S[7] - .2, 3, { arms: 'up', mouth: 'smile' }), { bounce: wt('semua') + .1 });
+  // ---- 8 reveal: the name on a cardboard ribbon ----
+  popDef(8, 1000, 320, () => { rib(500, 130, 560, 190, 'EXO', 140, wt('Ekso') - .06, { fill: STICKY, d: .2, td: .3 }); }, { x: 540, y: 720, t0: wt('Ekso'), ang: 74, layers: 6, ov: 2.2, dur: .5 });
+  popDef(8, 160, 150, () => heartD(80, 70, 3, wt('Ekso') + .05, REDM), { x: 130, y: 760, t0: wt('Ekso') + .2, spring: true, ang: 80, layers: 3 });
+  popDef(8, 150, 140, () => heartD(75, 65, 2.8, wt('Ekso') + .1, PINK), { x: 950, y: 760, t0: wt('Ekso') + .3, spring: true, ang: 80, layers: 3 });
+  for (let i = 0; i < 6; i++) guyPop(8, 165 + i * 150, 1500, .36, S[8] + .1, (gx, gy) => trainee(gx, gy, .36, S[8] - .1, i, { arms: 'up', mouth: 'smile' }), { bounce: wt('Ekso') + .2 + i * .06 });
+  // ---- 9 request ----
+  popDef(9, 900, 420, () => { sbox(10, 10, 880, 400, S[9] - .1, STICKY, .14); pin('REQUEST DARI KALIAN', 450, 110, 66, { f: 'KB', align: 'center' }, S[9] + .1, .3);
+    sbox(50, 170, 800, 210, wt('request') - .1, '#ffffff', .12); shapeD(ell(120, 240, 40, 40), LILAC, wt('request'), .05, 12); mrk(rrect(180, 210, 150, 20, 8), { col: GREYM, w: 12, edge: false }, wt('request') + .05, .04);
+    pin('"Exo dong bang"', 470, 330, 56, { f: 'KB', align: 'center' }, wt('request') + .1, .3); heartD(790, 250, 1.4, wt('kalian'), REDM); },
+    { x: 540, y: 760, t0: S[9] + .05, ang: 72, layers: 5 });
+  popDef(9, 800, 300, () => { bubbleD(400, 130, 740, 230, wt('Mau') - .1, MINT); pin('idol kamu juga?', 400, 150, 66, { f: 'KB', align: 'center' }, wt('idol'), .3); }, { x: 600, y: 1150, t0: wt('Mau') - .05, ang: 74, layers: 4 });
+  popDef(9, 330, 330, () => burstTxt('dibikinin!', 165, 165, 150, 34, wt('dibikinin') - .05, PINK), { x: 860, y: 1440, t0: wt('dibikinin'), spring: true, dur: .45, ang: 80 });
+  guyPop(9, 220, 1500, .46, wt('Mau') - .15, (x, y) => doodleGuy(x, y, .46, wt('Mau') - .3, .25, { top: 'hoodie', col: SKY, hair: INKM(.8), arms: 'point', mouth: 'o' }), { bounce: wt('dibikinin') });
+  // ---- 10 follow ----
+  popDef(10, 640, 200, () => { shapeD(rrect(10, 10, 620, 180, 90), PINK, S[10] - .1, .12); pin('FOLLOW +', 320, 130, 92, { f: 'KB', align: 'center' }, S[10] + .05, .2); },
+    { x: 540, y: 560, t0: S[10] + .05, ang: 74, layers: 6, pulse: wt('Follow') + .35, ov: 2.4 });
+  popDef(10, 900, 250, () => { sbox(10, 10, 880, 230, wt('tulis') - .2, '#ffffff', .12); pin('tulis di komen:', 50, 74, 50, { f: 'PH', align: 'left', col: INK2 }, wt('tulis') - .1, .3); ink(rrect(40, 100, 820, 110, 18), { closed: true, w: 2.6 }, wt('tulis'), .1); cursorBlink(70, 155, 70, wt('tulis')); pin('nama idol kamu...', 95, 175, 56, { f: 'PH', align: 'left', col: INK2 }, wt('namanya'), .3); },
+    { x: 540, y: 900, t0: wt('tulis') - .1, ang: 72, layers: 4 });
+  popDef(10, 760, 180, () => { sbox(10, 10, 740, 160, wt('paling') - .2, MINT, .14); pin('TERBANYAK = DULUAN', 380, 110, 58, { f: 'KB', align: 'center' }, wt('paling') - .05, .2); },
+    { x: 540, y: 1190, t0: wt('paling') - .1, ang: 74, layers: 4 });
+  popDef(10, 320, 330, () => { trophyD(160, 230, 1.5, wt('duluan') - .2); spk(160, 220, 120, 160, [-2.6, -1.6, -.5], wt('duluan') + .05); }, { x: 880, y: 1520, t0: wt('duluan') - .1, spring: true, dur: .55, ang: 80 });
+  guyPop(10, 190, 1520, .46, S[10] + .1, (x, y) => doodleGuy(x, y, .46, S[10] - .05, .3, { top: 'hoodie', col: SKY, hair: INKM(.8), arms: 'up', mouth: 'smile' }), { bounce: wt('Follow') + .2 });
+  popDef(10, 110, 100, () => heartD(55, 50, 2.4, wt('komen') - .1, REDM), { x: 560, y: 1460, t0: wt('komen'), spring: true, ang: 80, layers: 3 });
+  popDef(10, 90, 80, () => heartD(45, 40, 1.8, wt('komen'), PINK), { x: 680, y: 1500, t0: wt('komen') + .1, spring: true, ang: 80, layers: 3 });
+  // fold each page's pops flat once the camera has left that page
+  for (const d of PD) if (!d.parent && d.k < SC.length - 1 && d.fold == null) d.fold = SC[d.k + 1].t + .8;
+}
+
+function OXY(f) { f(); }
+let GRAIN = null;
+function makeGrain() { GRAIN = document.createElement('canvas'); GRAIN.width = 512; GRAIN.height = 512; const g = GRAIN.getContext('2d'); SEED = 9; for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(90,80,60,${rr(0.015, 0.05)})`; g.fillRect(rr(0, 512), rr(0, 512), rr(0.8, 2.6), rr(0.8, 2.6)); } }
+function subtitles(t) {
+  const L = window.CUES.find(c => t >= c.t0 && t < c.t1); if (!L) return;
+  const a = clamp(Math.min((t - L.t0) / 0.1, (L.t1 - t) / 0.1)), rise = (1 - eo(clamp((t - L.t0) / 0.2))) * 8;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
+  let fs = 56; ctx.font = `${fs}px KB`; let tw = ctx.measureText(L.text).width; if (tw > 900) { fs = Math.floor(fs * 900 / tw); ctx.font = `${fs}px KB`; tw = ctx.measureText(L.text).width; }
+  const cw = tw + 80, ch = 108, x0 = W / 2 - cw / 2, y0 = 1450 - ch + rise;
+  ctx.fillStyle = 'rgba(60,45,25,0.25)'; ctx.fill(pathOf(rrect(x0 + 6, y0 + 8, cw, ch, 10)));
+  ctx.fillStyle = PAPER; ctx.fill(pathOf(rrect(x0, y0, cw, ch, 10))); ctx.strokeStyle = 'rgba(40,40,50,.5)'; ctx.lineWidth = 2; ctx.stroke(pathOf(rrect(x0, y0, cw, ch, 10)));
+  ctx.save(); ctx.translate(x0 + 30, y0 + 2); ctx.rotate(-0.16); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = LILAC; ctx.fillRect(-36, -12, 72, 24); ctx.restore();
+  ctx.save(); ctx.translate(x0 + cw - 30, y0 + 2); ctx.rotate(0.14); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = MINT; ctx.fillRect(-36, -12, 72, 24); ctx.restore();
+  const x = W / 2 - tw / 2, yb = y0 + ch / 2 + fs * .32;
+  if (L.hi) { const j = L.text.indexOf(L.hi), pre = L.text.slice(0, j), hw = ctx.measureText(L.hi).width, px = x + ctx.measureText(pre).width;
+    ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = PINK; ctx.fillRect(px - 4, yb - fs * .55, hw + 8, fs * .62); ctx.restore(); }
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(L.text, x, yb);
+  ctx.restore();
+}
+const BEAT = 0.5;
+// ================= 3D layer (three.js, all procedural) =================
+const CAMT = SC.map(s => s.t);
+function camAt2(t) {
+  let k = 0; while (k < SC.length - 1 && t >= CAMT[k + 1]) k++;
+  const P = i => ({ x: SC[i].ox + PW / 2, y: SC[i].oy + PH_ / 2 - 40 });
+  const u = k > 0 ? clamp((t - CAMT[k] + .05) / .32) : 1, a = P(Math.max(0, k - 1)), b = P(k), e = eio(u);
+  const settle = .94 + .03 * eo(clamp((t - CAMT[k]) / 3));
+  return { k, x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: u < 1 ? .94 - .32 * Math.sin(Math.PI * u) : settle };
+}
+// camera keys: [t, pitch°, yaw°, distance ×, dx, dy (page px from the 2D target), target height]
+const CK = [[0, 46, 4, 0.72, 0, -10, 60], [1.4, 44, 4, 0.74, 10, 30, 40], [3.6, 40, -4, 0.76, 0, 30, 40]];
+for (let k = 1; k < SC.length; k++) {
+  const a = SC[k].t, b = k < SC.length - 1 ? SC[k + 1].t : window.VODUR + .5, sg = k % 2 ? 1 : -1;
+  CK.push([a - .5, 38, -sg * 5, 0.75, 0, 40, 40], [a, 36, sg * 7, 0.77, 0, 30, 40], [b - .55, 39, -sg * 4, 0.74, 0, 50, 50]);
+}
+CK.sort((p, q) => p[0] - q[0]);
+function camKeys(t) {
+  let i = 0; while (i < CK.length - 1 && t >= CK[i + 1][0]) i++;
+  const A = CK[i], B = CK[Math.min(i + 1, CK.length - 1)];
+  const u = B === A ? 0 : eio(clamp((t - A[0]) / (B[0] - A[0])));
+  return A.map((v, j) => lerp(v, B[j], u));
+}
+const FOV = 30, D2R = Math.PI / 180;
+let R3, S3, C3, LT, PBG, PG = [], VC = {}, BYPG = new Map(), CONF = [], CONES = [];
+function rq(s) { return Math.sin(s * 127.1 + 311.7) * 43758.5453 % 1; }
+function woodTex(THREE) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#b07f52'; g.fillRect(0, 0, 1024, 1024);
+  for (let pl = 0; pl < 4; pl++) {
+    const y0 = pl * 256; g.fillStyle = ['#b98a5b', '#a87647', '#b3834f', '#a97b4d'][pl]; g.fillRect(0, y0, 1024, 256);
+    for (let i = 0; i < 70; i++) {
+      const yy = y0 + 6 + Math.abs(rq(pl * 97 + i)) * 244, a = .04 + Math.abs(rq(i * 7 + pl)) * .09;
+      g.strokeStyle = `rgba(70,40,18,${a})`; g.lineWidth = 1 + Math.abs(rq(i * 3.3 + pl)) * 3; g.beginPath(); g.moveTo(0, yy);
+      for (let x = 0; x <= 1024; x += 32) g.lineTo(x, yy + Math.sin(x / 140 + i + pl) * 5 + Math.sin(x / 37 + i * 2) * 1.5);
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(50,28,10,.55)'; g.fillRect(0, y0, 1024, 3);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 7); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function regionGeo(THREE, w, h, reg, cw = W, ch = H) {
+  const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, (reg[0] + u * reg[2]) / cw, 1 - (reg[1] + (1 - v) * reg[3]) / ch); }
+  return g;
+}
+function makeVC(name, range) { const c = document.createElement('canvas'); c.width = W; c.height = H; const T = new (window.THREE.CanvasTexture)(c); T.colorSpace = window.THREE.SRGBColorSpace; T.generateMipmaps = false; T.minFilter = window.THREE.LinearFilter; VC[name] = { c, g: c.getContext('2d'), T, range, last: null }; }
+// a standee: paper cut-out (texture alpha) with a few darker layers behind it for cardboard thickness; hinged at its bottom edge.
+// v3 shadow rule: only the back cardboard layer casts a shadow, thin pieces (small layers count) cast none.
+function standee(THREE, vc, reg, w, layers = 5, lsp = 1.6) {
+  const h = w * reg[3] / reg[2], grp = new THREE.Group(), geo = regionGeo(THREE, w, h, reg);
+  geo.translate(0, h / 2, 0);
+  for (let l = layers; l >= 0; l--) {
+    const m = new THREE.MeshLambertMaterial({ map: vc.T, alphaTest: .5, side: THREE.DoubleSide, color: l ? 0x8d6a44 : 0xffffff });
+    const me = new THREE.Mesh(geo, m); me.position.z = -l * lsp; me.castShadow = l === layers && layers >= 3; me.receiveShadow = !l; grp.add(me);
+  }
+  const piv = new THREE.Group(); piv.add(grp); piv.userData.h = h; return piv;
+}
+const P3 = (k, x, y, z) => [SC[k].ox + 540 + (x - 540) * PS, -(SC[k].oy + 80 + (y - 80) * PS), z];
+function build3D() {
+  const THREE = window.THREE;
+  const GC = document.createElement('canvas'); GC.width = W; GC.height = H; window.GC3 = GC;
+  R3 = new THREE.WebGLRenderer({ canvas: GC, antialias: true, preserveDrawingBuffer: true });
+  R3.setSize(W, H, false); R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.VSMShadowMap; R3.outputColorSpace = THREE.SRGBColorSpace;   // v3: VSM = wide gaussian-soft shadows
+  S3 = new THREE.Scene(); S3.background = new THREE.Color(0x3b2a1c);
+  C3 = new THREE.PerspectiveCamera(FOV, W / H, 20, 30000);
+  S3.add(new THREE.HemisphereLight(0xfff4e6, 0x8a6a4a, 3.1)); S3.add(new THREE.AmbientLight(0xfff2e0, .55));   // v3: more fill
+  LT = new THREE.DirectionalLight(0xffe2b8, 2.2); LT.castShadow = true; LT.shadow.mapSize.set(1024, 1024);
+  Object.assign(LT.shadow.camera, { left: -1100, right: 1100, top: 1100, bottom: -1100, near: 50, far: 6000 }); LT.shadow.bias = -0.0004; LT.shadow.normalBias = 1.5; LT.shadow.radius = 14; LT.shadow.blurSamples = 16;
+  S3.add(LT); S3.add(LT.target);
+  const desk = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), new THREE.MeshLambertMaterial({ map: woodTex(THREE) }));
+  desk.position.set(1800, -4200, 0); desk.receiveShadow = true; S3.add(desk);
+  PBG = document.createElement('canvas'); PBG.width = W; PBG.height = H; const pg = PBG.getContext('2d');
+  pg.fillStyle = PAPER; pg.fillRect(0, 0, W, H); pg.fillStyle = pg.createPattern(GRAIN, 'repeat'); pg.fillRect(0, 0, W, H);
+  pg.fillStyle = DOT; for (let y = 13; y < H; y += 26) for (let x = 13; x < W; x += 26) { pg.beginPath(); pg.arc(x, y, 1.3, 0, TAU); pg.fill(); }
+  SC.forEach((sc, k) => {
+    const c = document.createElement('canvas'); c.width = PW; c.height = PH_;
+    const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; T.generateMipmaps = false; T.minFilter = THREE.LinearFilter; T.anisotropy = 4;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH_), new THREE.MeshBasicMaterial({ map: T }));
+    m.position.set(sc.ox + PW / 2, -(sc.oy + PH_ / 2), 1.2); S3.add(m);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH_), new THREE.MeshBasicMaterial({ color: 0x2a1a0c, transparent: true, opacity: .2, depthWrite: false }));
+    sh.position.set(sc.ox + PW / 2 + 12, -(sc.oy + PH_ / 2) - 16, .5); S3.add(sh);
+    PG.push({ c, g: c.getContext('2d'), T, sc, k });
+  });
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), new THREE.ShadowMaterial({ opacity: .18 }));
+  catcher.position.set(1800, -4200, 2.2); catcher.receiveShadow = true; S3.add(catcher);
+  // desk clutter between the pages (cheap primitives)
+  const lam = c => new THREE.MeshLambertMaterial({ color: c });
+  const add = (g, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const me = new THREE.Mesh(g, m); me.position.set(x, y, z); me.rotation.set(rx, ry, rz); me.castShadow = true; me.receiveShadow = true; S3.add(me); return me; };
+  const mug = add(new THREE.CylinderGeometry(120, 110, 260, 40, 1, true), lam(0xf26b8a), -300, -420, 130, Math.PI / 2);
+  mug.material.side = THREE.DoubleSide; add(new THREE.CircleGeometry(112, 40), lam(0x3a2414), -300, -420, 235);
+  add(new THREE.TorusGeometry(70, 20, 12, 30), lam(0xf26b8a), -420, -420, 140, Math.PI / 2, Math.PI / 2, 0);
+  add(new THREE.CylinderGeometry(14, 14, 620, 6), lam(0xffc83a), -230, -1300, 16, 0, 0, .35);
+  add(new THREE.ConeGeometry(14, 60, 6), lam(0xe8c9a0), -230 - Math.sin(.35) * 340, -1300 + Math.cos(.35) * 340, 16, 0, 0, .35);
+  add(new THREE.TorusGeometry(58, 24, 12, 36), lam(0x7fd3c8), 1165, -600, 24);
+  add(new THREE.BoxGeometry(110, 60, 40), lam(0xff8fb1), -220, -1800, 20, 0, 0, -.3);
+  add(new THREE.TorusGeometry(58, 24, 12, 36), lam(0xc8a8f0), 2495, -2600, 24);
+  add(new THREE.CylinderGeometry(14, 14, 620, 6), lam(0x5aa9e6), 3950, -2500, 16, 0, 0, -.2);
+  add(new THREE.BoxGeometry(110, 60, 40), lam(0xffd23c), 1230, -4700, 20, 0, 0, .4);
+  add(new THREE.TorusGeometry(58, 24, 12, 36), lam(0xff8fb1), 2560, -5300, 24);
+  add(new THREE.CylinderGeometry(14, 14, 620, 6), lam(0xa878f0), -200, -6900, 16, 0, 0, .3);
+  // pops
+  for (let k = 0; k < SC.length; k++) makeVC('V' + k, [k ? SC[k].t - .6 : -2, (k < SC.length - 1 ? SC[k + 1].t : window.VODUR + 1) + .6]);
+  for (const d of PD) {
+    const s = standee(THREE, VC[d.vc], d.reg, d.reg[2] * PS * (d.sc || 1), d.layers, d.lsp);
+    if (d.parent) { const P = d.parent; s.position.set((d.x - P.reg[2] / 2) * PS, (P.reg[3] - d.y) * PS, d.z); P.s.children[0].add(s); }
+    else { s.position.set(SC[d.k].ox + 540 + (d.x - 540) * PS, -(SC[d.k].oy + 80 + (d.y - 80) * PS), d.z); S3.add(s); }
+    s.visible = false; d.s = s; d.base = s.position.clone();
+  }
+  // spotlight beams: additive cones, no shadows
+  for (const sp of SPOT) {
+    const a = new THREE.Vector3(...P3(sp.k, ...sp.from)), b = new THREE.Vector3(...P3(sp.k, ...sp.to)), L = a.distanceTo(b);
+    const g = new THREE.ConeGeometry(150, L, 32, 1, true); g.translate(0, -L / 2, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    m.position.copy(a); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), b.clone().sub(a).normalize()); m.visible = false; S3.add(m); CONES.push({ m, ...sp });
+  }
+  // rubber stamps (page 1: "12 tahun nihil", page 7: "sejuta semua"), each with its own paper bits + dust puffs
+  const bg = new THREE.BoxGeometry(400, 110, 48); bg.translate(0, 0, 24);
+  const wood = lam(0xa8733f), redm = lam(0xc8262a), knm = lam(0xd62a2a);
+  const bitG = new THREE.PlaneGeometry(22, 16), puffG = new THREE.CircleGeometry(38, 20);
+  for (const sd of STAMPS) {
+    const P = SC[sd.k], G = new THREE.Group();
+    const blk = new THREE.Mesh(bg, [wood, wood, wood, wood, wood, redm]); blk.castShadow = true; G.add(blk);
+    const hd = new THREE.Mesh(new THREE.CylinderGeometry(30, 38, 150, 20), wood); hd.rotation.x = Math.PI / 2; hd.position.z = 48 + 75; hd.castShadow = true; G.add(hd);
+    const kn = new THREE.Mesh(new THREE.SphereGeometry(58, 24, 16), knm); kn.position.z = 48 + 150 + 30; kn.castShadow = true; G.add(kn);
+    G.position.set(P.ox + 540 + (sd.x - 540) * PS, -(P.oy + 80 + (sd.y - 80) * PS), 3); G.rotation.z = sd.rot; G.visible = false; S3.add(G);
+    sd.G = G; sd.puff = []; sd.dust = [];
+    for (let i = 0; i < 20; i++) { const m = new THREE.Mesh(bitG, new THREE.MeshLambertMaterial({ color: [0xfbfaf6, 0xf3ecd8, 0xffe8a0][i % 3], side: THREE.DoubleSide })); m.castShadow = false; m.visible = false; S3.add(m); sd.puff.push({ m, i }); }
+    for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: 0xfffaf0, transparent: true, opacity: .6, depthWrite: false })); m.visible = false; S3.add(m); sd.dust.push({ m, i }); }
+  }
+  // confetti (page 7), never casts shadows
+  const cfG = new THREE.PlaneGeometry(18, 28), cfM = [0xff5a9e, 0x46b0f0, 0x55d6a0, 0xffd23c, 0xa878f0, 0xff8a2a].map(c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }));
+  for (let i = 0; i < 110; i++) { const m = new THREE.Mesh(cfG, cfM[i % 6]); m.castShadow = false; m.visible = false; S3.add(m); CONF.push({ m, i }); }
+  C3.up.set(0, 1, 0);
+}
+function drawEls(list, t, tq) {
+  for (const e of list) {
+    if (t < e.t0) continue;
+    SEED = e.seed; const g = e.grp;
+    if (g && tq > g.t0) {
+      const tt = Math.min(tq, g.stop), bt = tt - g.t0, ph = (bt % BEAT) / BEAT, beat = Math.floor(bt / BEAT), hop = tq >= g.stop ? 0 : Math.sin(Math.PI * ph) * 22 * (g.k || 1), fl = beat % 2 ? -1 : 1;
+      ctx.save(); ctx.translate(g.cx, g.cy - hop); ctx.scale(fl, 1); ctx.translate(-g.cx, -g.cy); e.draw(clamp((t - e.t0) / e.d)); ctx.restore();
+    } else e.draw(clamp((t - e.t0) / e.d));
+  }
+}
+function paintPage(P, t, tq) {
+  NOW = t; ctx = P.g; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(PBG, 0, 0); ctx.setTransform(1, 0, 0, 1, -P.sc.ox, -P.sc.oy);
+  drawEls(BYPG.get(P.k) || [], t, tq); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = MAIN; P.T.needsUpdate = true;
+}
+function paintVC(name, t, f) {   // side canvases: content is a function of the clamped time only (deterministic across workers)
+  const V = VC[name], [a, b] = V.range, inside = t >= a && t <= b, tc = clamp(t, a, b), boil = inside ? Math.floor(f / 2) % 3 : 0;
+  const key = tc + '|' + boil; if (V.last === key) return; V.last = key;
+  const sb = BOIL; BOIL = boil; NOW = tc; ctx = V.g; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  drawEls(BYPG.get(name) || [], tc, Math.floor(tc * 12) / 12); ctx = MAIN; BOIL = sb; V.T.needsUpdate = true;
+}
+const eob = (u, s = 1.9) => { u = clamp(u); const c = s + 1; return 1 + c * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2); };
+const rq2 = s => { const v = Math.sin(s * 91.37 + 17.3) * 24634.6345; return v - Math.floor(v); };
+function animPops(t) {
+  for (const d of PD) {
+    const s = d.s, tDraw = d.tDraw != null ? d.tDraw : d.t0 - .08;
+    if (t < tDraw) { s.visible = false; continue; }
+    const u = clamp((t - d.t0) / d.dur), fd = d.fold ? 1 - eio(clamp((t - d.fold) / .4)) : 1, A = d.ang * D2R;
+    if (d.hide && fd <= 0) { s.visible = false; continue; }
+    const wob = u >= 1 && fd > .99 ? Math.sin((t - d.t0) * 7.3 + d.x) * .035 * Math.exp(-(t - d.t0 - d.dur) * 2.2) : 0;
+    let rx, sc = 1;
+    if (d.spring) { s.visible = u > 0; sc = Math.max(.001, eob(u, 2.8)); rx = d.parent ? 0 : A * fd; }
+    else { s.visible = true; rx = eob(u, d.ov) * A * fd; }
+    if (d.pulse && t > d.pulse) sc *= 1 + .06 * Math.sin((t - d.pulse) * TAU * 1.5);
+    s.rotation.set(rx + wob, 0, 0); s.scale.setScalar(sc);
+    let z = d.base.z, rz = 0;
+    if (d.bounce && t >= d.bounce && fd > .99) { const ph = ((t - d.bounce) % BEAT) / BEAT, n = Math.floor((t - d.bounce) / BEAT); z += Math.sin(Math.PI * ph) * 20; rz = (n % 2 ? 1 : -1) * Math.sin(Math.PI * ph) * .08; }
+    s.position.z = z; s.rotation.z = rz;
+  }
+  for (const C of CONES) {
+    const nx = SC[C.k + 1].t + .6, op = .2 * clamp((t - C.t0) / .3) * (1 - clamp((t - nx) / .3)) * (1 + .12 * Math.sin(t * 7 + C.t0));
+    C.m.visible = op > .005; C.m.material.opacity = op * (C.op || 1);
+  }
+  // stamps: drop, slam on their word, lift off
+  for (const sd of STAMPS) {
+  const ts = t - sd.t;
+  sd.G.visible = ts > -.42 && ts < .9;
+  if (sd.G.visible) {
+    let z = 3, sq = 1;
+    if (ts < 0) { const u = clamp((ts + .42) / .42); z = 3 + 950 * (1 - u * u); }
+    else if (ts < .32) sq = 1 - .22 * Math.exp(-ts * 16) * Math.cos(ts * 30);
+    else { const u = clamp((ts - .32) / .5); z = 3 + 1100 * eio(u); }
+    sd.G.position.z = z; sd.G.scale.set(1, 1, sq);
+  }
+  const C = sd.G.position;
+  for (const P of sd.puff) {
+    const i = P.i, m = P.m, tau = ts; m.visible = tau > 0 && tau < 1.1; if (!m.visible) continue;
+    const a = i / 20 * TAU + rq2(i) * .3, v = 320 + rq2(i * 3.7) * 260, vz = 380 + rq2(i * 5.1) * 340, k = (1 - Math.exp(-4 * tau)) / 4;
+    const ex = Math.cos(a), ey = Math.sin(a);
+    m.position.set(C.x + ex * (290 + v * k), C.y + ey * (80 + v * .6 * k), Math.max(4, 6 + vz * tau - 1100 * tau * tau));
+    m.rotation.set(tau * (6 + rq2(i * 7) * 8), tau * (5 + rq2(i * 9) * 6), a + tau * 4);
+    m.scale.setScalar(Math.max(.001, 1 - clamp((tau - .6) / .5)));
+  }
+  for (const P of sd.dust) {
+    const i = P.i, m = P.m, tau = ts; m.visible = tau > 0 && tau < .7; if (!m.visible) continue;
+    const a = i / 10 * TAU, r = 1 - Math.exp(-5 * tau);
+    m.position.set(C.x + Math.cos(a) * (280 + 120 * r), C.y + Math.sin(a) * (70 + 80 * r), 8 + 30 * r); m.scale.setScalar(1 + 2.5 * r); m.material.opacity = .65 * (1 - tau / .7);
+  }
+  }
+  // confetti over the reveal page: two side columns from high up, the middle only gets low bits below the ribbons
+  const P7 = SC[8], tC = wt('Ekso') + .05;
+  for (const P of CONF) {
+    const i = P.i, m = P.m, dl = rq2(i * 2.2) * .5, tau = t - tC - dl; m.visible = tau > 0 && t < SC[9].t + .6; if (!m.visible) continue;
+    const side = i % 3 !== 2, sx = rq2(i * 3.1), z0 = side ? 380 + rq2(i * 1.3) * 520 : 90 + rq2(i * 1.3) * 160, v = 520 + rq2(i * 9.1) * 260, fl = 3.6 + (i % 20) * .05, tl = (z0 - fl) / v, te = Math.min(tau, tl), land = clamp((tl - tau) / .18);
+    const x0 = P7.ox + (side ? (sx < .5 ? 50 + sx * 2 * 150 : 880 + (sx - .5) * 2 * 150) : 200 + sx * 680), y0 = -(P7.oy + (side ? 120 + rq2(i * 5.7) * 1150 : 1000 + rq2(i * 5.7) * 360));
+    m.position.set(x0 + Math.sin(te * 5 + i) * 36, y0 + Math.cos(te * 4 + i * 1.7) * 20, Math.max(fl, z0 - v * tau));
+    m.rotation.set(te * (5 + rq2(i * 4) * 7) * land, te * (4 + rq2(i * 6) * 6) * land, i + te * 3);
+  }
+}
+function render3D(t) {
+  const THREE = window.THREE, f = Math.round(t * FPS), tq = Math.floor(t * 12) / 12;
+  const c = camAt2(t), [, pit, yaw, dm, dx, dy, tz] = camKeys(t);
+  const tx = c.x + dx, ty = c.y + dy, d = dm * (H / c.z / 2) / Math.tan(FOV / 2 * D2R), p = pit * D2R, y = yaw * D2R;
+  C3.position.set(tx + d * Math.sin(p) * Math.sin(y), -ty - d * Math.sin(p) * Math.cos(y), tz + d * Math.cos(p));
+  C3.up.set(-Math.cos(p) * Math.sin(y), Math.cos(p) * Math.cos(y), Math.sin(p)); C3.lookAt(tx, -ty, tz); C3.updateMatrixWorld();
+  LT.target.position.set(tx, -ty, 0); LT.position.set(tx - 800, -ty - 1100, 2000); LT.target.updateMatrixWorld();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 1]]) {
+    const v = new THREE.Vector3(a, b, .5).unproject(C3).sub(C3.position).normalize();
+    const s = v.z < -1e-3 ? Math.min(-C3.position.z / v.z, 12000) : 12000, X = C3.position.x + v.x * s, Y = -(C3.position.y + v.y * s);
+    x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y);
+  }
+  for (const P of PG) if (P.sc.ox < x1 + 50 && P.sc.ox + PW > x0 - 50 && P.sc.oy < y1 + 50 && P.sc.oy + PH_ > y0 - 50) paintPage(P, t, tq);
+  for (let k = Math.max(0, c.k - 1); k <= Math.min(SC.length - 1, c.k + 1); k++) paintVC('V' + k, t, f);
+  animPops(t);
+  R3.render(S3, C3);
+}
+function vignette() {
+  ctx = MAIN; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  const gr = ctx.createRadialGradient(W * .45, H * .42, H * .3, W * .5, H * .46, H * .9);   // v3: lighter, so the caption band isn't muddy
+  gr.addColorStop(0, 'rgba(255,200,120,0)'); gr.addColorStop(1, 'rgba(90,50,20,.16)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+}
+window.DUR = window.VODUR;
+function hopSpeed(t) { let m = 0; for (let k = 1; k < SC.length; k++) { const a = CAMT[k] - .05; if (t > a - .04 && t < a + .36) m = 1; } return m; }
+window.render = function (t) {
+  const f = Math.round(t * FPS); BOIL = Math.floor(f / 2) % 3;
+  ctx = MAIN; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  const N = hopSpeed(t) ? 5 : 1;
+  for (let i = 0; i < N; i++) {
+    const ts = t - (N > 1 ? (i / (N - 1) - .5) * .7 / FPS : 0);
+    render3D(ts); ctx = MAIN; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1 / (i + 1); ctx.drawImage(window.GC3, 0, 0);
+  }
+  ctx.globalAlpha = 1; vignette();
+  subtitles(t);
+};
+window.TEXTS = t => [];
+(async () => {
+  document.documentElement.style.background = document.body.style.background = PAPER;
+  GLY = await (await fetch('glyphs.json')).json();
+  await Promise.all(['KB', 'PH'].map(f => document.fonts.load(`40px ${f}`, 'Ag')));
+  makeGrain(); buildPage(); buildPops();
+  for (const e of EL) { if (!BYPG.has(e.pg)) BYPG.set(e.pg, []); BYPG.get(e.pg).push(e); }
+  await (window.THREE ? 0 : new Promise(r => addEventListener('three', r, { once: true }))); build3D();
+  window.EV = EL.filter(e => e.kind !== 'fill' && e.t0 > .01).map(e => ({ t: +e.t0.toFixed(4), type: e.kind, d: +e.d.toFixed(4) }));
+  SC.forEach((s, i) => { if (i) window.EV.push({ t: s.t - .1, type: 'whoosh' }); });
+  const q = new URLSearchParams(location.search).get('t'); window.render(q ? +q : 0);
+  window.READY = true;
+})();
+</script>
+</body></html>
