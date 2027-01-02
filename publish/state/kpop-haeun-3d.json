@@ -1,0 +1,28 @@
+{
+ "done": {
+  "instagram": {
+   "id": "6b388389386e1e94899f12a4",
+   "at": "2027-01-05T19:30:00+07:00"
+  },
+  "tiktok": {
+   "id": "6b388392d6405599a2782306",
+   "at": "2027-01-05T19:30:00+07:00"
+  },
+  "youtube": {
+   "id": "6b38839a4e33de114657634e",
+   "at": "2027-01-05T19:30:00+07:00"
+  }
+ },
+ "video": {
+  "id": "6b38837f4e33de114657584c",
+  "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/9340d0a1-d873-4885-bdf1-3ab8913250e0.mp4",
+  "size": 38636558
+ },
+ "videoMtime": 1798862883717.79,
+ "cover": {
+  "id": "6b3883884e33de1146575be4",
+  "url": "https://storage.repliz.com/uploads/6adac9c2732a0303c76335ab/e9832e37-481e-49ed-b6eb-2daf34716bfa.jpg",
+  "size": 234726
+ },
+ "coverMtime": 1798862725213.7844
+}
