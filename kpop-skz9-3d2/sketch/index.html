@@ -593,7 +593,7 @@ const BUILD = {
     pin('berturut-turut', 800, 580, 50, { f: 'PH', align: 'center', col: INK2 }, wt('berturut') - .05, .3);
     inkArrow(o([[480, 1010], [580, 1050]]), { w: 4, head: 18, col: RED }, wt('tapi'), .2);
     pin('Amerika', 760, 1370, 50, { f: 'KB', align: 'center', col: RED }, wt('Amerika') - .05, .2);
-    ink([[0, 1640], [1080, 1640]], { w: 3.6 }, T, .1);
+    ink([[0, 1500], [1080, 1500]], { w: 3.6 }, T, .1);
   },
   chart(T) {
     pin('pertama kali masuk', 730, 380, 50, { f: 'PH', align: 'center', col: INK2 }, wt('pertama') - .05, .3);
@@ -642,9 +642,9 @@ function popDef(k, w, h, draw, opt) {
   CURPG = vc; OX = reg[0]; OY = reg[1]; K = 1; draw(); CURPG = -1; OX = 0; OY = 0;
   const d = { k, vc, reg, ang: 76, dur: .42, ov: 1.8, layers: 4, lsp: 1.7, z: 3, ...opt }; PD.push(d); return d;
 }
-function boyPops(k, y, t0, tb, s = .3, opt = {}) {
+function boyPops(k, y, t0, tb, s = .27, opt = {}) {
   for (let i = 0; i < 8; i++) {
-    const x = 130 + i * 117, rw = Math.round(560 * s), rh = Math.round(720 * s);
+    const x = 540 + (i - 3.5) * 100, rw = Math.round(560 * s), rh = Math.round(720 * s);
     popDef(k, rw, rh, () => doodleGuy(rw / 2, rh - 4, s, t0 + i * .04, .28, { top: 'hoodie', hair: TR[i % 5][0], col: SKZC[i], mouth: 'smile', arms: 'up', ...opt }),
       { x, y: y + 2, t0: t0 + .05 + i * .05, bounce: tb + i * .07, layers: 3, ang: 80 });
   }
@@ -653,7 +653,7 @@ function buildPops() {
   const S = SC.map(s => s.t);
   // ---- 0 hook ----
   popDef(0, 300, 380, () => { doodleGuy(150, 376, .42, wt('tiap') - .15, .25, { top: 'polo', col: SKY, hair: INKM(.8), arms: 'up', mouth: 'o', sweat: true }); pin('nilai 100?!', 150, 64, 44, { f: 'PH', align: 'center', col: INK2 }, wt('seratus'), .2); },
-    { x: 250, y: 1644, t0: wt('tiap') - .1, ang: 80 });
+    { x: 250, y: 1504, t0: wt('tiap') - .1, ang: 80 });
   popDef(0, 264, 264, () => burstTxt('9x!', 132, 132, 120, 76, wt('Sembilan') - .12, PINK), { x: 800, y: 500, t0: wt('Sembilan') - .05, ov: 2.4 });
   popDef(0, 384, 170, () => { sbox(8, 8, 366, 150, wt('Grup') - .15, STICKY, .12); pin('grup ini?', 190, 90, 70, { f: 'KB', align: 'center', col: RED, rot: -.03 }, wt('Grup') - .05, .25); pin('= begitu!', 190, 140, 44, { f: 'PH', align: 'center' }, wt('Begitu') - .05, .2); },
     { x: 800, y: 800, t0: wt('Grup') - .05 });
@@ -686,7 +686,7 @@ function buildPops() {
   }
   popDef(3, 520, 250, () => { sbox(8, 8, 500, 230, wt('Sembilan', 2) - .25, MINT, .12); pin('9 / 9', 258, 168, 130, { f: 'KB', align: 'center', col: RED }, wt('Sembilan', 2) - .1, .35); },
     { x: 540, y: 1120, t0: wt('Sembilan', 2) - .1, ang: 74, layers: 6, ov: 2.0 });
-  boyPops(3, 1640, S[3] + .2, wt('Pertama'), .3, { mouth: 'o' });
+  boyPops(3, 1640, S[3] + .2, wt('Pertama'), .27, { mouth: 'o' });
   // ---- 5 reveal: the 9/9 star sits above the caption band now ----
   popDef(5, 380, 330, () => { starTxt('9/9', 190, 122, 112, 54, wt('Strei') + .1, STICKY); pin('#1 di Billboard 200', 190, 312, 38, { f: 'PH', align: 'center', col: RED }, wt('Strei') + .35, .2); }, { x: 540, y: 1390, t0: wt('Strei') + .2, spring: true, dur: .5, ang: 80 });
   boyPops(5, 1640, S[5] + .1, wt('Strei') + .2);
@@ -695,7 +695,7 @@ function buildPops() {
     { x: 540, y: 570, t0: wt('request') - .2, ang: 70, layers: 5 });
   popDef(6, 520, 180, () => { shapeD(rrect(10, 10, 500, 160, 80), PINK, wt('Follow') - .2, .12); pin('FOLLOW +', 260, 122, 84, { f: 'KB', align: 'center' }, wt('Follow') - .05, .2); },
     { x: 540, y: 950, t0: wt('Follow') - .1, ang: 74, layers: 6, pulse: wt('Follow') + .35, ov: 2.4 });
-  popDef(6, 880, 166, () => { sbox(10, 10, 860, 140, wt('tulis') - .2, null, .12); cursorD(50, 40, 80, wt('tulis')); pin('nama idol kamu...', 75, 100, 56, { f: 'PH', align: 'left', col: INK2 }, wt('namanya'), .3); },
+  popDef(6, 880, 166, () => { sbox(10, 10, 860, 140, wt('tulis') - .2, '#ffffff', .12); cursorD(50, 40, 80, wt('tulis')); pin('nama idol kamu...', 75, 100, 56, { f: 'PH', align: 'left', col: INK2 }, wt('namanya'), .3); },
     { x: 540, y: 1166, t0: wt('tulis') - .1, ang: 72, layers: 4 });
   popDef(6, 744, 174, () => { sbox(10, 10, 720, 150, wt('paling') - .2, MINT, .14); pin('TERBANYAK = DULUAN', 370, 104, 54, { f: 'KB', align: 'center' }, wt('paling') - .05, .2); },
     { x: 444, y: 1394, t0: wt('paling') - .1, ang: 74, layers: 4 });
@@ -764,7 +764,7 @@ function camAt2(t) {
 }
 // camera keys: [t, pitch°, yaw°, distance ×, dx, dy (page px from the 2D target), target height]
 const CK = [
-  [0, 56, -28, 0.62, -200, -330, 0], [1.6, 50, -20, 0.66, -150, -290, 0], [3.6, 42, -8, 0.7, -60, -200, 0], [5.6, 38, 4, 0.76, 0, 0, 20], [9, 35, 8, 0.76, 0, 30, 40],
+  [0, 48, -12, 0.46, -250, -130, 0], [1.6, 48, -16, 0.7, -120, -20, 0], [3.6, 42, -8, 0.74, -60, 10, 0], [5.6, 38, 4, 0.76, 0, 0, 20], [9, 35, 8, 0.76, 0, 30, 40],
   [9.7, 36, -8, 0.76, 0, 30, 40], [12.2, 38, -4, 0.76, 0, 50, 60], [15.2, 40, 1, 0.76, 0, 60, 80], [16.3, 38, 3, 0.77, 0, 50, 60],
   [16.8, 35, -6, 0.76, 0, 30, 40], [20.25, 38, 6, 0.74, 0, 50, 50],
   [20.75, 35, -8, 0.76, 0, 20, 40], [24.6, 38, 0, 0.74, 0, 50, 50], [26.2, 40, 4, 0.74, 0, 90, 40], [28.75, 36, 8, 0.76, 0, 50, 40],
@@ -808,7 +808,7 @@ function standee(THREE, vc, reg, w, layers = 5, lsp = 1.6) {
   geo.translate(0, h / 2, 0);
   for (let l = layers; l >= 0; l--) {
     const m = new THREE.MeshLambertMaterial({ map: vc.T, alphaTest: .5, side: THREE.DoubleSide, color: l ? 0x8d6a44 : 0xffffff });
-    const me = new THREE.Mesh(geo, m); me.position.z = -l * lsp; me.castShadow = true; me.receiveShadow = !l; grp.add(me);
+    const me = new THREE.Mesh(geo, m); me.position.z = -l * lsp; me.castShadow = l === layers; me.receiveShadow = !l; grp.add(me);
   }
   const piv = new THREE.Group(); piv.add(grp); piv.userData.h = h; return piv;
 }
@@ -816,12 +816,12 @@ function build3D() {
   const THREE = window.THREE;
   GC = document.createElement('canvas'); GC.width = W; GC.height = H;
   R3 = new THREE.WebGLRenderer({ canvas: GC, antialias: true, preserveDrawingBuffer: true });
-  R3.setSize(W, H, false); R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFSoftShadowMap; R3.outputColorSpace = THREE.SRGBColorSpace;
+  R3.setSize(W, H, false); R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.VSMShadowMap; R3.outputColorSpace = THREE.SRGBColorSpace;   // v3: VSM = wide gaussian-soft shadows, text strokes blur away instead of ghosting
   S3 = new THREE.Scene(); S3.background = new THREE.Color(0x3b2a1c);
   C3 = new THREE.PerspectiveCamera(FOV, W / H, 20, 30000);
-  S3.add(new THREE.HemisphereLight(0xfff4e6, 0x6b4a2e, 2.6));
-  LT = new THREE.DirectionalLight(0xffe2b8, 2.6); LT.castShadow = true; LT.shadow.mapSize.set(2048, 2048);
-  Object.assign(LT.shadow.camera, { left: -1100, right: 1100, top: 1100, bottom: -1100, near: 50, far: 6000 }); LT.shadow.bias = -0.0008; LT.shadow.normalBias = 1.5; LT.shadow.radius = 4;
+  S3.add(new THREE.HemisphereLight(0xfff4e6, 0x8a6a4a, 3.1)); S3.add(new THREE.AmbientLight(0xfff2e0, .55));   // v3: more fill, shadow sides stay light paper-grey
+  LT = new THREE.DirectionalLight(0xffe2b8, 2.2); LT.castShadow = true; LT.shadow.mapSize.set(1024, 1024);
+  Object.assign(LT.shadow.camera, { left: -1100, right: 1100, top: 1100, bottom: -1100, near: 50, far: 6000 }); LT.shadow.bias = -0.0004; LT.shadow.normalBias = 1.5; LT.shadow.radius = 14; LT.shadow.blurSamples = 16;
   S3.add(LT); S3.add(LT.target);
   // desk
   const desk = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000), new THREE.MeshLambertMaterial({ map: woodTex(THREE) }));
@@ -835,12 +835,12 @@ function build3D() {
     const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; T.generateMipmaps = false; T.minFilter = THREE.LinearFilter; T.anisotropy = 4;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH_), new THREE.MeshBasicMaterial({ map: T }));
     m.position.set(sc.ox + PW / 2, -(sc.oy + PH_ / 2), 1.2); S3.add(m);
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH_), new THREE.MeshBasicMaterial({ color: 0x2a1a0c, transparent: true, opacity: .35, depthWrite: false }));
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH_), new THREE.MeshBasicMaterial({ color: 0x2a1a0c, transparent: true, opacity: .2, depthWrite: false }));
     sh.position.set(sc.ox + PW / 2 + 12, -(sc.oy + PH_ / 2) - 16, .5); S3.add(sh);
     PG.push({ c, g: c.getContext('2d'), T, sc, k });
   });
   // shadows of the 3D props on the (unlit) pages
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000), new THREE.ShadowMaterial({ opacity: .32 }));
+  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000), new THREE.ShadowMaterial({ opacity: .18 }));
   catcher.position.set(1800, -3000, 2.2); catcher.receiveShadow = true; S3.add(catcher);
   // --- desk clutter: mug, pencil, washi roll, eraser (cheap primitives) ---
   const lam = c => new THREE.MeshLambertMaterial({ color: c });
@@ -856,7 +856,7 @@ function build3D() {
   add(new THREE.CylinderGeometry(14, 14, 620, 6), lam(0x5aa9e6), 3950, -2500, 16, 0, 0, -.2);
   // --- hook: nine exam sheets (texture drawn once with the same pen helpers) ---
   makeVC('EX', [0, 0]);
-  const exGeo = regionGeo(THREE, 320 * .74, 400 * .74, [0, 0, 320, 400]);
+  const exGeo = regionGeo(THREE, 320 * 1.02, 400 * 1.02, [0, 0, 320, 400]);   // v3: bigger sheets
   for (let i = 0; i < SHEETN; i++) {
     const m = new THREE.Mesh(exGeo, new THREE.MeshLambertMaterial({ map: VC.EX.T, alphaTest: .4, side: THREE.DoubleSide }));
     m.castShadow = true; m.receiveShadow = true; const g = new THREE.Group(); g.add(m); S3.add(g); SHEETS.push(g);
@@ -902,7 +902,7 @@ function build3D() {
   for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: 0xfffaf0, transparent: true, opacity: .6, depthWrite: false })); m.visible = false; S3.add(m); DUST.push({ m, i }); }
   // ---- confetti (page 5) ----
   const cfG = new THREE.PlaneGeometry(18, 28), cfM = [0xff5a9e, 0x46b0f0, 0x55d6a0, 0xffd23c, 0xa878f0, 0xff8a2a].map(c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }));
-  for (let i = 0; i < 110; i++) { const m = new THREE.Mesh(cfG, cfM[i % 6]); m.castShadow = i % 2 === 0; m.visible = false; S3.add(m); CONF.push({ m, i }); }
+  for (let i = 0; i < 110; i++) { const m = new THREE.Mesh(cfG, cfM[i % 6]); m.castShadow = false; m.visible = false; S3.add(m); CONF.push({ m, i }); }
   C3.up.set(0, 1, 0);
 }
 // the content of the 3D props, drawn with the same pen/marker helpers on side canvases (K = 1, page origin 0)
@@ -955,9 +955,9 @@ function animProps(t) {
   // exam sheets: drop one by one onto the stack (same beats as the 2D version), then the stack topples on "tapi"
   const tTop = wt('tapi') - .05;
   for (let i = 0; i < SHEETN; i++) {
-    const g = SHEETS[i], ti = i < 3 ? -1 : lerp(wt('Sembilan') - .1, wt('berturut') + .45, (i - 3) / 5);
-    const sx = 540 + (250 + i * 12 - 540) * .74, sy = 80 + (760 - i * 14 - 80) * .74, sr = -((i % 2 ? .05 : -.05) * (1 + i * .1));
-    const fx = 540 + (100 + i * 40 - 540) * .74, fy = 80 + (690 + i * 42 - 80) * .74, fr = -(-.55 + i * .13 + (i % 2 ? .12 : -.08));
+    const g = SHEETS[i], ti = i < 4 ? -1 : lerp(wt('Sembilan') - .1, wt('berturut') + .45, (i - 4) / 4);
+    const sx = 540 + (250 + i * 12 - 540) * .74, sy = 80 + (760 - i * 14 - 80) * .74, sr = -((i % 2 ? .07 : -.07) * (1 + i * .12));
+    const fx = 540 + (60 + i * 40 - 540) * .74, fy = 80 + (690 + i * 42 - 80) * .74, fr = -(-.55 + i * .13 + (i % 2 ? .12 : -.08));
     if (t < ti - .3) { g.visible = false; continue; }
     g.visible = true;
     const u = clamp((t - ti + .3) / .3), fall = 1 - u * u, zs = 3.5 + i * 3.2;
@@ -1036,8 +1036,9 @@ function animPops(t) {
   const P5 = SC[5], tC = wt('Strei') + .02;
   for (const P of CONF) {
     const i = P.i, m = P.m, dl = rq2(i * 2.2) * .5, tau = t - tC - dl; m.visible = tau > 0; if (!m.visible) continue;
-    const z0 = 380 + rq2(i * 1.3) * 520, v = 520 + rq2(i * 9.1) * 260, fl = 3.6 + (i % 20) * .05, tl = (z0 - fl) / v, te = Math.min(tau, tl), land = clamp((tl - tau) / .18);
-    const x0 = P5.ox + 60 + rq2(i * 3.1) * 960, y0 = -(P5.oy + 120 + rq2(i * 5.7) * 1150);
+    // v3: keep the confetti off the name — two side columns rain from high up, the middle only gets low bits below the ribbon
+    const side = i % 3 !== 2, sx = rq2(i * 3.1), z0 = side ? 380 + rq2(i * 1.3) * 520 : 90 + rq2(i * 1.3) * 160, v = 520 + rq2(i * 9.1) * 260, fl = 3.6 + (i % 20) * .05, tl = (z0 - fl) / v, te = Math.min(tau, tl), land = clamp((tl - tau) / .18);
+    const x0 = P5.ox + (side ? (sx < .5 ? 50 + sx * 2 * 150 : 880 + (sx - .5) * 2 * 150) : 200 + sx * 680), y0 = -(P5.oy + (side ? 120 + rq2(i * 5.7) * 1150 : 980 + rq2(i * 5.7) * 380));
     m.position.set(x0 + Math.sin(te * 5 + i) * 36, y0 + Math.cos(te * 4 + i * 1.7) * 20, Math.max(fl, z0 - v * tau));
     m.rotation.set(te * (5 + rq2(i * 4) * 7) * land, te * (4 + rq2(i * 6) * 6) * land, i + te * 3);
   }
@@ -1065,8 +1066,8 @@ function render3D(t) {
 }
 function vignette() {
   ctx = MAIN; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  const gr = ctx.createRadialGradient(W * .42, H * .38, H * .25, W * .5, H * .5, H * .78);
-  gr.addColorStop(0, 'rgba(255,200,120,0)'); gr.addColorStop(1, 'rgba(70,35,10,.38)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  const gr = ctx.createRadialGradient(W * .45, H * .42, H * .3, W * .5, H * .46, H * .9);   // v3: lighter, so the caption band isn't muddy
+  gr.addColorStop(0, 'rgba(255,200,120,0)'); gr.addColorStop(1, 'rgba(90,50,20,.16)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
 }
 window.DUR = window.VODUR;
 // motion blur: while the camera hops between pages, average a few sub-frames spread over 0.7 of a frame

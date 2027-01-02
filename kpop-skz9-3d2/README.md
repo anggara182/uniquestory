@@ -4,6 +4,8 @@ v2 dari `kpop-skz9-3d`: setiap halaman punya pop-up kardus (three.js, semua diga
 Hook: tumpukan kertas "100" sudah ada di frame 0, murid/9x!/papan chart jadi standee. Chart: kalender tenda, papan Billboard 200 berdiri, album terbang nabrak slot #1.
 Album 2–8 muncul sebagai kotak kardus tebal + bintang #1 memantul; 8 anak standee lompat-lompat. Agustus 2026: 9 kotak + centang, papan 9/9, stempel 3D + serpihan kertas.
 Podium: siluet The Rolling Stones di anak tangga #2 kanan sejak "antara". Reveal: bintang 9/9 di atas band caption + confetti. CTA: kartu REQUEST, tombol FOLLOW, kotak komen, papan, piala jadi pop-up.
+Revisi v3 (feedback bayangan): bayangan lebih tipis & lembut (VSM blur lebar, opasitas catcher .32→.18, bayangan halaman .35→.2, lampu isi hemisphere+ambient lebih terang), hanya lapisan kardus belakang yang membuang bayangan, confetti tanpa bayangan, kotak komen jadi kartu solid putih.
+Hook: tumpukan "100" lebih besar (4 lembar sudah ada di frame 0, kamera dekat), murid + garis tanah naik supaya tidak ketutup caption. Reveal: confetti dari dua sisi, tidak menutupi tulisan "Stray Kids". Barisan 8 anak lebih rapat ke tengah. Vignette bawah lebih terang. Audio = master v2 (tidak di-mix ulang).
 Pindah halaman pakai motion blur (5 sub-frame). Build sama: `WK=2 sh build.sh sketch`.
 
 ---
