@@ -1,4 +1,5 @@
 # HANDOFF 4/4 — Status konten, stok, request
+(diperbarui 2 Jan 2027)
 
 ## Sudah tayang atau terjadwal (semua di IG, TikTok, YouTube)
 
@@ -56,6 +57,13 @@ Stok lama ini sebagian juga belum punya entri posts. Cek dengan:
 ```bash
 node publish/idol.mjs list
 ```
+
+## Contoh gaya 3D (keputusan 2 Jan: dipakai untuk semua video baru)
+- `kpop-skz9-3d/`: v1, 3 momen 3D. Arsip saja.
+- `kpop-skz9-3d2/`: v3 FINAL, pop-up di setiap halaman, bayangan tipis. Ini template gaya standar.
+  - Isinya Stray Kids dengan VO yang sama seperti `kpop-skz9` (2D).
+  - Belum ada cover atau final, dan belum dijadwalkan.
+  - Tanyakan ke user mau pakai versi 2D atau 3D.
 
 ## Request yang belum dibuat (dari rekap 30 Des)
 
